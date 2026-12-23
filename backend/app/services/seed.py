@@ -13,12 +13,15 @@ from app.models.accounts import Account, Call, Channel, Contact, Site
 from app.models.base import utc_now
 from app.models.governance import RateCard, RetentionRule, TaxCode
 from app.models.integration import Connector
+from app.models.privacy import PrivacyRequest, Preference, Proof, Withdrawal
+from app.models.quotes import Product, Quote, QuoteLine
 from app.models.sales import (
     Conversion, Lead, Loss, Meeting, Note, Opportunity, Qualification, Reminder, RoutingRule, Source, Stage, StageEvent, Stakeholder, Task,
 )
 from app.services.addresses import index_form, normalize
 from app.services.numbering import local_today, next_number
 from app.services.outbox import enqueue
+from app.services.quotes import reprice
 from app.services.tenants import provision
 
 SLUG = "tonle"
@@ -32,6 +35,7 @@ SEED_USERS = [
     ("agent@tonle.test", "Support@2026!", rbac.AGENT, "PP", "Rithy Nuon"),
     ("auditor@tonle.test", "Auditor@2026!", rbac.AUDITOR, "PP", "Kosal Prak"),
     ("analyst@tonle.test", "Analyst@2026!", rbac.ANALYST, "PP", "Sophea Keo"),
+    ("reviewer@tonle.test", "Reviewer@2026!", rbac.STEWARD, "PP", "Sothea Mean"),  # second steward: authorizes erasure
     ("seller.sr@tonle.test", "Seller@2026!", rbac.SELLER, "SR", "Piseth Ros"),
 ]
 
@@ -69,18 +73,20 @@ async def seed_demo(db: AsyncSession) -> None:
             await db.flush()
             address = normalize("email", email)
             db.add(Channel(contact_id=contact.id, medium="email", address=address, original_input=email, address_hash=blind_index(index_form("email", address)), verified=verified))
-    await _seed_sales(db, users, branches)
-    connector = Connector(provider="Demo billing", secret_ref="vault://demo/billing")
+    deal = await _seed_sales(db, users, branches)
+    connector = Connector(provider="Demo billing", secret_ref="vault://demo/billing", purpose="BILLING")
     db.add_all([
         connector, RateCard(effective=local_today().replace(month=1, day=1), khr_per_usd=Decimal("4100")),
+        TaxCode(label="Exempt", percent=Decimal("0"), effective=local_today().replace(month=1, day=1)),
         TaxCode(label="VAT", percent=Decimal("10"), effective=local_today().replace(month=1, day=1)), RetentionRule(category="notifications", days=365),
     ])
     await db.flush()
+    await _seed_offer(db, users, deal)
     enqueue(db, connector.id, "demo.account.created", "accounts/angkor-learning")
     await db.commit()
 
 
-async def _seed_sales(db: AsyncSession, users: dict[str, User], branches: dict[str, Branch]) -> None:
+async def _seed_sales(db: AsyncSession, users: dict[str, User], branches: dict[str, Branch]) -> Opportunity:
     """Appendix I: the web request for two courses, the USD 900 deal at 60%, and the seller's day."""
     seller, pp, now = users["seller@tonle.test"], branches["PP"], utc_now()
     sources = {code: Source(source_code=code, label=label, active=active) for code, label, active in (
@@ -137,5 +143,47 @@ async def _seed_sales(db: AsyncSession, users: dict[str, User], branches: dict[s
         Note(contact_id=sok.id, body="Prefers morning sessions", visibility="EXTERNAL"),
         Note(contact_id=sok.id, body="Budget is approved by the director", visibility="INTERNAL"),
         Note(contact_id=vuthy.id, body="Met at the tourism fair", visibility="INTERNAL"),
+    ])
+    await db.flush()
+    return deal
+
+
+async def _seed_offer(db: AsyncSession, users: dict[str, User], deal: Opportunity) -> None:
+    """Two USD 500 courses less 10% plus 10% tax make USD 990, waiting for the manager; and what each person agreed to."""
+    seller, steward, now = users["seller@tonle.test"], users["steward@tonle.test"], utc_now()
+    course = Product(sku="TRN-001", label="Training package", unit_price=Decimal("500"), currency="USD")
+    db.add_all([
+        course, Product(sku="TRN-002", label="Coaching day", unit_price=Decimal("150"), currency="USD"),
+        Product(sku="TRN-KH1", label="វគ្គបណ្តុះបណ្តាល", unit_price=Decimal("400000"), currency="KHR"),
+    ])
+    await db.flush()
+    branch = (await db.execute(select(Branch).where(Branch.id == deal.branch_id))).scalar_one()
+    quote = Quote(
+        branch_id=branch.id, doc_no=f"{await next_number(db, 'QTE', branch)}-R01", doc_date=local_today(), status="DRAFT", currency_code="USD",
+        opportunity_id=deal.id, account_id=deal.account_id, revision=1, expires=local_today() + timedelta(days=30), discount_pct=Decimal(10),
+        tax_label="VAT", tax_pct=Decimal(10), authors=[str(seller.id)], created_by=seller.id,
+    )
+    db.add(quote)
+    await db.flush()
+    db.add(QuoteLine(parent_id=quote.id, line_no=1, product_id=course.id, label=course.label, quantity=2, unit_price=course.unit_price, list_price=course.unit_price))
+    await db.flush()
+    await reprice(db, quote)
+
+    async def channel(name):
+        return (await db.execute(select(Channel).join(Contact, Contact.id == Channel.contact_id).where(Contact.full_name == name))).scalar_one()
+
+    dara, lina = await channel("Sok Dara"), await channel("Lina Sam")
+    agreed, stopped = now - timedelta(days=20), now - timedelta(days=2)
+    yes = Preference(channel_id=dara.id, purpose="MARKETING", decision="GRANTED", effective=agreed, created_by=steward.id)
+    no = Preference(channel_id=lina.id, purpose="MARKETING", decision="WITHDRAWN", effective=stopped, created_by=steward.id)
+    db.add_all([yes, no])
+    await db.flush()
+    db.add_all([
+        Proof(preference_id=yes.id, evidence_ref="Web form 2026-114", captured=agreed), Proof(preference_id=no.id, evidence_ref="Event sign-up sheet 7", captured=agreed),
+        Withdrawal(preference_id=no.id, received=stopped, origin="Email from the customer"),
+        PrivacyRequest(
+            branch_id=branch.id, doc_no=await next_number(db, "PRQ", branch), doc_date=local_today(), status="OPEN", contact_id=lina.contact_id,
+            request_type="ACCESS", deadline=local_today() + timedelta(days=30), created_by=steward.id,
+        ),
     ])
     await db.flush()

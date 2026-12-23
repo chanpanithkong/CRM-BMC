@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.accounts import visible_accounts
 from app.core import rbac
 from app.core.deps import CurrentUser
-from app.core.exceptions import field_error
+from app.core.exceptions import conflict, field_error
 from app.models.access import Branch, Membership, User
 from app.models.accounts import Contact
 from app.services import contacts as contact_service
@@ -63,6 +63,8 @@ async def require_contact(db: AsyncSession, user: CurrentUser, contact_id: uuid.
             contact = None  # merged into an account the caller does not work on
     if contact is None:
         raise field_error("contact_id", "Contact not found in your scope", "INVALID_REFERENCE")
+    if contact.redacted_at is not None:
+        raise conflict("INVALID_STATE", "This contact was erased")
     return contact
 
 

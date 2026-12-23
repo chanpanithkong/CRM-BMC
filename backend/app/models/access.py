@@ -1,9 +1,10 @@
 """M01 Access: tenants, branches, users, memberships, access events, plus sessions."""
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import BigInteger, Boolean, Integer, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.crypto import EncryptedString
@@ -28,6 +29,8 @@ class Branch(Base, MasterMixin):
     branch_code: Mapped[str] = mapped_column(String(255), nullable=False)
     city: Mapped[str] = mapped_column(String(255), nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # Quotes with a larger discount need an independent approver (BR-QTE-02).
+    discount_limit_pct: Mapped[Decimal] = mapped_column(Numeric(18, 4), default=Decimal(5), server_default="5", nullable=False)
 
 
 class User(Base, MasterMixin):

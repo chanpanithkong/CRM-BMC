@@ -214,6 +214,8 @@ class ContactUpdate(Versioned):
 async def _edit_contact(db, user, row, changes):
     if row.merged_into_id is not None:
         raise conflict("INVALID_STATE", "This contact was merged; edit the surviving contact")
+    if row.redacted_at is not None:
+        raise conflict("INVALID_STATE", "This contact was erased")
     if "account_id" in changes:
         await _require_account(db, user, changes["account_id"])
 
@@ -301,11 +303,15 @@ async def _new_channel(db, user, values):
         raise field_error("contact_id", "Contact not found in your scope", "INVALID_REFERENCE")
     if contact.merged_into_id is not None:
         raise conflict("INVALID_STATE", "This contact was merged; use the surviving contact")
+    if contact.redacted_at is not None:
+        raise conflict("INVALID_STATE", "This contact was erased")
     _normalized(values["medium"], values)
     await _unique_on_contact(db, contact.id, values["address_hash"])
 
 
 async def _edit_channel(db, user, row, changes):
+    if row.redacted_at is not None:
+        raise conflict("INVALID_STATE", "This address was erased")
     _normalized(row.medium, changes)
     if changes.get("address_hash", row.address_hash) != row.address_hash:
         await _unique_on_contact(db, row.contact_id, changes["address_hash"], row.id)
@@ -315,13 +321,14 @@ async def _edit_channel(db, user, row, changes):
 async def _channel_names(db, user, rows):
     people = await names(db, Contact.id, Contact.full_name, {r.contact_id for r in rows})
     return [
-        {"contact_name": people.get(r.contact_id), "address": mask_address(r.address), "masked": True, "state": "VERIFIED" if r.verified else "PENDING"}
+        {"contact_name": people.get(r.contact_id), "address": mask_address(r.address), "masked": True, "state": "ERASED" if r.redacted_at else "VERIFIED" if r.verified else "PENDING"}
         for r in rows
     ]
 
 
 channels = Resource(
     path="channels", model=Channel, module="acc", label="Channel", api="API-ACC-018–022", fields=("contact_id", "medium", "address", "verified"),
+    search=(select(Contact.full_name).where(Contact.id == Channel.contact_id).correlate(Channel).scalar_subquery(),),
     filters={"contact_id": Channel.contact_id, "medium": Channel.medium, "verified": Channel.verified}, sorts=("medium",),
     create=ChannelCreate, update=ChannelUpdate, scope=scope_channels, before_create=_new_channel, before_update=_edit_channel, enrich=_channel_names,
 )

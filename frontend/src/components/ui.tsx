@@ -692,10 +692,10 @@ export function Badge({
 
 export function statusTone(status: string): "slate" | "blue" | "emerald" | "amber" | "rose" | "indigo" {
   const s = status.toUpperCase();
-  if (["PAID", "DELIVERED", "APPROVED", "COMPLETED", "RECEIVED", "READY_FOR_PICKUP", "PASS", "POSTED", "COMMITTED", "VERIFIED", "ACTIVE", "READY", "OK", "LOGIN_SUCCEEDED", "WON"].includes(s)) return "emerald";
-  if (["IN_PROGRESS", "CONFIRMED", "CHECKED_IN", "SENT", "CONVERTED", "VALIDATED", "OPEN", "QUALIFIED", "EXTERNAL"].includes(s)) return "blue";
-  if (["PENDING", "WAITING_FOR_PARTS", "PENDING_APPROVAL", "PARTIAL", "PARTIAL_RECEIVED", "ON_HOLD", "QUALITY_INSPECTION", "ATTENTION", "PENDING_SUPERVISOR_APPROVAL"].includes(s)) return "amber";
-  if (["CANCELLED", "REJECTED", "OVERDUE", "UNPAID", "NO_SHOW", "FAIL", "EXPIRED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "MFA_FAILED", "REFRESH_REUSED", "BRANCH_DENIED", "LOGIN_BLOCKED", "LOST", "DISQUALIFIED"].includes(s)) return "rose";
+  if (["PAID", "DELIVERED", "APPROVED", "COMPLETED", "RECEIVED", "READY_FOR_PICKUP", "PASS", "POSTED", "COMMITTED", "VERIFIED", "ACTIVE", "READY", "OK", "LOGIN_SUCCEEDED", "WON", "ACCEPTED", "GRANTED"].includes(s)) return "emerald";
+  if (["IN_PROGRESS", "CONFIRMED", "CHECKED_IN", "SENT", "CONVERTED", "VALIDATED", "OPEN", "QUALIFIED", "EXTERNAL", "ISSUED"].includes(s)) return "blue";
+  if (["PENDING", "WAITING_FOR_PARTS", "PENDING_APPROVAL", "PARTIAL", "PARTIAL_RECEIVED", "ON_HOLD", "QUALITY_INSPECTION", "ATTENTION", "PENDING_SUPERVISOR_APPROVAL", "DEFERRED"].includes(s)) return "amber";
+  if (["CANCELLED", "REJECTED", "OVERDUE", "UNPAID", "NO_SHOW", "FAIL", "EXPIRED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "MFA_FAILED", "REFRESH_REUSED", "BRANCH_DENIED", "LOGIN_BLOCKED", "LOST", "DISQUALIFIED", "DECLINED", "DENIED", "WITHDRAWN"].includes(s)) return "rose";
   return "slate";
 }
 

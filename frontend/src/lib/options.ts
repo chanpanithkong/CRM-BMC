@@ -27,6 +27,7 @@ export const RETENTION = [
   { value: "exports", label: "Audit exports" },
   { value: "imports", label: "Import files" },
   { value: "notifications", label: "Notifications" },
+  { value: "contacts", label: "Contacts with no activity or deals" },
 ];
 export const CURRENCIES = [
   { value: "USD", label: "USD" },
@@ -69,5 +70,44 @@ export const INFLUENCES = [
 export const VISIBILITIES = [
   { value: "INTERNAL", label: "Internal" },
   { value: "EXTERNAL", label: "External" },
+];
+export const QUOTE_STATUSES = [
+  { value: "DRAFT", label: "Draft" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "ISSUED", label: "Issued" },
+  { value: "ACCEPTED", label: "Accepted" },
+  { value: "EXPIRED", label: "Expired" },
+  { value: "DECLINED", label: "Declined" },
+];
+export const REVIEW_DECISIONS = [
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+];
+export const PURPOSES = [
+  { value: "MARKETING", label: "Promotions" },
+  { value: "SURVEY", label: "Surveys" },
+  { value: "SERVICE", label: "Service replies" },
+];
+export const DECISIONS = [
+  { value: "GRANTED", label: "Allowed" },
+  { value: "DENIED", label: "Refused" },
+];
+export const HOLD_STATES = [
+  { value: "ACTIVE", label: "Active" },
+  { value: "RELEASED", label: "Released" },
+];
+export const REQUEST_TYPES = [
+  { value: "ACCESS", label: "Copy of data" },
+  { value: "CORRECTION", label: "Correction" },
+  { value: "ERASURE", label: "Erasure" },
+];
+export const REQUEST_STATUSES = [
+  { value: "OPEN", label: "Open" },
+  { value: "VERIFIED", label: "Verified" },
+  { value: "COMPLETED", label: "Completed" },
+];
+export const CONNECTOR_PURPOSES = [
+  { value: "BILLING", label: "Billing: receives won deals" },
+  { value: "OTHER", label: "Other" },
 ];
 export const labelIn = (list: { value: string; label: string }[], value: string) => list.find((o) => o.value === value)?.label ?? value;

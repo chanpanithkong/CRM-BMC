@@ -189,12 +189,13 @@ class WinRequest(Versioned):
 async def win(id: uuid.UUID, payload: WinRequest, user: CurrentUser = Depends(can_act), db: AsyncSession = Depends(get_db)):  # noqa: A002
     """API-OPP-006, BR-OPP-02."""
     deal = await _open_deal(db, user, id, payload.row_version)
-    quote_id = await pipeline.accepted_quote(db, deal)
-    if quote_id is None:
+    quote = await pipeline.accepted_quote(db, deal)
+    if quote is None:
         raise conflict("INVALID_STATE", "A deal is won only with an accepted current quote for the same account")
     deal.status, deal.completed_at, deal.completed_by = "WON", utc_now(), user.id
+    sent = await pipeline.hand_off(db, deal, quote)
     await _flush(db)
-    await audit.record(db, user, "win", "opportunities", deal.id, {"status": "OPEN"}, {"status": "WON", "quote_id": str(quote_id)})
+    await audit.record(db, user, "win", "opportunities", deal.id, {"status": "OPEN"}, {"status": "WON", "quote_id": str(quote.id), "handoffs": sent})
     await commit(db)
     return ok(await opportunities.read_one(db, user, deal))
 

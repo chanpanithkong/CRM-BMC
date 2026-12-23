@@ -3,16 +3,26 @@
 import React from "react";
 import { AtSign } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
-import { ResourcePage } from "@/components/resource-page";
+import { RecordLink, ResourcePage, type Row } from "@/components/resource-page";
 import { Reveal } from "@/components/reveal";
 import { labelIn, MEDIA, YES_NO } from "@/lib/options";
+
+function ChannelMore({ row }: { row: Row }) {
+  const { tr, can } = useAuth();
+  return (
+    <div className="space-y-3">
+      {row.state !== "ERASED" && <Reveal path={`/channels/${row.id}`} module="acc" />}
+      {can("cns") && <p className="text-sm"><RecordLink href={`/preferences?filter=channel_id:${row.id}`}>{tr("Preferences")}</RecordLink></p>}
+    </div>
+  );
+}
 
 export default function ChannelsPage() {
   const { tr } = useAuth();
   return (
     <ResourcePage
       config={{
-        path: "channels", module: "acc", title: "Channels", noun: "channel", icon: AtSign, search: false,
+        path: "channels", module: "acc", title: "Channels", noun: "channel", icon: AtSign,
         subtitle: "Ways to reach a contact. Pending addresses never receive promotions.",
         columns: [
           { key: "contact_name", label: "Contact" },
@@ -33,7 +43,8 @@ export default function ChannelsPage() {
           { name: "address", label: "New address", only: "edit", optional: true, initial: "", help: "Leave empty to keep the current address. A new address starts as pending." },
           { name: "verified", label: "Ownership verified", type: "bool" },
         ],
-        detail: ({ row }) => <Reveal path={`/channels/${row.id}`} module="acc" />,
+        canEdit: (r) => r.state !== "ERASED",
+        detail: ({ row }) => <ChannelMore row={row} />,
       }}
     />
   );

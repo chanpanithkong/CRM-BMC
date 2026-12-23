@@ -530,6 +530,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (pathname.endsWith("/offer")) return <>{children}</>; // the customer's copy, without the app around it
+
   const toggleSidebar = () =>
     setCollapsed((c) => {
       savePref("app.sidebar", c ? "open" : "collapsed");

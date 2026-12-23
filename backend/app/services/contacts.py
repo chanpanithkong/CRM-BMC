@@ -38,7 +38,7 @@ async def activity_count(db: AsyncSession, contact_id: uuid.UUID) -> int:
 
 
 def promotable_channels():
-    """FR-022: pending (unverified) destinations never receive promotions."""
+    """FR-022: pending (unverified) destinations never receive promotions. Senders use consent.sendable, which starts here."""
     return select(Channel).join(Contact, Contact.id == Channel.contact_id).where(Channel.verified, Contact.merged_into_id.is_(None))
 
 
@@ -53,6 +53,8 @@ async def merge(db: AsyncSession, user: CurrentUser, account: Account, survivor_
             raise field_error(name, "Contact not found in this workspace", "INVALID_REFERENCE")
         if found[cid].merged_into_id is not None:
             raise conflict("INVALID_STATE", "One of these contacts was already merged")
+        if found[cid].redacted_at is not None:
+            raise conflict("INVALID_STATE", "One of these contacts was erased")
     survivor, retired = found[survivor_id], found[retired_id]
     if survivor.account_id != account.id:
         raise field_error("survivor_id", "The surviving contact must belong to this account", "INVALID_REFERENCE")
@@ -76,14 +78,14 @@ async def merge(db: AsyncSession, user: CurrentUser, account: Account, survivor_
 
 async def match(db: AsyncSession, account: Account) -> tuple[list[dict[str, Any]], int]:
     """BR-ACC-02: report possible duplicates of this account's contacts; never merge here."""
-    active = Contact.merged_into_id.is_(None)
+    active = Contact.merged_into_id.is_(None) & Contact.redacted_at.is_(None)
     mine: Sequence[Contact] = (await db.execute(select(Contact).where(Contact.account_id == account.id, active).limit(500))).scalars().all()
     ids = {c.id for c in mine}
     if not ids:
         return [], 0
     folded = {c.full_name.strip().lower() for c in mine}
-    hashes = select(Channel.address_hash).where(Channel.contact_id.in_(ids))
-    sharing = select(Channel.contact_id).where(Channel.address_hash.in_(hashes))
+    hashes = select(Channel.address_hash).where(Channel.contact_id.in_(ids), Channel.redacted_at.is_(None))
+    sharing = select(Channel.contact_id).where(Channel.address_hash.in_(hashes), Channel.redacted_at.is_(None))
     stmt = select(Contact).where(active, func.lower(Contact.full_name).in_(folded) | Contact.id.in_(sharing)).limit(1000)
     pool = {c.id: c for c in (*mine, *(await db.execute(stmt)).scalars())}
     channels: dict[uuid.UUID, dict[str, bool]] = {i: {} for i in pool}

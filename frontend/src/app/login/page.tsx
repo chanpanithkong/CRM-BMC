@@ -14,6 +14,7 @@ const DEMO_ACCOUNTS =
     : [
         { role: "Tenant administrator", u: "admin@tonle.test", p: "Admin@2026!" },
         { role: "Data steward", u: "steward@tonle.test", p: "Steward@2026!" },
+        { role: "Data steward (second)", u: "reviewer@tonle.test", p: "Reviewer@2026!" },
         { role: "Sales representative", u: "seller@tonle.test", p: "Seller@2026!" },
         { role: "Sales manager", u: "manager@tonle.test", p: "Manager@2026!" },
         { role: "Campaign manager", u: "marketer@tonle.test", p: "Marketer@2026!" },

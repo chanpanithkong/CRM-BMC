@@ -24,7 +24,7 @@ def endpoints():
 
 
 async def test_every_other_endpoint_demands_a_session(http):
-    assert len(endpoints()) > 180
+    assert len(endpoints()) > 235
     for method, path in endpoints():
         r = await http.request(method, path.replace("{id}", str(uuid.uuid4())), json={} if method != "GET" else None)
         if (method, path) in PUBLIC:
@@ -36,7 +36,7 @@ async def test_every_other_endpoint_demands_a_session(http):
 
 # One listing per module, against the SRS section 16 matrix.
 @pytest.mark.parametrize("module,path", [("iam", "/users"), ("acc", "/accounts"), ("int", "/imports"), ("aud", "/audit-events"),
-                                         ("lea", "/leads"), ("opp", "/opportunities"), ("act", "/tasks")])
+                                         ("lea", "/leads"), ("opp", "/opportunities"), ("act", "/tasks"), ("qte", "/quotes"), ("cns", "/preferences")])
 async def test_matrix_decides_who_may_list(people, module, path):
     for name in ("admin", "steward", "seller", "manager", "marketer", "agent", "auditor", "analyst"):
         caller = getattr(people, name)

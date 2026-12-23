@@ -1,12 +1,15 @@
 """Forecast arithmetic and the closing rules of a deal."""
-import uuid
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Optional
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.integration import Connector
+from app.models.quotes import Quote
 from app.models.sales import Opportunity
+from app.services.outbox import enqueue
+from app.services.quotes import current_revision
 
 
 def weighted(deal: Opportunity) -> Decimal:
@@ -33,9 +36,15 @@ async def totals(db: AsyncSession, visible) -> list[dict[str, Any]]:
     return [out[c] for c in sorted(out, reverse=True)]
 
 
-async def accepted_quote(db: AsyncSession, deal: Opportunity) -> Optional[uuid.UUID]:
-    """BR-OPP-02: the accepted quote of the deal's current revision, for the deal's own account.
+async def accepted_quote(db: AsyncSession, deal: Opportunity) -> Optional[Quote]:
+    """BR-OPP-02: the deal's newest issued revision, if the customer accepted it and it was made to the deal's account."""
+    quote = await current_revision(db, deal.id)
+    return quote if quote and quote.status == "ACCEPTED" and quote.account_id == deal.account_id else None
 
-    Quotations arrive with M06 (Phase 3). Until then no quote exists, so no deal can be won.
-    """
-    return None
+
+async def hand_off(db: AsyncSession, deal: Opportunity, quote: Quote) -> int:
+    """INT-03: tell each billing connector once which revision was won. The reference leads to the amount and currency."""
+    targets = (await db.execute(select(Connector.id).where(Connector.purpose == "BILLING"))).scalars().all()
+    for connector_id in targets:
+        enqueue(db, connector_id, f"deal.won:{deal.id}", f"quotes/{quote.id}/revisions/{quote.revision}/{quote.currency_code}")
+    return len(targets)

@@ -13,6 +13,7 @@ export default function BranchesPage() {
         columns: [
           { key: "branch_code", label: "Branch code", kind: "code", sort: true },
           { key: "city", label: "City", sort: true },
+          { key: "discount_limit_pct", label: "Discount limit (%)", kind: "number" },
           { key: "active", label: "Active", kind: "bool" },
           { key: "updated_at", label: "Updated", kind: "datetime", sort: true },
         ],
@@ -20,6 +21,7 @@ export default function BranchesPage() {
         fields: [
           { name: "branch_code", label: "Branch code", only: "create", help: "Up to 10 capital letters or digits. It appears in document numbers and cannot change." },
           { name: "city", label: "City" },
+          { name: "discount_limit_pct", label: "Discount limit (%)", type: "decimal", initial: "5", help: "Quotes with a larger discount need approval from a manager who did not work on them." },
           { name: "active", label: "Active", type: "bool", initial: true },
         ],
       }}

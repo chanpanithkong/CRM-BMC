@@ -14,7 +14,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
 import app.models  # noqa: F401
-from app.api.v1 import access, accounts, activities, auth, dashboard, governance, integration, leads, notifications, pipeline
+from app.api.v1 import access, accounts, activities, auth, dashboard, governance, integration, leads, notifications, pipeline, preferences, quotes
 from app.core.config import get_settings
 from app.core.context import RequestContext, correlation_id, request_context
 from app.core.database import AsyncSessionLocal, Base, engine
@@ -134,7 +134,7 @@ async def health_ready():
 
 for router in [
     auth.router, dashboard.router, notifications.router,
-    *access.routers, *accounts.routers, *leads.routers, *pipeline.routers, *activities.routers, *integration.routers, *governance.routers,
+    *access.routers, *accounts.routers, *leads.routers, *pipeline.routers, *activities.routers, *quotes.routers, *preferences.routers, *integration.routers, *governance.routers,
     # __MODULE_ROUTERS__
 ]:
     app.include_router(router, prefix=settings.API_V1_PREFIX)

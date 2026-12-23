@@ -2,7 +2,7 @@
 import csv
 import io
 import uuid
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, UploadFile
 from fastapi.responses import Response
@@ -188,14 +188,19 @@ import_rows = Resource(
 
 
 # ------------------------------------------------------------------ connectors (API-INT-011 to 015)
+Purpose = Literal["BILLING", "OTHER"]  # won deals are sent to billing connectors (INT-03)
+
+
 class ConnectorCreate(Body):
     provider: Text255
     secret_ref: Text255
+    purpose: Purpose = "OTHER"
 
 
 class ConnectorUpdate(Versioned):
     provider: Optional[Text255] = None
     secret_ref: Optional[Text255] = None
+    purpose: Optional[Purpose] = None
 
 
 async def _mask_secret(db, user, rows) -> list[dict[str, Any]]:
@@ -203,7 +208,7 @@ async def _mask_secret(db, user, rows) -> list[dict[str, Any]]:
 
 
 connectors = Resource(
-    path="connectors", model=Connector, module="int", label="Connector", api="API-INT-011–015", fields=("provider", "secret_ref"),
+    path="connectors", model=Connector, module="int", label="Connector", api="API-INT-011–015", fields=("provider", "secret_ref", "purpose"),
     search=(Connector.provider,), filters={"provider": Connector.provider}, sorts=("provider",), create=ConnectorCreate, update=ConnectorUpdate,
     enrich=_mask_secret,
 )

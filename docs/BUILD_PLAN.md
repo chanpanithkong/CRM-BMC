@@ -10,16 +10,16 @@ Inside a phase build master-data modules before transactional ones.
 - [x] **M12 Governance** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M12-*.md`
 
 ## Phase 2
-- [ ] **M03 Leads** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M03-*.md`
-- [ ] **M04 Pipeline** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M04-*.md`
-- [ ] **M05 Activities** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M05-*.md`
+- [x] **M03 Leads** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M03-*.md`
+- [x] **M04 Pipeline** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M04-*.md`
+- [x] **M05 Activities** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M05-*.md`
 
 ## Phase 3
-- [ ] **M06 Quotations** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M06-*.md`
-- [ ] **M07 Preferences** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M07-*.md`
+- [x] **M06 Quotations** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M06-*.md`
+- [x] **M07 Preferences** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M07-*.md`
 
 ## Phase 4
-- [ ] **M08 Campaigns** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M08-*.md`
+- [ ] **M08 Campaigns** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M08-*.md` (also finishes FR-073 and FR-080: call `consent.allowed` before each send)
 - [ ] **M09 Support** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M09-*.md`
 - [ ] **M10 Renewals** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M10-*.md`
 

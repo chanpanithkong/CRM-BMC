@@ -70,6 +70,8 @@ export interface ResourceConfig {
   summary?: (version: number) => React.ReactNode;
   /** Replaces the generated create form. */
   createForm?: (done: (row: Row) => void) => React.ReactNode;
+  /** Opens a new record right away, for records that need more work after saving. */
+  openCreated?: boolean;
 }
 
 export function Value({ row, col }: { row: Row; col: Column }) {
@@ -311,7 +313,7 @@ function Screen({ config }: { config: ResourceConfig }) {
           {config.createForm ? (
             config.createForm((row) => (reload(), go({ create: null, open: row.id })))
           ) : (
-            <RecordForm config={config} onDone={() => (reload(), go({ create: null }))} onCancel={() => go({ create: null })} />
+            <RecordForm config={config} onDone={(made) => (reload(), go({ create: null, open: config.openCreated ? (made as Row).id : null }))} onCancel={() => go({ create: null })} />
           )}
         </Modal>
       )}
@@ -398,7 +400,7 @@ function Detail({ id, config, onClose, onChanged }: { id: string; config: Resour
   );
 }
 
-function RecordForm({ config, row, onDone, onCancel }: { config: ResourceConfig; row?: Row; onDone: () => void; onCancel: () => void }) {
+function RecordForm({ config, row, onDone, onCancel }: { config: ResourceConfig; row?: Row; onDone: (saved: unknown) => void; onCancel: () => void }) {
   const fields = config.fields!.filter((f) => !f.only || f.only === (row ? "edit" : "create"));
   const send = (body: Record<string, unknown>) => (row ? patch(`/${config.path}/${row.id}`, { ...body, row_version: row.row_version }) : post(`/${config.path}`, body));
   return <FieldsForm fields={fields} row={row} send={send} onDone={onDone} onCancel={onCancel} />;
@@ -409,7 +411,7 @@ export function FieldsForm({ fields, row, send, onDone, onCancel, submitLabel = 
   fields: Field[];
   row?: Row;
   send: (body: Record<string, unknown>) => Promise<unknown>;
-  onDone: () => void;
+  onDone: (saved: unknown) => void;
   onCancel?: () => void;
   submitLabel?: string;
   danger?: boolean;
@@ -457,8 +459,7 @@ export function FieldsForm({ fields, row, send, onDone, onCancel, submitLabel = 
     setBusy(true);
     setError("");
     try {
-      await send(body);
-      onDone();
+      onDone(await send(body));
     } catch (err) {
       const own = err instanceof ApiError ? err.fields.filter((p) => fields.some((f) => f.name === p.field)) : [];
       setProblems(Object.fromEntries(own.map((p) => [p.field, tr(p.message_en)])));

@@ -53,6 +53,7 @@ class Connector(Base, MasterMixin):
     __tablename__ = "connectors"
 
     provider: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    purpose: Mapped[str] = mapped_column(String(20), default="OTHER", server_default="OTHER", nullable=False)  # BILLING receives won deals (INT-03)
     secret_ref: Mapped[str] = mapped_column(EncryptedString, nullable=False)
 
 

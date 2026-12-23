@@ -1,6 +1,6 @@
-"""M02 Accounts, plus the two later-phase tables that Phase 1 rules already depend on."""
+"""M02 Accounts, plus the calls and holds that contact rules depend on."""
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from sqlalchemy import Boolean, CheckConstraint, Date, Integer, String, UniqueConstraint
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.crypto import EncryptedString
 from app.core.database import Base
-from app.models.base import LedgerMixin, MasterMixin, fk
+from app.models.base import LedgerMixin, MasterMixin, UTCDateTime, fk
 
 
 class Account(Base, MasterMixin):
@@ -40,6 +40,7 @@ class Contact(Base, MasterMixin):
     external_source: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     external_key: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     import_id: Mapped[Optional[uuid.UUID]] = fk("imports.id", nullable=True, ondelete="SET NULL")
+    redacted_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)  # personal data was erased
 
 
 class Channel(Base, MasterMixin):
@@ -51,6 +52,8 @@ class Channel(Base, MasterMixin):
     address_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     original_input: Mapped[str] = mapped_column(EncryptedString, nullable=False)
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    # After erasure only address_hash remains, so a withdrawal keeps blocking the address if it comes back.
+    redacted_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
 
 
 class Merge(Base, LedgerMixin):
@@ -73,10 +76,11 @@ class Call(Base, LedgerMixin):
 
 
 class Hold(Base, MasterMixin):
-    """M07 table (Phase 3 screens). Present now because retention must skip held contacts."""
+    """Legal hold. It protects the contact until it is released, whatever the review date says."""
 
     __tablename__ = "holds"
 
     contact_id: Mapped[uuid.UUID] = fk("contacts.id", nullable=False)
     reason: Mapped[str] = mapped_column(String(255), nullable=False)
     review_on: Mapped[date] = mapped_column(Date, nullable=False)
+    released_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)

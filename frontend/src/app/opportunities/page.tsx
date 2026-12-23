@@ -41,11 +41,12 @@ function DealWork({ row, reload }: ActionContext) {
       <p className="flex flex-wrap gap-4">
         <RecordLink href={`/stage-events?filter=opportunity_id:${row.id}`}>{tr("Stage events")}</RecordLink>
         <RecordLink href={`/stakeholders?filter=opportunity_id:${row.id}`}>{tr("Stakeholders")}</RecordLink>
+        {can("qte") && <RecordLink href={`/quotes?filter=opportunity_id:${row.id}`}>{tr("Quotes")}</RecordLink>}
       </p>
       {row.status === "OPEN" && can("opp", "update") && (
         <ActionForms
           actions={[
-            { label: "Mark as won", submit: "Mark as won", note: "Needs an accepted quotation for this account.", fields: [], send: act("win"), onDone: reload },
+            { label: "Mark as won", submit: "Mark as won", note: "Needs the newest issued quote to be accepted. Billing is told once.", fields: [], send: act("win"), onDone: reload },
             {
               label: "Mark as lost", submit: "Mark as lost", danger: true, send: act("lose"), onDone: reload,
               fields: [{ name: "reason", label: "Reason" }, { name: "competitor", label: "Competitor", optional: true }],

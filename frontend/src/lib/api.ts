@@ -155,6 +155,10 @@ export function formatDate(iso?: string | null): string {
 export function localToIso(value: string): string {
   return new Date(`${value}:00+07:00`).toISOString();
 }
+/** A date input value some days from today in Phnom Penh. */
+export function daysAhead(days: number): string {
+  return new Date(Date.now() + 7 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+}
 export function isoToLocal(iso: string): string {
   return new Date(new Date(iso).getTime() + 7 * 3_600_000).toISOString().slice(0, 16);
 }

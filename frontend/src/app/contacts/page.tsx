@@ -28,6 +28,7 @@ function Related({ row }: { row: Row }) {
   const more = [
     ...(can("opp") ? [["opportunities", "Opportunities"]] : []),
     ...(can("act") ? [["tasks", "Tasks"], ["calls", "Calls"], ["meetings", "Meetings"], ["notes", "Notes"]] : []),
+    ...(can("cns") ? [["privacy-requests", "Privacy requests"], ["holds", "Holds"]] : []),
   ];
   return (
     <p className="flex flex-wrap gap-4 text-sm khmer-safe">

@@ -2,7 +2,7 @@
 import logging
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.core import rbac
@@ -11,7 +11,8 @@ from app.core.tenancy import set_tenant
 from app.models.access import RefreshToken, Tenant
 from app.models.base import utc_now
 from app.models.platform import BackgroundJobRun, IdempotencyKey
-from app.services import audit, retention
+from app.models.accounts import Hold
+from app.services import audit, quotes, retention
 from app.services.notify import notify_role
 from app.services.numbering import local_today
 
@@ -35,7 +36,18 @@ async def _verify(db) -> str:
     return f"broken at event {broken}"
 
 
-JOBS = {"retention": _retention, "audit_verification": _verify}
+async def _expire_quotes(db) -> str:
+    return f"{await quotes.expire(db)} expired"
+
+
+async def _review_holds(db) -> str:
+    due = (await db.execute(select(func.count(Hold.id)).where(Hold.released_at.is_(None), Hold.review_on <= local_today()))).scalar_one()
+    if due:
+        await notify_role(db, rbac.STEWARD, "Legal holds to review", str(due), "/holds?filter=state:ACTIVE", topic="holds-due")
+    return f"{due} due"
+
+
+JOBS = {"quote_expiry": _expire_quotes, "hold_review": _review_holds, "retention": _retention, "audit_verification": _verify}
 
 
 async def run_daily_jobs() -> None:

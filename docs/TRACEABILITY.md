@@ -1,6 +1,6 @@
 # Traceability — CRM SRS
 
-Status: `todo` → `api` (backend + tests) → `ui` (page) → `done` (acceptance test passes).
+Status: `todo` → `api` (backend + tests) → `ui` (page) → `done` (acceptance test passes). `partial`: built and tested as far as this phase allows; the note says what is missing.
 Update this file as each requirement is implemented. `O` (optional) requirements may be `deferred`.
 
 | Req ID | Prio | Module | Title | API | UI | AC / Tests | Status | Notes |
@@ -29,66 +29,66 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 | FR-022 | M | M02 | Channels controls | API-ACC-018 | UI-ACC-04 | AC-022 AT-022 | done | `test_accounts.py`. |
 | FR-023 | M | M02 | Merges integrity | API-ACC-024 | UI-ACC-05 | AC-023 AT-023 ; TS-014 | done | `test_accounts.py`. |
 | FR-024 | M | M02 | Merges controls | API-ACC-023 | UI-ACC-05 | AC-024 AT-024 | done | `test_accounts.py`. |
-| FR-025 | M | M03 | Leads • convert | API-LEA-005 | UI-LEA-01 | AC-025 AT-025 ; TS-015 | todo | |
-| FR-026 | M | M03 | Leads • qualify | API-LEA-006 | UI-LEA-01 | AC-026 AT-026 ; TS-016 | todo | |
-| FR-027 | M | M03 | Leads integrity | API-LEA-002 | UI-LEA-01 | AC-027 AT-027 | todo | |
-| FR-028 | M | M03 | Leads controls | API-LEA-001 | UI-LEA-01 | AC-028 AT-028 | todo | |
-| FR-029 | M | M03 | Sources integrity | API-LEA-010 | UI-LEA-02 | AC-029 AT-029 | todo | |
-| FR-030 | M | M03 | Sources controls | API-LEA-009 | UI-LEA-02 | AC-030 AT-030 | todo | |
-| FR-031 | M | M03 | Routing rules integrity | API-LEA-015 | UI-LEA-03 | AC-031 AT-031 | todo | |
-| FR-032 | M | M03 | Routing rules controls | API-LEA-014 | UI-LEA-03 | AC-032 AT-032 | todo | |
-| FR-033 | M | M03 | Qualifications integrity | API-LEA-020 | UI-LEA-04 | AC-033 AT-033 | todo | |
-| FR-034 | M | M03 | Qualifications controls | API-LEA-019 | UI-LEA-04 | AC-034 AT-034 | todo | |
-| FR-035 | M | M03 | Conversions integrity | API-LEA-025 | UI-LEA-05 | AC-035 AT-035 ; TS-021 | todo | |
-| FR-036 | M | M03 | Conversions controls | API-LEA-024 | UI-LEA-05 | AC-036 AT-036 | todo | |
-| FR-037 | M | M04 | Pipeline • forecast | API-OPP-005 | UI-OPP-01 | AC-037 AT-037 ; TS-022 | todo | |
-| FR-038 | M | M04 | Pipeline • win | API-OPP-006 | UI-OPP-01 | AC-038 AT-038 ; TS-023 | todo | |
-| FR-039 | M | M04 | Opportunities integrity | API-OPP-002 | UI-OPP-01 | AC-039 AT-039 | todo | |
-| FR-040 | M | M04 | Opportunities controls | API-OPP-001 | UI-OPP-01 | AC-040 AT-040 | todo | |
-| FR-041 | M | M04 | Stages integrity | API-OPP-010 | UI-OPP-02 | AC-041 AT-041 | todo | |
-| FR-042 | M | M04 | Stages controls | API-OPP-009 | UI-OPP-02 | AC-042 AT-042 | todo | |
-| FR-043 | M | M04 | Stage events integrity | API-OPP-015 | UI-OPP-03 | AC-043 AT-043 ; TS-026 | todo | |
-| FR-044 | M | M04 | Stage events controls | API-OPP-014 | UI-OPP-03 | AC-044 AT-044 | todo | |
-| FR-045 | M | M04 | Losses integrity | API-OPP-017 | UI-OPP-04 | AC-045 AT-045 | todo | |
-| FR-046 | M | M04 | Losses controls | API-OPP-016 | UI-OPP-04 | AC-046 AT-046 | todo | |
-| FR-047 | M | M04 | Stakeholders integrity | API-OPP-022 | UI-OPP-05 | AC-047 AT-047 | todo | |
-| FR-048 | M | M04 | Stakeholders controls | API-OPP-021 | UI-OPP-05 | AC-048 AT-048 | todo | |
-| FR-049 | M | M05 | Activities • complete | API-ACT-005 | UI-ACT-01 | AC-049 AT-049 ; TS-029 | todo | |
-| FR-050 | M | M05 | Activities • reschedule | API-ACT-006 | UI-ACT-01 | AC-050 AT-050 ; TS-030 | todo | |
-| FR-051 | M | M05 | Tasks integrity | API-ACT-002 | UI-ACT-01 | AC-051 AT-051 | todo | |
-| FR-052 | M | M05 | Tasks controls | API-ACT-001 | UI-ACT-01 | AC-052 AT-052 | todo | |
-| FR-053 | M | M05 | Calls integrity | API-ACT-009 | UI-ACT-02 | AC-053 AT-053 | todo | |
-| FR-054 | M | M05 | Calls controls | API-ACT-008 | UI-ACT-02 | AC-054 AT-054 | todo | |
-| FR-055 | M | M05 | Meetings integrity | API-ACT-012 | UI-ACT-03 | AC-055 AT-055 | todo | |
-| FR-056 | M | M05 | Meetings controls | API-ACT-011 | UI-ACT-03 | AC-056 AT-056 | todo | |
-| FR-057 | M | M05 | Reminders integrity | API-ACT-017 | UI-ACT-04 | AC-057 AT-057 | todo | |
-| FR-058 | M | M05 | Reminders controls | API-ACT-016 | UI-ACT-04 | AC-058 AT-058 | todo | |
-| FR-059 | M | M05 | Notes integrity | API-ACT-022 | UI-ACT-05 | AC-059 AT-059 | todo | |
-| FR-060 | M | M05 | Notes controls | API-ACT-021 | UI-ACT-05 | AC-060 AT-060 | todo | |
-| FR-061 | M | M06 | Quotations • calculate | API-QTE-005 | UI-QTE-01 | AC-061 AT-061 ; TS-036 | todo | |
-| FR-062 | M | M06 | Quotations • approve | API-QTE-006 | UI-QTE-01 | AC-062 AT-062 ; TS-037 | todo | |
-| FR-063 | M | M06 | Quotes integrity | API-QTE-002 | UI-QTE-01 | AC-063 AT-063 | todo | |
-| FR-064 | M | M06 | Quotes controls | API-QTE-001 | UI-QTE-01 | AC-064 AT-064 | todo | |
-| FR-065 | M | M06 | Products integrity | API-QTE-012 | UI-QTE-02 | AC-065 AT-065 | todo | |
-| FR-066 | M | M06 | Products controls | API-QTE-011 | UI-QTE-02 | AC-066 AT-066 | todo | |
-| FR-067 | M | M06 | Quote lines integrity | API-QTE-017 | UI-QTE-03 | AC-067 AT-067 | todo | |
-| FR-068 | M | M06 | Quote lines controls | API-QTE-016 | UI-QTE-03 | AC-068 AT-068 | todo | |
-| FR-069 | M | M06 | Approvals integrity | API-QTE-021 | UI-QTE-04 | AC-069 AT-069 ; TS-041 | todo | |
-| FR-070 | M | M06 | Approvals controls | API-QTE-020 | UI-QTE-04 | AC-070 AT-070 | todo | |
-| FR-071 | M | M06 | Acceptances integrity | API-QTE-023 | UI-QTE-05 | AC-071 AT-071 ; TS-042 | todo | |
-| FR-072 | M | M06 | Acceptances controls | API-QTE-022 | UI-QTE-05 | AC-072 AT-072 | todo | |
-| FR-073 | M | M07 | Preferences • withdraw | API-CNS-005 | UI-CNS-01 | AC-073 AT-073 ; TS-043 | todo | |
-| FR-074 | M | M07 | Preferences • redact | API-CNS-006 | UI-CNS-01 | AC-074 AT-074 ; TS-044 | todo | |
-| FR-075 | M | M07 | Preferences integrity | API-CNS-002 | UI-CNS-01 | AC-075 AT-075 | todo | |
-| FR-076 | M | M07 | Preferences controls | API-CNS-001 | UI-CNS-01 | AC-076 AT-076 | todo | |
-| FR-077 | M | M07 | Proofs integrity | API-CNS-009 | UI-CNS-02 | AC-077 AT-077 | todo | |
-| FR-078 | M | M07 | Proofs controls | API-CNS-008 | UI-CNS-02 | AC-078 AT-078 | todo | |
-| FR-079 | M | M07 | Withdrawals integrity | API-CNS-012 | UI-CNS-03 | AC-079 AT-079 ; TS-047 | todo | |
-| FR-080 | M | M07 | Withdrawals controls | API-CNS-011 | UI-CNS-03 | AC-080 AT-080 | todo | |
-| FR-081 | M | M07 | Holds integrity | API-CNS-014 | UI-CNS-04 | AC-081 AT-081 | todo | |
-| FR-082 | M | M07 | Holds controls | API-CNS-013 | UI-CNS-04 | AC-082 AT-082 | todo | |
-| FR-083 | M | M07 | Privacy requests integrity | API-CNS-019 | UI-CNS-05 | AC-083 AT-083 | todo | |
-| FR-084 | M | M07 | Privacy requests controls | API-CNS-018 | UI-CNS-05 | AC-084 AT-084 | todo | |
+| FR-025 | M | M03 | Leads • convert | API-LEA-005 | UI-LEA-01 | AC-025 AT-025 ; TS-015 | done | `test_leads.py`. A repeat or simultaneous conversion returns the first result. The contact is the verified owner of the lead's address, or the one the user picks. |
+| FR-026 | M | M03 | Leads • qualify | API-LEA-006 | UI-LEA-01 | AC-026 AT-026 ; TS-016 | done | `test_leads.py`. All missing conditions are listed together. |
+| FR-027 | M | M03 | Leads integrity | API-LEA-002 | UI-LEA-01 | AC-027 AT-027 | done | `test_leads.py`. Address text is kept as entered; only a valid email, phone or Telegram address counts as reachable. |
+| FR-028 | M | M03 | Leads controls | API-LEA-001 | UI-LEA-01 | AC-028 AT-028 | done | `test_leads.py`. The source cannot be edited after capture and is copied to the opportunity. |
+| FR-029 | M | M03 | Sources integrity | API-LEA-010 | UI-LEA-02 | AC-029 AT-029 | done | `test_leads.py`. |
+| FR-030 | M | M03 | Sources controls | API-LEA-009 | UI-LEA-02 | AC-030 AT-030 | done | `test_leads.py`. `active` flag added to sources. |
+| FR-031 | M | M03 | Routing rules integrity | API-LEA-015 | UI-LEA-03 | AC-031 AT-031 | done | `test_leads.py`. |
+| FR-032 | M | M03 | Routing rules controls | API-LEA-014 | UI-LEA-03 | AC-032 AT-032 | done | `test_leads.py`. Eligible = active branch with an active seller. The rule sets the branch and suggests the seller with the fewest leads in progress; `owner_id` stays required. |
+| FR-033 | M | M03 | Qualifications integrity | API-LEA-020 | UI-LEA-04 | AC-033 AT-033 | done | `test_leads.py`. |
+| FR-034 | M | M03 | Qualifications controls | API-LEA-019 | UI-LEA-04 | AC-034 AT-034 | done | `test_leads.py`. Currencies: USD and KHR. |
+| FR-035 | M | M03 | Conversions integrity | API-LEA-025 | UI-LEA-05 | AC-035 AT-035 ; TS-021 | done | `test_leads.py`. |
+| FR-036 | M | M03 | Conversions controls | API-LEA-024 | UI-LEA-05 | AC-036 AT-036 | done | `test_leads.py`. Unique per lead in the database. |
+| FR-037 | M | M04 | Pipeline • forecast | API-OPP-005 | UI-OPP-01 | AC-037 AT-037 ; TS-022 | done | `test_pipeline.py`. Totals are kept per currency. |
+| FR-038 | M | M04 | Pipeline • win | API-OPP-006 | UI-OPP-01 | AC-038 AT-038 ; TS-023 | done | `test_pipeline.py`, `test_quote_revisions.py`. The newest issued revision must be accepted; billing connectors are told once. |
+| FR-039 | M | M04 | Opportunities integrity | API-OPP-002 | UI-OPP-01 | AC-039 AT-039 | done | `test_pipeline.py`. |
+| FR-040 | M | M04 | Opportunities controls | API-OPP-001 | UI-OPP-01 | AC-040 AT-040 | done | `test_pipeline.py`. Creating a loss record also closes the deal, so the two never disagree. |
+| FR-041 | M | M04 | Stages integrity | API-OPP-010 | UI-OPP-02 | AC-041 AT-041 | done | `test_pipeline.py`. |
+| FR-042 | M | M04 | Stages controls | API-OPP-009 | UI-OPP-02 | AC-042 AT-042 | done | `test_pipeline.py`. |
+| FR-043 | M | M04 | Stage events integrity | API-OPP-015 | UI-OPP-03 | AC-043 AT-043 ; TS-026 | done | `test_pipeline.py`. |
+| FR-044 | M | M04 | Stage events controls | API-OPP-014 | UI-OPP-03 | AC-044 AT-044 | done | `test_pipeline.py`. Creation is not a stage change; the first event is the first move. |
+| FR-045 | M | M04 | Losses integrity | API-OPP-017 | UI-OPP-04 | AC-045 AT-045 | done | `test_pipeline.py`. |
+| FR-046 | M | M04 | Losses controls | API-OPP-016 | UI-OPP-04 | AC-046 AT-046 | done | `test_pipeline.py`. |
+| FR-047 | M | M04 | Stakeholders integrity | API-OPP-022 | UI-OPP-05 | AC-047 AT-047 | done | `test_pipeline.py`. |
+| FR-048 | M | M04 | Stakeholders controls | API-OPP-021 | UI-OPP-05 | AC-048 AT-048 | done | `test_pipeline.py`. Same deal, contact and role: 409 and one row. |
+| FR-049 | M | M05 | Activities • complete | API-ACT-005 | UI-ACT-01 | AC-049 AT-049 ; TS-029 | done | `test_activities.py`. A second attempt answers 409. |
+| FR-050 | M | M05 | Activities • reschedule | API-ACT-006 | UI-ACT-01 | AC-050 AT-050 ; TS-030 | done | `test_activities.py`. The due time changes only through reschedule. |
+| FR-051 | M | M05 | Tasks integrity | API-ACT-002 | UI-ACT-01 | AC-051 AT-051 | done | `test_activities.py`. |
+| FR-052 | M | M05 | Tasks controls | API-ACT-001 | UI-ACT-01 | AC-052 AT-052 | done | `test_activities.py`. |
+| FR-053 | M | M05 | Calls integrity | API-ACT-009 | UI-ACT-02 | AC-053 AT-053 | done | `test_activities.py`. |
+| FR-054 | M | M05 | Calls controls | API-ACT-008 | UI-ACT-02 | AC-054 AT-054 | done | `test_activities.py`. |
+| FR-055 | M | M05 | Meetings integrity | API-ACT-012 | UI-ACT-03 | AC-055 AT-055 | done | `test_activities.py`. |
+| FR-056 | M | M05 | Meetings controls | API-ACT-011 | UI-ACT-03 | AC-056 AT-056 | done | `test_activities.py`. |
+| FR-057 | M | M05 | Reminders integrity | API-ACT-017 | UI-ACT-04 | AC-057 AT-057 | done | `test_activities.py`. |
+| FR-058 | M | M05 | Reminders controls | API-ACT-016 | UI-ACT-04 | AC-058 AT-058 | done | `test_activities.py`. Delivered as an in-app notification within `REMINDER_INTERVAL_SECONDS` (30). |
+| FR-059 | M | M05 | Notes integrity | API-ACT-022 | UI-ACT-05 | AC-059 AT-059 | done | `test_activities.py`. |
+| FR-060 | M | M05 | Notes controls | API-ACT-021 | UI-ACT-05 | AC-060 AT-060 | done | `test_activities.py`, `test_quote_revisions.py`. The customer copy holds external notes only. |
+| FR-061 | M | M06 | Quotations • calculate | API-QTE-005 | UI-QTE-01 | AC-061 AT-061 ; TS-036 | done | `test_quotes.py`. |
+| FR-062 | M | M06 | Quotations • approve | API-QTE-006 | UI-QTE-01 | AC-062 AT-062 ; TS-037 | done | `test_quotes.py`. |
+| FR-063 | M | M06 | Quotes integrity | API-QTE-002 | UI-QTE-01 | AC-063 AT-063 | done | `test_quotes.py`. |
+| FR-064 | M | M06 | Quotes controls | API-QTE-001 | UI-QTE-01 | AC-064 AT-064 | done | `test_quotes.py`. |
+| FR-065 | M | M06 | Products integrity | API-QTE-012 | UI-QTE-02 | AC-065 AT-065 | done | `test_quotes.py`. |
+| FR-066 | M | M06 | Products controls | API-QTE-011 | UI-QTE-02 | AC-066 AT-066 | done | `test_quotes.py`. |
+| FR-067 | M | M06 | Quote lines integrity | API-QTE-017 | UI-QTE-03 | AC-067 AT-067 | done | `test_quotes.py`. |
+| FR-068 | M | M06 | Quote lines controls | API-QTE-016 | UI-QTE-03 | AC-068 AT-068 | done | `test_quotes.py`. |
+| FR-069 | M | M06 | Approvals integrity | API-QTE-021 | UI-QTE-04 | AC-069 AT-069 ; TS-041 | done | `test_quote_revisions.py`. |
+| FR-070 | M | M06 | Approvals controls | API-QTE-020 | UI-QTE-04 | AC-070 AT-070 | done | `test_quote_revisions.py`. |
+| FR-071 | M | M06 | Acceptances integrity | API-QTE-023 | UI-QTE-05 | AC-071 AT-071 ; TS-042 | done | `test_quote_revisions.py`. |
+| FR-072 | M | M06 | Acceptances controls | API-QTE-022 | UI-QTE-05 | AC-072 AT-072 | done | `test_quote_revisions.py`. |
+| FR-073 | M | M07 | Preferences • withdraw | API-CNS-005 | UI-CNS-01 | AC-073 AT-073 ; TS-043 | partial | `test_preferences.py`. `services/consent.allowed` decides per address and purpose, and is tested directly. The sending queue that must call it before each message arrives with M08 (Phase 4). |
+| FR-074 | M | M07 | Preferences • redact | API-CNS-006 | UI-CNS-01 | AC-074 AT-074 ; TS-044 | done | `test_preferences.py`. |
+| FR-075 | M | M07 | Preferences integrity | API-CNS-002 | UI-CNS-01 | AC-075 AT-075 | done | `test_preferences.py`. |
+| FR-076 | M | M07 | Preferences controls | API-CNS-001 | UI-CNS-01 | AC-076 AT-076 | done | `test_preferences.py`. |
+| FR-077 | M | M07 | Proofs integrity | API-CNS-009 | UI-CNS-02 | AC-077 AT-077 | done | `test_preferences.py`. |
+| FR-078 | M | M07 | Proofs controls | API-CNS-008 | UI-CNS-02 | AC-078 AT-078 | done | `test_preferences.py`. |
+| FR-079 | M | M07 | Withdrawals integrity | API-CNS-012 | UI-CNS-03 | AC-079 AT-079 ; TS-047 | done | `test_preferences.py`. |
+| FR-080 | M | M07 | Withdrawals controls | API-CNS-011 | UI-CNS-03 | AC-080 AT-080 | partial | `test_preferences.py`. `services/consent.allowed` decides per address and purpose, and is tested directly. The sending queue that must call it before each message arrives with M08 (Phase 4). |
+| FR-081 | M | M07 | Holds integrity | API-CNS-014 | UI-CNS-04 | AC-081 AT-081 | done | `test_preferences.py`. |
+| FR-082 | M | M07 | Holds controls | API-CNS-013 | UI-CNS-04 | AC-082 AT-082 | done | `test_preferences.py`. |
+| FR-083 | M | M07 | Privacy requests integrity | API-CNS-019 | UI-CNS-05 | AC-083 AT-083 | done | `test_preferences.py`. |
+| FR-084 | M | M07 | Privacy requests controls | API-CNS-018 | UI-CNS-05 | AC-084 AT-084 | done | `test_preferences.py`. |
 | FR-085 | M | M08 | Campaigns • launch | API-MKT-005 | UI-MKT-01 | AC-085 AT-085 ; TS-050 | todo | |
 | FR-086 | M | M08 | Campaigns • schedule | API-MKT-006 | UI-MKT-01 | AC-086 AT-086 ; TS-051 | todo | |
 | FR-087 | M | M08 | Campaigns integrity | API-MKT-002 | UI-MKT-01 | AC-087 AT-087 | todo | |
@@ -168,3 +168,36 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 - **Added endpoints**: file upload, channel lookup and reveal, contact CSV export, rejected-rows CSV, authenticator reset, dashboard and notifications.
 - **Sign-in and API rate limits** are counted in memory, so the API runs as one worker. Move them to a shared store before adding workers.
 - **Not in this phase**: provider delivery and callbacks (OD-06), authenticator recovery codes, and every requirement still marked `todo`.
+
+## Phase 2 notes (choices made where the SRS left room)
+- **Scope**: sellers see leads, deals and tasks assigned to them, and activity of their accounts' contacts; managers see their branch. Sellers assign work only to themselves.
+- **Open decision OD-02** (qualification fields, stage probabilities): qualification uses need, budget and currency; a new workspace starts with no sources or stages, and sellers or managers add them. The demo has Discovery 20%, Proposal 60%, Negotiation 80%.
+- **Fixed lists** replace free text for call outcome, stakeholder influence and note visibility, so duplicates and filters are reliable.
+- **Lead scores** run from 0 to 100. Lead addresses are encrypted and masked like contact channels; showing one is logged.
+- **Merged contacts**: lists filtered by a contact include activity from the records merged into it; new activity goes to the surviving contact.
+- **Reminders** go to the task owner or a manager of the branch.
+- **Added endpoints**: owner choices for leads, opportunities and tasks; branch choices and "which rule applies" for routing; lead address reveal; pipeline totals.
+
+## Phase 3 notes (choices made where the SRS left room)
+**Quotations**
+- **Server-set figures**: revision, currency and every total. A total sent by a client is refused. USD rounds to 2 decimals and KHR to 0, half up, at each step.
+- **Numbers**: revisions of a deal share one number, such as `QTE-PP-2026-000001-R01` and `-R02`.
+- **Tax** is chosen from the codes in effect today; use a 0% code for exempt customers. After a rate change the quote must be calculated again.
+- **Discount limit (OD-02)** is set per branch, 5% by default. It is compared with the discount against the price list, so cutting a line price counts too. Within the limit no reviewer is needed: issuing records both steps. Above it, a manager who did not write any of the terms approves. Only a manager can change an existing list price.
+- **New terms** (price, quantity, discount, expiry, tax, lines) cancel an approval. Internal notes do not.
+- **Current revision** is the newest one issued. A draft does not replace what the customer holds. Work lists and dashboard cards leave out closed deals and replaced revisions.
+- **Exchange rate** is frozen when the quote is issued. The riel amount is for information and is not part of the total.
+- **Expiry**: acceptance is refused from the day after the last valid day. A daily job then marks the quote expired.
+- **Customer copy** is a printable A4 page, saved as PDF from the browser, with labels in both languages. View permission is enough, because sellers have no export permission.
+
+**Preferences**
+- **Purposes**: promotions and surveys need a permission with a proof newer than any withdrawal, and a verified address. Service replies are allowed until withdrawn. A refusal follows the address across contacts that share it.
+- **Erasure** needs a verified erasure request and a second data steward. It keeps a one-way address fingerprint, decisions, evidence references, deals, signatures and the audit trail. A legal hold defers it and tells the stewards.
+- **Holds** end only when someone releases them; the review date is a reminder.
+- **Data file** for an access request is built on demand and never stored. It is available until 7 days after completion, and leaves out internal notes.
+- **Dormant contacts**: a retention rule for `contacts` erases contacts with no recent activity or deals, except those on hold.
+- **Raw import files** follow the retention rule for imports, not a contact's erasure.
+
+**Added endpoints**: tax choices, new revision and customer copy for quotes; removing a quote line; releasing a hold; downloading a data file.
+
+**Not in this phase**: signed public links for customers to accept online (SEC-30). Staff record the acceptance with its evidence.

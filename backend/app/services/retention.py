@@ -1,5 +1,5 @@
 """Scheduled expiry by category. Anything tied to a contact on legal hold is skipped (FR-144)."""
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, delete, func, select
@@ -10,14 +10,30 @@ from app.models.base import utc_now
 from app.models.governance import Export, RetentionRule
 from app.models.integration import Import, StoredFile
 from app.models.platform import Notification
+from app.models.sales import Opportunity, Task
+from app.services.contacts import ACTIVITY_LEDGERS
+from app.services.privacy import erase_contact
 from app.services.storage_service import delete_object
 
-CATEGORIES = ("exports", "imports", "notifications")
-_MODELS: dict[str, Any] = {"exports": Export, "imports": Import, "notifications": Notification}
+CATEGORIES = ("exports", "imports", "notifications", "contacts")
+_MODELS: dict[str, Any] = {"exports": Export, "imports": Import, "notifications": Notification, "contacts": Contact}
+
+
+def _dormant(cutoff: datetime) -> Select:
+    """Contacts untouched since the cutoff, with no later activity and no deal at all. Merged ones follow their survivor."""
+    def busy(model: Any, *extra: Any):
+        return select(func.coalesce(Contact.merged_into_id, Contact.id)).join(model, model.contact_id == Contact.id).where(*extra)
+
+    stmt = select(Contact).where(Contact.merged_into_id.is_(None), Contact.redacted_at.is_(None), Contact.updated_at < cutoff)
+    for model in ACTIVITY_LEDGERS:
+        stmt = stmt.where(Contact.id.not_in(busy(model, model.created_at >= cutoff)))
+    return stmt.where(Contact.id.not_in(busy(Task, Task.status == "OPEN")), Contact.id.not_in(busy(Opportunity)))
 
 
 def expired(category: str, days: int) -> Select:
     model = _MODELS[category]
+    if category == "contacts":
+        return _dormant(utc_now() - timedelta(days=days))
     return select(model).where(model.created_at < utc_now() - timedelta(days=days))
 
 
@@ -25,8 +41,11 @@ def eligible(category: str, days: int) -> Select:
     """Imports are held while any contact they created is held: the file is that contact's source evidence."""
     stmt = expired(category, days)
     if category == "imports":
-        held = select(Contact.import_id).join(Hold, Hold.contact_id == Contact.id).where(Contact.import_id.is_not(None))
+        held = select(Contact.import_id).join(Hold, Hold.contact_id == Contact.id).where(Hold.released_at.is_(None), Contact.import_id.is_not(None))
         stmt = stmt.where(Import.id.not_in(held))
+    if category == "contacts":  # FR-082
+        kept = select(func.coalesce(Contact.merged_into_id, Contact.id)).join(Hold, Hold.contact_id == Contact.id).where(Hold.released_at.is_(None))
+        stmt = stmt.where(Contact.id.not_in(kept))
     return stmt
 
 
@@ -43,6 +62,10 @@ async def apply(db: AsyncSession) -> dict[str, int]:
     removed: dict[str, int] = {}
     for rule in (await db.execute(select(RetentionRule))).scalars().all():
         rows = (await db.execute(eligible(rule.category, rule.days))).scalars().all()
+        if rule.category == "contacts":  # personal data goes, business history stays
+            outcomes = [await erase_contact(db, row.id) for row in rows]
+            removed[rule.category] = outcomes.count("REDACTED")
+            continue
         for row in rows:
             if rule.category == "exports" and row.file_key:
                 await delete_object(row.file_key, row.storage_backend)

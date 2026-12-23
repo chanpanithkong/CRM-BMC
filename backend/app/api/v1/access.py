@@ -1,5 +1,6 @@
 """M01 Access: tenants, branches, users, memberships and access events."""
 import uuid
+from decimal import Decimal
 from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Cookie, Depends, Header, Response
@@ -82,15 +83,20 @@ async def get_tenant(id: uuid.UUID, user: CurrentUser = Depends(require_permissi
 
 
 # ------------------------------------------------------------------ branches (API-IAM-005 to 009)
+LimitPct = Annotated[Decimal, Field(ge=0, le=100, decimal_places=4)]
+
+
 class BranchCreate(Body):
     branch_code: str = Field(pattern=r"^[A-Z0-9]{1,10}$")
     city: Text255
     active: bool = True
+    discount_limit_pct: LimitPct = Decimal(5)
 
 
 class BranchUpdate(Versioned):
     city: Optional[Text255] = None
     active: Optional[bool] = None
+    discount_limit_pct: Optional[LimitPct] = None
 
 
 async def _guard_branch(db: AsyncSession, user: CurrentUser, row: Branch, changes: dict[str, Any]) -> None:
@@ -99,7 +105,7 @@ async def _guard_branch(db: AsyncSession, user: CurrentUser, row: Branch, change
 
 
 branches = Resource(
-    path="branches", model=Branch, module="iam", label="Branch", api="API-IAM-005–009", fields=("branch_code", "city", "active"),
+    path="branches", model=Branch, module="iam", label="Branch", api="API-IAM-005–009", fields=("branch_code", "city", "active", "discount_limit_pct"),
     search=(Branch.branch_code, Branch.city), filters={"active": Branch.active, "city": Branch.city}, sorts=("branch_code", "city"),
     default_sort="branch_code", create=BranchCreate, update=BranchUpdate, before_update=_guard_branch,
     duplicate=("DUPLICATE_BRANCH_CODE", "This branch code is already in use"),

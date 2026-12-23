@@ -6,6 +6,7 @@ import {
   Percent, Plug, Rows3, Send, ShieldCheck, Timer, Users,
   ArrowRightLeft, BellRing, CalendarClock, CircleX, ClipboardCheck, Handshake, History, ListTodo, Megaphone, Milestone, Phone, Route, StickyNote,
   UserPlus, UsersRound,
+  BadgeCheck, FileSignature, FileText, Gavel, ListOrdered, Package, ReceiptText, ShieldQuestion, ToggleRight, Undo2,
 } from "lucide-react";
 
 export interface NavItem {
@@ -67,6 +68,28 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/notes", label: "Notes", icon: StickyNote, module: "act" },
     ],
   },
+  {
+    key: "qte",
+    label: "Quotations",
+    items: [
+      { href: "/quotes", label: "Quotes", icon: FileText, module: "qte" },
+      { href: "/products", label: "Products", icon: Package, module: "qte" },
+      { href: "/quote-lines", label: "Quote lines", icon: ListOrdered, module: "qte" },
+      { href: "/approvals", label: "Approvals", icon: BadgeCheck, module: "qte" },
+      { href: "/acceptances", label: "Acceptances", icon: FileSignature, module: "qte" },
+    ],
+  },
+  {
+    key: "cns",
+    label: "Preferences",
+    items: [
+      { href: "/preferences", label: "Preferences", icon: ToggleRight, module: "cns" },
+      { href: "/proofs", label: "Proofs", icon: ReceiptText, module: "cns" },
+      { href: "/withdrawals", label: "Withdrawals", icon: Undo2, module: "cns" },
+      { href: "/holds", label: "Holds", icon: Gavel, module: "cns" },
+      { href: "/privacy-requests", label: "Privacy requests", icon: ShieldQuestion, module: "cns" },
+    ],
+  },
   // __MODULE_NAV_GROUPS__  (later phases: one group per SRS module)
   {
     key: "iam",
@@ -107,6 +130,9 @@ export const NAV_GROUPS: NavGroup[] = [
 export const QUICK_ACTIONS: { href: string; label: string; module: string }[] = [
   { href: "/leads?create=1", label: "New lead", module: "lea" },
   { href: "/opportunities?create=1", label: "New opportunity", module: "opp" },
+  { href: "/quotes?create=1", label: "New quote", module: "qte" },
+  { href: "/preferences?create=1", label: "New preference", module: "cns" },
+  { href: "/privacy-requests?create=1", label: "New privacy request", module: "cns" },
   { href: "/tasks?create=1", label: "New task", module: "act" },
   { href: "/calls?create=1", label: "New call", module: "act" },
   { href: "/contacts?create=1", label: "New contact", module: "acc" },
@@ -120,6 +146,8 @@ export const QUICK_ACTIONS: { href: string; label: string; module: string }[] = 
 export const SEARCH_PREFIX_ROUTES: { prefix: string; href: string; module: string }[] = [
   { prefix: "LEA-", href: "/leads", module: "lea" },
   { prefix: "OPP-", href: "/opportunities", module: "opp" },
+  { prefix: "QTE-", href: "/quotes", module: "qte" },
+  { prefix: "PRQ-", href: "/privacy-requests", module: "cns" },
   { prefix: "TSK-", href: "/tasks", module: "act" },
   { prefix: "IMP-", href: "/imports", module: "int" },
 ];

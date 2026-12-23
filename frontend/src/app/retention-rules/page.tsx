@@ -19,7 +19,7 @@ export default function RetentionRulesPage() {
         ],
         fields: [
           { name: "category", label: "Category", type: "select", options: RETENTION, only: "create" },
-          { name: "days", label: "Days kept", type: "number", help: "Items older than this are permanently deleted by the next daily job." },
+          { name: "days", label: "Days kept", type: "number", help: "Items older than this are permanently deleted by the next daily job. For contacts, personal data is erased and business history stays." },
         ],
         detail: ({ row }) => (
           <p className="rounded-lg bg-muted/50 px-3.5 py-2.5 text-sm khmer-safe">

@@ -22,8 +22,9 @@ RESOURCES = [
 ]
 SALES = [
     "leads", "sources", "routing-rules", "qualifications", "conversions", "opportunities", "stages", "stage-events", "losses", "stakeholders",
-    "tasks", "calls", "meetings", "reminders", "notes",
+    "tasks", "calls", "meetings", "reminders", "notes", "quotes", "products", "quote-lines", "approvals", "acceptances",
 ]
+PRIVACY = ["preferences", "proofs", "withdrawals", "holds", "privacy-requests"]
 
 
 @pytest_asyncio.fixture(scope="module")
@@ -41,6 +42,10 @@ async def examples(people):
         await db.commit()
     from tests.test_governance import grant
     await grant(people)
+    from tests.sales import SIGNED, issued, new_deal, new_quote, quote_act
+    await quote_act(people.manager, await new_quote(people, await new_deal(people, "Iso Quote"), "10"), "approve")
+    await quote_act(people.seller, await issued(people, await new_deal(people, "Iso Sign")), "accept", **SIGNED)
+    await people.steward.make("/holds", contact_id=a["id"], reason="Isolation", review_on=utc_now().date().isoformat())
 
 
 # The outsider administers another workspace; the steward there is needed for the M02 screens.
@@ -59,9 +64,9 @@ async def outsiders(people):
     return out
 
 
-@pytest.mark.parametrize("path", RESOURCES + SALES)
+@pytest.mark.parametrize("path", RESOURCES + SALES + PRIVACY)
 async def test_other_workspace_is_invisible(people, examples, outsiders, path):
-    who = "steward" if path in ("accounts", "sites", "contacts", "channels", "merges") else "seller" if path in SALES else "admin"
+    who = "steward" if path in ("accounts", "sites", "contacts", "channels", "merges", *PRIVACY) else "seller" if path in SALES else "admin"
     insider, outsider = getattr(people, who), outsiders[who]
     row = (await insider.data(f"/{path}?page_size=1"))[0]
     assert (await insider.get(f"/{path}/{row['id']}")).status_code == 200

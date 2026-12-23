@@ -224,7 +224,7 @@ tax_codes = Resource(
 
 # ------------------------------------------------------------------ retention rules (API-AUD-020 to 024)
 class RetentionCreate(Body):
-    category: Literal["exports", "imports", "notifications"]
+    category: Literal["exports", "imports", "notifications", "contacts"]
     days: int = Field(ge=1, le=36500)
 
 

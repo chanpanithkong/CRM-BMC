@@ -43,7 +43,7 @@ def test_shares_round_half_up():
 
 
 async def test_ac_038_no_win_without_an_accepted_quote(people, db):
-    """Quotations are Phase 3, so the accepting half of FR-038 is tested there."""
+    """The accepting half of FR-038 is in test_quote_revisions."""
     deal, handoffs = await new_deal(people, "Win Ltd"), await count(db, OutboxEvent)
     r = await people.seller.post(f"/opportunities/{deal['id']}/win", {"row_version": deal["row_version"]})
     assert r.status_code == 409 and code(r) == "INVALID_STATE"

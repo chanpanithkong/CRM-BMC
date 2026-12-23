@@ -5,6 +5,8 @@ from app.models.access import AccessEvent, Branch, Membership, RefreshToken, Ten
 from app.models.accounts import Account, Call, Channel, Contact, Hold, Merge, Site
 from app.models.governance import AuditEvent, AuditHead, Export, RateCard, RetentionRule, TaxCode
 from app.models.integration import Connector, Import, ImportRow, OutboxEvent, Receipt, StoredFile
+from app.models.privacy import PrivacyRequest, Preference, Proof, Withdrawal
+from app.models.quotes import Acceptance, Approval, Product, Quote, QuoteLine
 from app.models.platform import BackgroundJobRun, DocumentSequence, IdempotencyKey, Notification
 from app.models.sales import (
     Conversion, Lead, Loss, Meeting, Note, Opportunity, Qualification, Reminder, RoutingRule, Source, Stage, StageEvent, Stakeholder, Task,
@@ -21,4 +23,5 @@ __all__ = [
     "TaxCode", "Tenant", "User", "UserSession",
     "Conversion", "Lead", "Loss", "Meeting", "Note", "Opportunity", "Qualification", "Reminder", "RoutingRule", "Source", "Stage",
     "StageEvent", "Stakeholder", "Task",
+    "Acceptance", "Approval", "Preference", "PrivacyRequest", "Product", "Proof", "Quote", "QuoteLine", "Withdrawal",
 ]

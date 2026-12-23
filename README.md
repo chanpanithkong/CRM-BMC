@@ -1,6 +1,7 @@
 # Customer Relationship Management (CRM)
 
-Built from the CRM SRS in `docs/`. **Phase 1 is done**: M01 Access, M02 Accounts, M11 Integration, M12 Governance.
+Built from the CRM SRS in `docs/`. **Phases 1 to 3 are done**: M01 Access, M02 Accounts, M03 Leads, M04 Pipeline, M05 Activities, M06 Quotations, M07 Preferences, M11 Integration, M12 Governance.
+No messages are sent to customers yet: campaigns arrive with M08 in Phase 4.
 See `docs/TRACEABILITY.md` for requirement → test, and `docs/BUILD_PLAN.md` for the remaining phases.
 
 - **Frontend** (`frontend/`): Next.js 15, TypeScript, Tailwind, English and Khmer.
@@ -24,13 +25,14 @@ npm install
 $env:BACKEND_INTERNAL_URL = "http://127.0.0.1:8100"
 npm run dev -- --port 3100
 ```
-Open http://localhost:3100. A SQLite file `crm_dev.db` with fictional data is created on first start; delete it to start over.
+Open http://localhost:3100. A SQLite file `crm_dev.db` with fictional data is created on first start; delete it to start over. Do the same after an update that adds tables or columns.
 
 ### Demo logins (workspace `tonle`, development only)
 | Role | Login | Password | Authenticator |
 |---|---|---|---|
 | Tenant administrator | admin@tonle.test | Admin@2026! | yes |
 | Data steward | steward@tonle.test | Steward@2026! | |
+| Data steward (second, approves erasures) | reviewer@tonle.test | Reviewer@2026! | |
 | Sales representative | seller@tonle.test | Seller@2026! | |
 | Sales manager | manager@tonle.test | Manager@2026! | yes |
 | Campaign manager | marketer@tonle.test | Marketer@2026! | |
@@ -39,7 +41,7 @@ Open http://localhost:3100. A SQLite file `crm_dev.db` with fictional data is cr
 | Business analyst | analyst@tonle.test | Analyst@2026! | |
 
 Roles marked "yes" scan a QR code with an authenticator app at their first sign-in.
-Campaign, support and analyst screens arrive with their modules in later phases.
+Campaign, support ticket and analytics screens arrive with their modules in later phases.
 
 ## Tests
 ```powershell
