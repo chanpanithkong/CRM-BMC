@@ -3,6 +3,7 @@ import asyncio
 import re
 import secrets
 import smtplib
+import ssl
 from dataclasses import dataclass
 from datetime import timedelta
 from email.message import EmailMessage
@@ -66,7 +67,7 @@ def _smtp_send(message: Message) -> str:
     with server:
         try:
             if s.SMTP_STARTTLS:
-                server.starttls()
+                server.starttls(context=ssl.create_default_context())  # without a context Python does not check the certificate
             if s.SMTP_USER:
                 server.login(s.SMTP_USER, s.SMTP_PASSWORD)
         except (smtplib.SMTPException, OSError) as exc:

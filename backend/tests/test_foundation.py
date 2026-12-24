@@ -14,7 +14,8 @@ from tests.conftest import API, PRODUCTION_HASHER, code
 
 PUBLIC = {("GET", "/health/live"), ("GET", "/health/ready"), ("POST", f"{API}/tenants/login"), ("POST", f"{API}/users/{{id}}/refresh"),
           ("POST", f"{API}/auth/mfa/enroll"), ("POST", f"{API}/auth/mfa/confirm"), ("POST", f"{API}/unsubscribe"),
-          ("POST", f"{API}/quote-offers/view"), ("POST", f"{API}/quote-offers/accept"), ("POST", f"{API}/callbacks/{{key}}"), ("POST", f"{API}/enquiries/{{key}}")}
+          ("POST", f"{API}/quote-offers/view"), ("POST", f"{API}/quote-offers/accept"), ("POST", f"{API}/callbacks/{{key}}"), ("POST", f"{API}/enquiries/{{key}}"),
+          ("POST", f"{API}/support-grants/open")}
 
 
 def endpoints():

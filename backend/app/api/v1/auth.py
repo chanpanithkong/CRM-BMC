@@ -1,6 +1,6 @@
 """The caller's own identity: profile, second-factor enrollment, branch switch, password."""
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Optional
 
 import jwt
 import segno
@@ -14,12 +14,13 @@ from app.core.config import get_settings
 from app.core.context import client_ip
 from app.core.database import get_db
 from app.core.deps import CurrentUser, authenticated
-from app.core.exceptions import conflict, field_error, forbidden, unauthorized
+from app.core.exceptions import conflict, field_error, forbidden, not_found, unauthorized
 from app.core.security import build_totp_uri, decode_token, generate_totp_secret, hash_password, validate_password_strength, verify_password
 from app.core.tenancy import set_tenant
 from app.models.access import Tenant, User, UserSession
+from app.models.base import utc_now
 from app.services import audit, auth
-from app.services.crud import Body, ok
+from app.services.crud import Body, ok, plain
 from app.services.idempotency import IdempotentRoute
 from app.services.rates import current_rate
 
@@ -35,7 +36,8 @@ async def profile(db: AsyncSession, user: CurrentUser) -> dict[str, Any]:
         "must_change_password": u.must_change_password, "mfa_enabled": u.mfa_enabled,
         "tenant": {"id": str(tenant.id), "slug": tenant.slug, "display_name": tenant.display_name},
         "branch_id": str(user.branch_id), "role": user.role, "role_name_en": role[0], "role_name_km": role[1],
-        "permissions": rbac.permissions_for(user.role),
+        "permissions": {m: {a: user.can(m, a) for a in allowed} for m, allowed in rbac.permissions_for(user.role).items()},
+        "support": {"operator": user.grant.operator, "expires_at": plain(user.grant.expires_at), "may_change": user.grant.may_change} if user.grant else None,
         "branches": [
             {"id": str(b.id), "branch_code": b.branch_code, "city": b.city, "role": m.role} for m, b in await auth.open_memberships(db, u.id)
         ],
@@ -92,13 +94,47 @@ async def change_password(payload: ChangePassword, user: CurrentUser = Depends(a
         raise field_error("current_password", "Current password is incorrect", "INVALID_CREDENTIALS")
     if payload.new_password == payload.current_password:
         raise field_error("new_password", "Choose a password you have not used")
-    if problem := validate_password_strength(payload.new_password):
+    if problem := validate_password_strength(payload.new_password, user.user.login_email, user.user.full_name):
         raise field_error("new_password", problem)
     user.user.password_hash, user.user.must_change_password = hash_password(payload.new_password), False
+    user.user.temporary_until = None
     await auth.revoke(db, UserSession.user_id == user.id, UserSession.id != user.session.id)
     await audit.record(db, user, "change_password", "users", user.id)
     await db.commit()
     return ok({"changed": True})
+
+
+@router.get("/sessions")
+async def my_sessions(user: CurrentUser = Depends(authenticated), db: AsyncSession = Depends(get_db)):
+    """SEC-04: where the caller is signed in."""
+    return ok([
+        {"id": str(s.id), "current": s.id == user.session.id, "created_at": plain(s.created_at), "last_seen_at": plain(seen), "ip_address": s.ip_address, "user_agent": s.user_agent}
+        for s, seen in await auth.open_sessions(db, user.id)
+    ])
+
+
+class EndSessions(Body):
+    current_password: str = Field(min_length=1, max_length=128)
+    session_id: Optional[uuid.UUID] = None  # none: all others
+
+
+@router.post("/sessions/end")
+async def end_sessions(payload: EndSessions, user: CurrentUser = Depends(authenticated), db: AsyncSession = Depends(get_db)):
+    """The password proves that it is the person, not somebody at an unlocked screen. The caller's own session ends with sign-out."""
+    await ratelimit.check(f"password:{user.id}", 10)
+    if not verify_password(payload.current_password, user.user.password_hash):
+        raise field_error("current_password", "Current password is incorrect", "INVALID_CREDENTIALS")
+    where = [UserSession.user_id == user.id, UserSession.id != user.session.id, UserSession.expires_at > utc_now()]
+    if payload.session_id:
+        where.append(UserSession.id == payload.session_id)
+    ended = await auth.revoke(db, *where)
+    if payload.session_id and not ended:
+        raise not_found("Session")
+    if ended:
+        auth.log_event(db, "SESSIONS_REVOKED", user.id)
+        await audit.record(db, user, "end_sessions", "users", user.id)
+        await db.commit()
+    return ok({"ended": ended})
 
 
 class Enrollment(Body):

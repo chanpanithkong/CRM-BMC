@@ -13,9 +13,9 @@ from app.core.database import get_db
 from app.core.exceptions import forbidden, unauthorized
 from app.core.security import decode_token
 from app.core.tenancy import set_tenant
-from app.models.access import Branch, Membership, User, UserSession
+from app.models.access import Branch, Membership, SupportGrant, User, UserSession
 from app.models.base import utc_now
-from app.services import idempotency
+from app.services import idempotency, support_access
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -23,18 +23,22 @@ bearer_scheme = HTTPBearer(auto_error=False)
 class CurrentUser:
     """The verified caller, acting in one branch with the role that branch's membership grants."""
 
-    def __init__(self, user: User, session: UserSession, membership: Membership, branch: Branch):
+    def __init__(self, user: User, session: UserSession, membership: Membership, branch: Branch, grant: SupportGrant | None = None):
         self.user, self.session, self.membership, self.branch = user, session, membership, branch
         self.id: uuid.UUID = user.id
         self.tenant_id: uuid.UUID = user.tenant_id
         self.branch_id: uuid.UUID = branch.id
         self.role: str = membership.role
+        self.grant = grant  # set for a platform operator (SEC-33)
 
     def can(self, module: str, action: str) -> bool:
+        if self.grant and not self.grant.may_change and action != "view":
+            return False
         return rbac.is_allowed(self.role, module, action)
 
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> CurrentUser:
@@ -63,7 +67,14 @@ async def get_current_user(
         raise unauthorized("ERR_TOKEN_EXPIRED", "Your session has ended")
     db.info["user_id"] = user_id
     await ratelimit.check(f"user:{user_id}", get_settings().USER_RATE_PER_MINUTE)
-    return CurrentUser(*row)
+    if row.User.support_grant_id is None:
+        return CurrentUser(*row)
+    grant = await support_access.grant_of(db, row.User)
+    if grant is None or not support_access.is_open(grant):
+        raise unauthorized("ERR_TOKEN_EXPIRED", "The approval of this support access has ended")
+    operator = CurrentUser(*row, grant)
+    await support_access.log_request(operator, grant, request.method, request.url.path)
+    return operator
 
 
 async def authenticated(request: Request, user: CurrentUser = Depends(get_current_user)) -> CurrentUser:

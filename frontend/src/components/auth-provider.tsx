@@ -28,6 +28,8 @@ export interface UserProfile {
   permissions: Record<string, Record<string, boolean>>;
   branches: BranchOption[];
   khr_per_usd: string | null;
+  /** Set for a platform operator the administrator let in for a while (SEC-33). */
+  support: { operator: string; expires_at: string; may_change: boolean } | null;
 }
 
 interface SignInResult {
@@ -62,12 +64,14 @@ interface AuthContextValue {
   login: (c: Credentials) => Promise<SignInResult | null>;
   /** Resolves with the recovery codes to show, and what to call once the person has kept them. */
   confirmEnrollment: (token: string, code: string) => Promise<{ codes: string[]; enter: () => Promise<void> }>;
+  /** Signs a platform operator in with the one-time link. */
+  openSupport: (token: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
 
 /** Pages that open without signing in. */
-export const PUBLIC_PAGES = ["/login", "/unsubscribe", "/quote-offer"];
+export const PUBLIC_PAGES = ["/login", "/unsubscribe", "/quote-offer", "/operator"];
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -154,6 +158,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { codes: r.recovery_codes ?? [], enter: () => enter(r) };
   };
 
+  const openSupport = async (token: string) => enter(await post<SignInResult>("/support-grants/open", { token }));
+
   const switchBranch = async (id: string) => {
     await post("/auth/switch-branch", { branch_id: id });
     await refreshProfile();
@@ -173,7 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user, loading, lang, setLang, switchBranch, tr, ts, can, login, confirmEnrollment, logout, refreshProfile,
+        user, loading, lang, setLang, switchBranch, tr, ts, can, login, confirmEnrollment, openSupport, logout, refreshProfile,
         t: DICTIONARY[lang],
         roleName: user ? (lang === "km" ? user.role_name_km : user.role_name_en) : "",
       }}

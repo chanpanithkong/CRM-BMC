@@ -21,7 +21,7 @@ def share(amount: Decimal, probability: int) -> Decimal:
     return (Decimal(amount) * probability / 100).quantize(Decimal("0.0001"), ROUND_HALF_UP)
 
 
-async def totals(db: AsyncSession, visible) -> list[dict[str, Any]]:
+async def totals(db: AsyncSession, visible: Any) -> list[dict[str, Any]]:
     """Open deals per currency; currencies are never added together."""
     stmt = (
         select(Opportunity.currency_code, Opportunity.probability, func.count(Opportunity.id), func.sum(Opportunity.amount))

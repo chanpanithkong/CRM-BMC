@@ -61,8 +61,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run coverage  # at least 70% (NFR-20)
       - run: npm run build
+      - run: npm run e2e  # Khmer text keeps its shape (NFR-30), in the Chrome of the runner
       - run: npm audit --audit-level=high
   supply-chain:
     runs-on: ubuntu-latest
@@ -75,9 +76,12 @@ jobs:
         run: |
           for v in $(grep -oE '\$\{[A-Z_]+:\?' docker-compose.yml | tr -d '${:?' | sort -u); do export "$v=check"; done  # secrets are empty in the example
           docker compose --env-file .env.example config -q
-      - run: docker build -t crm-backend backend && docker build -t crm-backup docker/backup
-      - name: Known vulnerabilities in the image
-        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --severity CRITICAL --ignore-unfixed --exit-code 1 crm-backend
+      - run: docker build -t crm-backend backend && docker build -t crm-backup docker/backup && docker build -t crm-frontend frontend
+      - name: Known vulnerabilities in the images we build (SEC-25)
+        run: |
+          for image in crm-backend crm-frontend crm-backup; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy:/root/.cache aquasec/trivy:0.58.1 image --severity CRITICAL --ignore-unfixed --exit-code 1 $image
+          done
       - name: A brand-new install starts
         run: |  # without the virus scanner, which downloads for minutes
           for v in $(grep -oE '\$\{[A-Z_]+:\?' docker-compose.yml | tr -d '${:?' | sort -u); do export "$v=$(openssl rand -hex 32)"; done

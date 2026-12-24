@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from "react-dom";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
 export function cn(...inputs: ClassValue[]) {
@@ -248,36 +248,6 @@ export function StatCard({
   );
 }
 
-export function Section({
-  title,
-  description,
-  actions,
-  children,
-  className,
-  flush = false,
-}: {
-  title: string;
-  description?: string;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-  flush?: boolean;
-}) {
-  const { tr } = useAuth();
-  return (
-    <Card className={cn("overflow-hidden", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-4 pb-3">
-        <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold tracking-tight text-foreground khmer-safe">{tr(title)}</h2>
-          {description && <p className="mt-0.5 text-xs text-muted-foreground khmer-safe">{tr(description)}</p>}
-        </div>
-        {actions}
-      </div>
-      <div className={cn(flush ? "border-t border-border" : "px-5 pb-5")}>{children}</div>
-    </Card>
-  );
-}
-
 export function Button({
   variant = "primary",
   size = "md",
@@ -305,7 +275,8 @@ export function Button({
     lg: "min-h-[48px] px-5 text-sm",
   };
   const tipContent = tooltip ?? title;
-  const resolvedAriaLabel = props["aria-label"] ?? (typeof tipContent === "string" ? tipContent : undefined);
+  // A tooltip names a button only when the button itself shows no text.
+  const resolvedAriaLabel = props["aria-label"] ?? (typeof tipContent === "string" && !flattenNodeText(props.children).trim() ? tipContent : undefined);
   const btn = (
     <button
       className={cn(
@@ -692,9 +663,9 @@ export function Badge({
 
 export function statusTone(status: string): "slate" | "blue" | "emerald" | "amber" | "rose" | "indigo" {
   const s = status.toUpperCase();
-  if (["PAID", "DELIVERED", "APPROVED", "COMPLETED", "RECEIVED", "READY_FOR_PICKUP", "PASS", "POSTED", "COMMITTED", "VERIFIED", "ACTIVE", "READY", "OK", "LOGIN_SUCCEEDED", "WON", "ACCEPTED", "GRANTED", "RESOLVED", "CLICKED", "OPENED"].includes(s)) return "emerald";
+  if (["PAID", "DELIVERED", "APPROVED", "COMPLETED", "RECEIVED", "READY_FOR_PICKUP", "PASS", "POSTED", "COMMITTED", "VERIFIED", "ACTIVE", "READY", "OK", "LOGIN_SUCCEEDED", "WON", "ACCEPTED", "GRANTED", "RESOLVED", "CLICKED", "OPENED", "MATCHED"].includes(s)) return "emerald";
   if (["IN_PROGRESS", "CONFIRMED", "CHECKED_IN", "SENT", "CONVERTED", "VALIDATED", "OPEN", "QUALIFIED", "EXTERNAL", "ISSUED", "RUNNING", "SCHEDULED", "PUBLIC"].includes(s)) return "blue";
-  if (["PENDING", "WAITING_FOR_PARTS", "PENDING_APPROVAL", "PARTIAL", "PARTIAL_RECEIVED", "ON_HOLD", "QUALITY_INSPECTION", "ATTENTION", "PENDING_SUPERVISOR_APPROVAL", "DEFERRED", "SENDING", "HIGH", "PRIVATE"].includes(s)) return "amber";
+  if (["PENDING", "WAITING_FOR_PARTS", "PENDING_APPROVAL", "PARTIAL", "PARTIAL_RECEIVED", "ON_HOLD", "QUALITY_INSPECTION", "ATTENTION", "PENDING_SUPERVISOR_APPROVAL", "DEFERRED", "SENDING", "HIGH", "PRIVATE", "QUARANTINED", "REQUESTED"].includes(s)) return "amber";
   if (["CANCELLED", "REJECTED", "OVERDUE", "UNPAID", "NO_SHOW", "FAIL", "EXPIRED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "MFA_FAILED", "REFRESH_REUSED", "BRANCH_DENIED", "LOGIN_BLOCKED", "LOST", "DISQUALIFIED", "DECLINED", "DENIED", "WITHDRAWN", "BOUNCED", "FAILED", "URGENT"].includes(s)) return "rose";
   return "slate";
 }
@@ -771,145 +742,6 @@ export function PageHeader({
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>
-  );
-}
-
-function _readSortVal(item: unknown, path: string): unknown {
-  if (item == null) return null;
-  if (Array.isArray(item)) {
-    const idx = Number(path);
-    return Number.isInteger(idx) ? item[idx] : null;
-  }
-  if (typeof item === "object") {
-    let cur: unknown = item;
-    for (const part of path.split(".")) {
-      if (cur == null || typeof cur !== "object") return null;
-      cur = (cur as Record<string, unknown>)[part];
-    }
-    return cur;
-  }
-  return item;
-}
-
-function _compareSortVals(a: unknown, b: unknown): number {
-  const aEmpty = a === null || a === undefined || a === "";
-  const bEmpty = b === null || b === undefined || b === "";
-  if (aEmpty && bEmpty) return 0;
-  if (aEmpty) return 1;
-  if (bEmpty) return -1;
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
-  const aNum = typeof a === "string" && /^-?\d+(\.\d+)?$/.test(a.trim()) ? Number(a) : NaN;
-  const bNum = typeof b === "string" && /^-?\d+(\.\d+)?$/.test(b.trim()) ? Number(b) : NaN;
-  if (!Number.isNaN(aNum) && !Number.isNaN(bNum)) return aNum - bNum;
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
-}
-
-export interface SortPaginationHandle {
-  sortKey: string | null;
-  sortDir: "asc" | "desc";
-  toggleSort: (key: string) => void;
-}
-
-export function usePagination<T>(items: T[], defaultPageSize = 10) {
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
-
-  const toggleSort = useCallback(
-    (key: string) => {
-      setPage(1);
-      if (sortKey === key) {
-        if (sortDir === "asc") {
-          setSortDir("desc");
-        } else {
-          setSortKey(null);
-          setSortDir("asc");
-        }
-      } else {
-        setSortKey(key);
-        setSortDir("asc");
-      }
-    },
-    [sortKey, sortDir]
-  );
-
-  const sortedItems = useMemo(() => {
-    if (!sortKey) return items;
-    const copy = [...items];
-    copy.sort((a, b) => {
-      const av = _readSortVal(a, sortKey);
-      const bv = _readSortVal(b, sortKey);
-      const aEmpty = av === null || av === undefined || av === "";
-      const bEmpty = bv === null || bv === undefined || bv === "";
-      if (aEmpty && bEmpty) return 0;
-      if (aEmpty) return 1;
-      if (bEmpty) return -1;
-      const cmp = _compareSortVals(av, bv);
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-    return copy;
-  }, [items, sortKey, sortDir]);
-
-  const totalItems = sortedItems.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
-
-  const pagedItems = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return sortedItems.slice(start, start + pageSize);
-  }, [sortedItems, page, pageSize]);
-
-  return { page, setPage, pageSize, setPageSize, totalPages, totalItems, pagedItems, sortKey, sortDir, toggleSort };
-}
-
-export function Th({
-  sortKey,
-  pager,
-  align = "left",
-  className,
-  children,
-}: {
-  sortKey?: string;
-  pager?: SortPaginationHandle;
-  align?: "left" | "right" | "center";
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const { tr } = useAuth();
-  const alignCls = align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
-  const label = typeof children === "string" ? tr(children) : children;
-  if (!sortKey || !pager) {
-    return <th className={cn("py-3 px-2 khmer-safe", alignCls, className)}>{label}</th>;
-  }
-  const active = pager.sortKey === sortKey;
-  const Icon = active ? (pager.sortDir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-  const tipText = !active
-    ? tr("Click to sort ascending")
-    : pager.sortDir === "asc"
-    ? tr("Sorted ascending — click for descending")
-    : tr("Sorted descending — click to clear sort");
-  return (
-    <th className={cn("py-3 px-2 select-none khmer-safe", alignCls, className)}>
-      <Tooltip content={tipText} side="top">
-        <button
-          type="button"
-          onClick={() => pager.toggleSort(sortKey)}
-          className={cn(
-            "inline-flex cursor-pointer items-center gap-1 uppercase transition-colors hover:text-foreground",
-            align === "right" && "flex-row-reverse",
-            active && "text-primary font-bold"
-          )}
-        >
-          <span>{label}</span>
-          <Icon className={cn("size-3 shrink-0", active ? "opacity-100" : "opacity-45")} />
-        </button>
-      </Tooltip>
-    </th>
   );
 }
 

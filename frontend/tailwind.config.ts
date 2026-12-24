@@ -11,7 +11,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-geist-sans)", "var(--font-khmer)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        mono: ["var(--font-geist-mono)", "var(--font-khmer)", "ui-monospace", "monospace"],
         khmer: ["var(--font-khmer)", "Kantumruy Pro", "sans-serif"],
       },
       colors: {

@@ -1,0 +1,5909 @@
+{
+ "/acceptances": {
+  "success": true,
+  "data": [
+   {
+    "id": "818c3791-d3e7-4473-93a5-f6957a738cc4",
+    "created_at": "2026-12-24T13:48:43.591050+00:00",
+    "quote_id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+    "signer": "Sok Dara",
+    "evidence_ref": "PO-77",
+    "quote_no": "QTE-PP-2026-000003-R01",
+    "revision": 1,
+    "total": "1100",
+    "currency_code": "USD"
+   },
+   {
+    "id": "f3b51752-69c4-4743-99c1-464c4465a5de",
+    "created_at": "2026-12-24T13:48:42.085898+00:00",
+    "quote_id": "cd4ebcec-3207-4b95-963f-8f7f712982b4",
+    "signer": "Sok Dara",
+    "evidence_ref": "PO-77",
+    "quote_no": "QTE-PP-2026-000002-R01",
+    "revision": 1,
+    "total": "1100",
+    "currency_code": "USD"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/acceptances/818c3791-d3e7-4473-93a5-f6957a738cc4": {
+  "success": true,
+  "data": {
+   "id": "818c3791-d3e7-4473-93a5-f6957a738cc4",
+   "created_at": "2026-12-24T13:48:43.591050+00:00",
+   "quote_id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+   "signer": "Sok Dara",
+   "evidence_ref": "PO-77",
+   "quote_no": "QTE-PP-2026-000003-R01",
+   "revision": 1,
+   "total": "1100",
+   "currency_code": "USD"
+  }
+ },
+ "/acceptances/f3b51752-69c4-4743-99c1-464c4465a5de": {
+  "success": true,
+  "data": {
+   "id": "f3b51752-69c4-4743-99c1-464c4465a5de",
+   "created_at": "2026-12-24T13:48:42.085898+00:00",
+   "quote_id": "cd4ebcec-3207-4b95-963f-8f7f712982b4",
+   "signer": "Sok Dara",
+   "evidence_ref": "PO-77",
+   "quote_no": "QTE-PP-2026-000002-R01",
+   "revision": 1,
+   "total": "1100",
+   "currency_code": "USD"
+  }
+ },
+ "/access-events": {
+  "success": true,
+  "data": [
+   {
+    "id": "9e4b0266-5683-4c1a-ab75-1faa3fd060c0",
+    "created_at": "2026-12-24T13:48:39.589619+00:00",
+    "user_id": "20ad3051-475a-4915-a8cd-b301f88e3e65",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "s•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "b0bae0a728624299a63d2060430dda53",
+    "user_name": "Piseth Ros"
+   },
+   {
+    "id": "19be0b46-2bee-4cf4-9b11-e4db0f5b3b07",
+    "created_at": "2026-12-24T13:48:39.533351+00:00",
+    "user_id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "a•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "5c56fcba51674e1eb9f0a02581466bf3",
+    "user_name": "Sophea Keo"
+   },
+   {
+    "id": "320a35a7-7355-4051-a04e-9f5f7c41b006",
+    "created_at": "2026-12-24T13:48:39.477830+00:00",
+    "user_id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "a•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "a59117c430664c88a819302e61f8767f",
+    "user_name": "Kosal Prak"
+   },
+   {
+    "id": "ef9e1a4d-28ea-4e73-9df8-e61f7a0c3ce3",
+    "created_at": "2026-12-24T13:48:39.469841+00:00",
+    "user_id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+    "outcome": "MFA_ENROLLED",
+    "attempted_login": null,
+    "ip_address": "127.0.0.1",
+    "correlation_id": "a59117c430664c88a819302e61f8767f",
+    "user_name": "Kosal Prak"
+   },
+   {
+    "id": "c643e778-da3c-4294-99c0-a25181cf5d2b",
+    "created_at": "2026-12-24T13:48:39.312019+00:00",
+    "user_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "a•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "54c31674d4654866bc3aef58f631a99f",
+    "user_name": "Rithy Nuon"
+   },
+   {
+    "id": "6762e5f0-47e6-4573-a6e9-ad691255dbb8",
+    "created_at": "2026-12-24T13:48:39.245223+00:00",
+    "user_id": "7b5e0b5a-ff42-49a9-89d6-7dc408b61e4b",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "m•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "d0a5ef501bd64ecab2345556287eb97d",
+    "user_name": "Bopha Lim"
+   },
+   {
+    "id": "2bac594e-c609-42a1-8746-6dd1289b4831",
+    "created_at": "2026-12-24T13:48:39.184223+00:00",
+    "user_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "m•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "34d6d6bdad164e64a988353cc3d872b0",
+    "user_name": "Vannak Heng"
+   },
+   {
+    "id": "a30cf008-62e9-4ffc-a24f-e0dcb29311eb",
+    "created_at": "2026-12-24T13:48:39.153527+00:00",
+    "user_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "outcome": "MFA_ENROLLED",
+    "attempted_login": null,
+    "ip_address": "127.0.0.1",
+    "correlation_id": "34d6d6bdad164e64a988353cc3d872b0",
+    "user_name": "Vannak Heng"
+   },
+   {
+    "id": "775a6f92-b748-492f-aec1-0f6a9b8008d7",
+    "created_at": "2026-12-24T13:48:38.965589+00:00",
+    "user_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "s•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "5a4176f66ff7413fb3c030239f8835b4",
+    "user_name": "Chan Sreyneang"
+   },
+   {
+    "id": "bf82dce4-dbae-48f5-8c37-9f397c7121d7",
+    "created_at": "2026-12-24T13:48:38.919214+00:00",
+    "user_id": "1e24ac7a-afed-45fd-91a8-8d8e729680b8",
+    "outcome": "LOGIN_SUCCEEDED",
+    "attempted_login": "s•••@tonle.test",
+    "ip_address": "127.0.0.1",
+    "correlation_id": "60e25d60ccc942698907f4d8227a8c19",
+    "user_name": "Maly Chea"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 12,
+   "more": 0
+  }
+ },
+ "/access-events/9e4b0266-5683-4c1a-ab75-1faa3fd060c0": {
+  "success": true,
+  "data": {
+   "id": "9e4b0266-5683-4c1a-ab75-1faa3fd060c0",
+   "created_at": "2026-12-24T13:48:39.589619+00:00",
+   "user_id": "20ad3051-475a-4915-a8cd-b301f88e3e65",
+   "outcome": "LOGIN_SUCCEEDED",
+   "attempted_login": "s•••@tonle.test",
+   "ip_address": "127.0.0.1",
+   "correlation_id": "b0bae0a728624299a63d2060430dda53",
+   "user_name": "Piseth Ros"
+  }
+ },
+ "/access-events/19be0b46-2bee-4cf4-9b11-e4db0f5b3b07": {
+  "success": true,
+  "data": {
+   "id": "19be0b46-2bee-4cf4-9b11-e4db0f5b3b07",
+   "created_at": "2026-12-24T13:48:39.533351+00:00",
+   "user_id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+   "outcome": "LOGIN_SUCCEEDED",
+   "attempted_login": "a•••@tonle.test",
+   "ip_address": "127.0.0.1",
+   "correlation_id": "5c56fcba51674e1eb9f0a02581466bf3",
+   "user_name": "Sophea Keo"
+  }
+ },
+ "/accounts": {
+  "success": true,
+  "data": [
+   {
+    "id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "created_at": "2026-12-24T13:48:37.842701+00:00",
+    "updated_at": "2026-12-24T13:48:37.842701+00:00",
+    "row_version": 1,
+    "legal_name": "Angkor Learning",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Phnom Penh",
+    "owner_name": "Chan Sreyneang"
+   },
+   {
+    "id": "521612cc-826f-4adb-8d01-af169c4335ec",
+    "created_at": "2026-12-24T13:48:37.866513+00:00",
+    "updated_at": "2026-12-24T13:48:37.866513+00:00",
+    "row_version": 1,
+    "legal_name": "Mekong Craft Cooperative",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Kandal",
+    "owner_name": "Chan Sreyneang"
+   },
+   {
+    "id": "d712b416-eab0-4474-9802-b4d6e25ff76b",
+    "created_at": "2026-12-24T13:48:44.703954+00:00",
+    "updated_at": "2026-12-24T13:48:44.703954+00:00",
+    "row_version": 1,
+    "legal_name": "Pages Case",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Phnom Penh",
+    "owner_name": "Chan Sreyneang"
+   },
+   {
+    "id": "0db20788-c1a1-4b14-a8ab-43ec31ef01f0",
+    "created_at": "2026-12-24T13:48:45.753938+00:00",
+    "updated_at": "2026-12-24T13:48:45.753938+00:00",
+    "row_version": 1,
+    "legal_name": "Pages Discount",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Phnom Penh",
+    "owner_name": "Chan Sreyneang"
+   },
+   {
+    "id": "c7b8ab6e-0c7a-4d3c-99b8-c7d911ede42b",
+    "created_at": "2026-12-24T13:48:40.940453+00:00",
+    "updated_at": "2026-12-24T13:48:40.940453+00:00",
+    "row_version": 1,
+    "legal_name": "Pages Ltd",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Phnom Penh",
+    "owner_name": "Chan Sreyneang"
+   },
+   {
+    "id": "5b75fac0-c8ff-475f-babe-245eaa03a268",
+    "created_at": "2026-12-24T13:48:45.431206+00:00",
+    "updated_at": "2026-12-24T13:48:45.431206+00:00",
+    "row_version": 1,
+    "legal_name": "Pages Merge",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Phnom Penh",
+    "owner_name": "Chan Sreyneang"
+   },
+   {
+    "id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+    "created_at": "2026-12-24T13:48:42.789920+00:00",
+    "updated_at": "2026-12-24T13:48:42.789920+00:00",
+    "row_version": 1,
+    "legal_name": "Pages Renewal",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "province": "Phnom Penh",
+    "owner_name": "Chan Sreyneang"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 7,
+   "more": 0
+  }
+ },
+ "/accounts/e6a33e64-7bab-4eef-b649-962e190a3f63": {
+  "success": true,
+  "data": {
+   "id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+   "created_at": "2026-12-24T13:48:37.842701+00:00",
+   "updated_at": "2026-12-24T13:48:37.842701+00:00",
+   "row_version": 1,
+   "legal_name": "Angkor Learning",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "province": "Phnom Penh",
+   "owner_name": "Chan Sreyneang",
+   "counts": {
+    "sites": 1,
+    "contacts": 2
+   }
+  }
+ },
+ "/accounts/521612cc-826f-4adb-8d01-af169c4335ec": {
+  "success": true,
+  "data": {
+   "id": "521612cc-826f-4adb-8d01-af169c4335ec",
+   "created_at": "2026-12-24T13:48:37.866513+00:00",
+   "updated_at": "2026-12-24T13:48:37.866513+00:00",
+   "row_version": 1,
+   "legal_name": "Mekong Craft Cooperative",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "province": "Kandal",
+   "owner_name": "Chan Sreyneang",
+   "counts": {
+    "sites": 1,
+    "contacts": 1
+   }
+  }
+ },
+ "/agreements": {
+  "success": true,
+  "data": [
+   {
+    "id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+    "created_at": "2026-12-24T13:48:43.800647+00:00",
+    "updated_at": "2026-12-24T13:48:44.130280+00:00",
+    "row_version": 2,
+    "doc_no": "AGR-PP-2026-000002",
+    "doc_date": "2026-12-24",
+    "status": "ACTIVE",
+    "opportunity_id": "68595a8e-18fe-494f-ad11-50a75f214ee8",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "starts": "2026-02-27",
+    "ends": "2027-01-13",
+    "annual_amount": "1200",
+    "currency_code": "USD",
+    "notes": null,
+    "opportunity_no": "OPP-PP-2026-000005",
+    "opportunity_status": "WON",
+    "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+    "account_name": "Pages Renewal",
+    "owner_name": "Chan Sreyneang",
+    "days_left": 20
+   },
+   {
+    "id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+    "created_at": "2026-12-24T13:48:38.537862+00:00",
+    "updated_at": "2026-12-24T13:48:38.537862+00:00",
+    "row_version": 1,
+    "doc_no": "AGR-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "ACTIVE",
+    "opportunity_id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "starts": "2026-02-07",
+    "ends": "2027-02-07",
+    "annual_amount": "1200",
+    "currency_code": "USD",
+    "notes": null,
+    "opportunity_no": "OPP-PP-2026-000003",
+    "opportunity_status": "WON",
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "account_name": "Angkor Learning",
+    "owner_name": "Chan Sreyneang",
+    "days_left": 45
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/agreements/3071ed7d-1130-4945-bd6c-596029dceabd": {
+  "success": true,
+  "data": {
+   "id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+   "created_at": "2026-12-24T13:48:43.800647+00:00",
+   "updated_at": "2026-12-24T13:48:44.130280+00:00",
+   "row_version": 2,
+   "doc_no": "AGR-PP-2026-000002",
+   "doc_date": "2026-12-24",
+   "status": "ACTIVE",
+   "opportunity_id": "68595a8e-18fe-494f-ad11-50a75f214ee8",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "starts": "2026-02-27",
+   "ends": "2027-01-13",
+   "annual_amount": "1200",
+   "currency_code": "USD",
+   "notes": null,
+   "opportunity_no": "OPP-PP-2026-000005",
+   "opportunity_status": "WON",
+   "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+   "account_name": "Pages Renewal",
+   "owner_name": "Chan Sreyneang",
+   "days_left": 20,
+   "handoff": {
+    "id": "c89b677f-9d06-4112-b3e3-9d31ef41412d",
+    "created_at": "2026-12-24T13:48:44.131328+00:00",
+    "updated_at": "2026-12-24T13:48:44.131328+00:00",
+    "row_version": 1,
+    "agreement_id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+    "agent_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "case_id": "db0b0578-222f-4e64-a109-196b3c3f604a",
+    "acknowledged": false,
+    "acknowledged_at": null,
+    "agreement_no": "AGR-PP-2026-000002",
+    "agent_name": "Rithy Nuon",
+    "case_no": "CAS-PP-2026-000004"
+   },
+   "renewal": {
+    "id": "5acff06e-e1e9-4b5e-9c48-0c6da23cb5f9",
+    "created_at": "2026-12-24T13:48:44.479445+00:00",
+    "updated_at": "2026-12-24T13:48:44.479445+00:00",
+    "row_version": 1,
+    "agreement_id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+    "opportunity_id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+    "cycle": "2027-01-13",
+    "agreement_no": "AGR-PP-2026-000002",
+    "opportunity_no": "OPP-PP-2026-000006",
+    "opportunity_status": "OPEN"
+   },
+   "notice_date": "2026-12-14",
+   "can_renew": false
+  }
+ },
+ "/agreements/41f2e104-45a5-46ab-adc9-df7cf515356d": {
+  "success": true,
+  "data": {
+   "id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+   "created_at": "2026-12-24T13:48:38.537862+00:00",
+   "updated_at": "2026-12-24T13:48:38.537862+00:00",
+   "row_version": 1,
+   "doc_no": "AGR-PP-2026-000001",
+   "doc_date": "2026-12-24",
+   "status": "ACTIVE",
+   "opportunity_id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "starts": "2026-02-07",
+   "ends": "2027-02-07",
+   "annual_amount": "1200",
+   "currency_code": "USD",
+   "notes": null,
+   "opportunity_no": "OPP-PP-2026-000003",
+   "opportunity_status": "WON",
+   "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+   "account_name": "Angkor Learning",
+   "owner_name": "Chan Sreyneang",
+   "days_left": 45,
+   "handoff": {
+    "id": "f0576d33-6593-4936-8888-77bc0055cf37",
+    "created_at": "2026-12-24T13:48:38.578859+00:00",
+    "updated_at": "2026-12-24T13:48:38.578859+00:00",
+    "row_version": 1,
+    "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+    "agent_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "case_id": "ddff754b-cce5-4abc-8c30-f95e74237716",
+    "acknowledged": false,
+    "acknowledged_at": null,
+    "agreement_no": "AGR-PP-2026-000001",
+    "agent_name": "Rithy Nuon",
+    "case_no": "CAS-PP-2026-000003"
+   },
+   "renewal": null,
+   "notice_date": "2027-01-08",
+   "can_renew": false
+  }
+ },
+ "/approvals": {
+  "success": true,
+  "data": [
+   {
+    "id": "b4308a5c-8338-48b1-b1ff-8952bc5536b2",
+    "created_at": "2026-12-24T13:48:46.459735+00:00",
+    "quote_id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+    "reviewer_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "decision": "APPROVED",
+    "reason": null,
+    "discount_pct": "30",
+    "total": "770",
+    "quote_no": "QTE-PP-2026-000004-R01",
+    "currency_code": "USD",
+    "reviewer_name": "Vannak Heng"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/approvals/b4308a5c-8338-48b1-b1ff-8952bc5536b2": {
+  "success": true,
+  "data": {
+   "id": "b4308a5c-8338-48b1-b1ff-8952bc5536b2",
+   "created_at": "2026-12-24T13:48:46.459735+00:00",
+   "quote_id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+   "reviewer_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+   "decision": "APPROVED",
+   "reason": null,
+   "discount_pct": "30",
+   "total": "770",
+   "quote_no": "QTE-PP-2026-000004-R01",
+   "currency_code": "USD",
+   "reviewer_name": "Vannak Heng"
+  }
+ },
+ "/attributions": {
+  "success": true,
+  "data": [
+   {
+    "id": "6e37936e-0204-406c-a50b-40d3f8077af0",
+    "created_at": "2026-12-24T13:48:38.560190+00:00",
+    "updated_at": "2026-12-24T13:48:38.560190+00:00",
+    "row_version": 1,
+    "opportunity_id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+    "campaign_id": "eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34",
+    "weight": 60,
+    "opportunity_no": "OPP-PP-2026-000003",
+    "campaign_no": "CMP-PP-2026-000001"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/attributions/6e37936e-0204-406c-a50b-40d3f8077af0": {
+  "success": true,
+  "data": {
+   "id": "6e37936e-0204-406c-a50b-40d3f8077af0",
+   "created_at": "2026-12-24T13:48:38.560190+00:00",
+   "updated_at": "2026-12-24T13:48:38.560190+00:00",
+   "row_version": 1,
+   "opportunity_id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+   "campaign_id": "eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34",
+   "weight": 60,
+   "opportunity_no": "OPP-PP-2026-000003",
+   "campaign_no": "CMP-PP-2026-000001"
+  }
+ },
+ "/audit-events": {
+  "success": true,
+  "data": [
+   {
+    "id": "c71afc78-2e21-44ed-b3b1-d152b1d8d5aa",
+    "created_at": "2026-12-24T13:48:47.129305+00:00",
+    "actor_id": "b49ba963-aa18-472a-8a4c-6b81d56dd8da",
+    "action": "create",
+    "object_ref": "exports:b9854110-ba37-4c7f-85d8-a9475e4864ee",
+    "correlation_id": "03b1485f0d1842c3b06d117d7e9c8d5a",
+    "role_code": "TENANT_ADMINISTRATOR",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 50,
+    "actor_name": "Dara Pich"
+   },
+   {
+    "id": "9b19db92-963a-490e-bda4-9cf38f2836f4",
+    "created_at": "2026-12-24T13:48:46.973388+00:00",
+    "actor_id": null,
+    "action": "request",
+    "object_ref": "support_grants:b32e92ba-4fb4-4145-a080-306ee9a887a4",
+    "correlation_id": "e2425eaa7f7f4089a50a4ac28ce3558d",
+    "role_code": "PLATFORM_OPERATOR",
+    "ip_address": "127.0.0.1",
+    "reason": "Ticket 12: the import fails",
+    "seq": 49,
+    "actor_name": "System"
+   },
+   {
+    "id": "a80bdcc6-8065-4c14-9589-70de49a0a74e",
+    "created_at": "2026-12-24T13:48:46.922934+00:00",
+    "actor_id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+    "action": "snapshot",
+    "object_ref": "reports:4200fab0-3543-48c5-88bf-c04886049b53",
+    "correlation_id": "e2425eaa7f7f4089a50a4ac28ce3558d",
+    "role_code": "BUSINESS_ANALYST",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 48,
+    "actor_name": "Sophea Keo"
+   },
+   {
+    "id": "eb5c17b9-3d9c-4a95-b067-13b7514aad06",
+    "created_at": "2026-12-24T13:48:46.811664+00:00",
+    "actor_id": "1e24ac7a-afed-45fd-91a8-8d8e729680b8",
+    "action": "create",
+    "object_ref": "holds:4145c886-ce5a-4da8-9a88-6615905e8ad6",
+    "correlation_id": "152660c455384be9aa428321853b6300",
+    "role_code": "DATA_STEWARD",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 47,
+    "actor_name": "Maly Chea"
+   },
+   {
+    "id": "cb26bd5a-bd55-4115-94e4-fc2d99d582e8",
+    "created_at": "2026-12-24T13:48:46.749660+00:00",
+    "actor_id": "b49ba963-aa18-472a-8a4c-6b81d56dd8da",
+    "action": "validate",
+    "object_ref": "imports:793cb106-6c74-4b9a-a942-77355778034a",
+    "correlation_id": "f9c88e805d1a4d66b747b4e5defac88b",
+    "role_code": "TENANT_ADMINISTRATOR",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 46,
+    "actor_name": "Dara Pich"
+   },
+   {
+    "id": "0cb5a13a-921a-4ac5-b7f7-18591293b067",
+    "created_at": "2026-12-24T13:48:46.630333+00:00",
+    "actor_id": "b49ba963-aa18-472a-8a4c-6b81d56dd8da",
+    "action": "create",
+    "object_ref": "imports:793cb106-6c74-4b9a-a942-77355778034a",
+    "correlation_id": "89718a09e2074db883dd4e6a9a0eff2f",
+    "role_code": "TENANT_ADMINISTRATOR",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 45,
+    "actor_name": "Dara Pich"
+   },
+   {
+    "id": "302115c4-088f-43f3-870b-d0dfdf73c7c6",
+    "created_at": "2026-12-24T13:48:46.467045+00:00",
+    "actor_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "action": "approve",
+    "object_ref": "quotes:dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+    "correlation_id": "13a2967b88b74d7bbe5d5bf57251384d",
+    "role_code": "SALES_MANAGER",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 44,
+    "actor_name": "Vannak Heng"
+   },
+   {
+    "id": "e82ad95c-3b73-4a86-8d69-308aa3de9e58",
+    "created_at": "2026-12-24T13:48:46.149704+00:00",
+    "actor_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "action": "create",
+    "object_ref": "quote_lines:b4acc21d-6e43-4c1f-8104-59907f2285ae",
+    "correlation_id": "011bcce7861f4fbfb7718b9fd1ef1ae1",
+    "role_code": "SALES_REPRESENTATIVE",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 43,
+    "actor_name": "Chan Sreyneang"
+   },
+   {
+    "id": "9b9edfea-98ba-42a6-b53d-a047f24f9608",
+    "created_at": "2026-12-24T13:48:46.080825+00:00",
+    "actor_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "action": "create",
+    "object_ref": "products:a1fc4b91-d2bf-4b79-ac10-54550440d934",
+    "correlation_id": "5fad1029815c446e9bb0de7420c0e23f",
+    "role_code": "SALES_MANAGER",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 42,
+    "actor_name": "Vannak Heng"
+   },
+   {
+    "id": "da67ac14-bb73-489c-b99a-276ac7883621",
+    "created_at": "2026-12-24T13:48:46.004961+00:00",
+    "actor_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "action": "create",
+    "object_ref": "quotes:dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+    "correlation_id": "78c85103f75c44dab1bdb0514bbbb8d1",
+    "role_code": "SALES_REPRESENTATIVE",
+    "ip_address": "127.0.0.1",
+    "reason": null,
+    "seq": 41,
+    "actor_name": "Chan Sreyneang"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 50,
+   "more": 0
+  }
+ },
+ "/audit-events/c71afc78-2e21-44ed-b3b1-d152b1d8d5aa": {
+  "success": true,
+  "data": {
+   "id": "c71afc78-2e21-44ed-b3b1-d152b1d8d5aa",
+   "created_at": "2026-12-24T13:48:47.129305+00:00",
+   "actor_id": "b49ba963-aa18-472a-8a4c-6b81d56dd8da",
+   "action": "create",
+   "object_ref": "exports:b9854110-ba37-4c7f-85d8-a9475e4864ee",
+   "correlation_id": "03b1485f0d1842c3b06d117d7e9c8d5a",
+   "role_code": "TENANT_ADMINISTRATOR",
+   "ip_address": "127.0.0.1",
+   "reason": null,
+   "seq": 50,
+   "actor_name": "Dara Pich",
+   "before": null,
+   "after": {
+    "requester_id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+    "purpose": "Yearly review",
+    "expires_at": "2026-12-25T13:48:47.098779+00:00",
+    "window_from": "2026-12-15T13:48:47.098779+00:00",
+    "window_to": "2026-12-24T13:48:47.098779+00:00",
+    "row_count": null
+   },
+   "prev_hash": "4ba61c9a2577c7bbdb418eb753b71d36d45483c816229033319b503583187eae",
+   "row_hash": "9c481da1fca8278172f4732308cb2e0a73c7dd5a5b1ff85b53352d8f14b50a77"
+  }
+ },
+ "/audit-events/9b19db92-963a-490e-bda4-9cf38f2836f4": {
+  "success": true,
+  "data": {
+   "id": "9b19db92-963a-490e-bda4-9cf38f2836f4",
+   "created_at": "2026-12-24T13:48:46.973388+00:00",
+   "actor_id": null,
+   "action": "request",
+   "object_ref": "support_grants:b32e92ba-4fb4-4145-a080-306ee9a887a4",
+   "correlation_id": "e2425eaa7f7f4089a50a4ac28ce3558d",
+   "role_code": "PLATFORM_OPERATOR",
+   "ip_address": "127.0.0.1",
+   "reason": "Ticket 12: the import fails",
+   "seq": 49,
+   "actor_name": "System",
+   "before": null,
+   "after": {
+    "operator": "dara@operator.test",
+    "status": "REQUESTED"
+   },
+   "prev_hash": "940924d239ff1b6ee3c06eb2523f075e9761202f82a1950499d98eb774eb5cc4",
+   "row_hash": "4ba61c9a2577c7bbdb418eb753b71d36d45483c816229033319b503583187eae"
+  }
+ },
+ "/branches": {
+  "success": true,
+  "data": [
+   {
+    "id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "created_at": "2026-12-24T13:48:37.734644+00:00",
+    "updated_at": "2026-12-24T13:48:37.734644+00:00",
+    "row_version": 1,
+    "branch_code": "PP",
+    "city": "Phnom Penh",
+    "active": true,
+    "discount_limit_pct": "5",
+    "renewal_notice_days": 30
+   },
+   {
+    "id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+    "created_at": "2026-12-24T13:48:37.768891+00:00",
+    "updated_at": "2026-12-24T13:48:37.768891+00:00",
+    "row_version": 1,
+    "branch_code": "SR",
+    "city": "Siem Reap",
+    "active": true,
+    "discount_limit_pct": "5",
+    "renewal_notice_days": 30
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/branches/41c8dde1-60fb-48e8-9cec-fa358d3f3e5b": {
+  "success": true,
+  "data": {
+   "id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "created_at": "2026-12-24T13:48:37.734644+00:00",
+   "updated_at": "2026-12-24T13:48:37.734644+00:00",
+   "row_version": 1,
+   "branch_code": "PP",
+   "city": "Phnom Penh",
+   "active": true,
+   "discount_limit_pct": "5",
+   "renewal_notice_days": 30
+  }
+ },
+ "/branches/f7f3fd8d-0f67-4dbe-a236-991080d7d8dd": {
+  "success": true,
+  "data": {
+   "id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+   "created_at": "2026-12-24T13:48:37.768891+00:00",
+   "updated_at": "2026-12-24T13:48:37.768891+00:00",
+   "row_version": 1,
+   "branch_code": "SR",
+   "city": "Siem Reap",
+   "active": true,
+   "discount_limit_pct": "5",
+   "renewal_notice_days": 30
+  }
+ },
+ "/calls": {
+  "success": true,
+  "data": [
+   {
+    "id": "e45c25f0-c3d0-4058-b7c9-0a607e00eef4",
+    "created_at": "2026-12-24T13:48:38.205202+00:00",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "duration_seconds": 240,
+    "outcome": "ANSWERED",
+    "contact_name": "Sok Dara",
+    "caller_name": "Chan Sreyneang"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/calls/e45c25f0-c3d0-4058-b7c9-0a607e00eef4": {
+  "success": true,
+  "data": {
+   "id": "e45c25f0-c3d0-4058-b7c9-0a607e00eef4",
+   "created_at": "2026-12-24T13:48:38.205202+00:00",
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "duration_seconds": 240,
+   "outcome": "ANSWERED",
+   "contact_name": "Sok Dara",
+   "caller_name": "Chan Sreyneang"
+  }
+ },
+ "/campaigns": {
+  "success": true,
+  "data": [
+   {
+    "id": "a23743d7-95d2-4e0d-98ba-cd7aacd2a865",
+    "created_at": "2026-12-24T13:48:38.419482+00:00",
+    "updated_at": "2026-12-24T13:48:38.419482+00:00",
+    "row_version": 1,
+    "doc_no": "CMP-PP-2026-000002",
+    "doc_date": "2026-12-24",
+    "status": "DRAFT",
+    "segment_id": "f23cc69c-45fd-41db-be9c-b7fe3ee61c59",
+    "template_id": "90f90dea-afea-497b-846f-5645fdd95b44",
+    "launch_at": "2026-12-31T13:48:38.343903+00:00",
+    "budget": "120",
+    "currency_code": "USD",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "completed_at": null,
+    "notes": null,
+    "segment_label": "Everyone who agreed",
+    "template_subject": "New course dates",
+    "counts": {
+     "planned": 0,
+     "waiting": 0,
+     "attempted": 0,
+     "delivered": 0,
+     "bounced": 0,
+     "held_back": 0
+    }
+   },
+   {
+    "id": "eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34",
+    "created_at": "2026-12-24T13:48:38.397798+00:00",
+    "updated_at": "2026-12-24T13:48:38.397798+00:00",
+    "row_version": 1,
+    "doc_no": "CMP-PP-2026-000001",
+    "doc_date": "2026-12-18",
+    "status": "COMPLETED",
+    "segment_id": "f23cc69c-45fd-41db-be9c-b7fe3ee61c59",
+    "template_id": "90f90dea-afea-497b-846f-5645fdd95b44",
+    "launch_at": "2026-12-19T13:48:38.343903+00:00",
+    "budget": "50",
+    "currency_code": "USD",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "completed_at": "2026-12-19T13:48:38.343903+00:00",
+    "notes": null,
+    "segment_label": "Everyone who agreed",
+    "template_subject": "New course dates",
+    "counts": {
+     "planned": 1,
+     "waiting": 0,
+     "attempted": 1,
+     "delivered": 1,
+     "bounced": 0,
+     "held_back": 0
+    }
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/campaigns/a23743d7-95d2-4e0d-98ba-cd7aacd2a865": {
+  "success": true,
+  "data": {
+   "id": "a23743d7-95d2-4e0d-98ba-cd7aacd2a865",
+   "created_at": "2026-12-24T13:48:38.419482+00:00",
+   "updated_at": "2026-12-24T13:48:38.419482+00:00",
+   "row_version": 1,
+   "doc_no": "CMP-PP-2026-000002",
+   "doc_date": "2026-12-24",
+   "status": "DRAFT",
+   "segment_id": "f23cc69c-45fd-41db-be9c-b7fe3ee61c59",
+   "template_id": "90f90dea-afea-497b-846f-5645fdd95b44",
+   "launch_at": "2026-12-31T13:48:38.343903+00:00",
+   "budget": "120",
+   "currency_code": "USD",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "completed_at": null,
+   "notes": null,
+   "segment_label": "Everyone who agreed",
+   "template_subject": "New course dates",
+   "counts": {
+    "planned": 0,
+    "waiting": 0,
+    "attempted": 0,
+    "delivered": 0,
+    "bounced": 0,
+    "held_back": 0
+   },
+   "responses": {},
+   "message_service": "off"
+  }
+ },
+ "/campaigns/eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34": {
+  "success": true,
+  "data": {
+   "id": "eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34",
+   "created_at": "2026-12-24T13:48:38.397798+00:00",
+   "updated_at": "2026-12-24T13:48:38.397798+00:00",
+   "row_version": 1,
+   "doc_no": "CMP-PP-2026-000001",
+   "doc_date": "2026-12-18",
+   "status": "COMPLETED",
+   "segment_id": "f23cc69c-45fd-41db-be9c-b7fe3ee61c59",
+   "template_id": "90f90dea-afea-497b-846f-5645fdd95b44",
+   "launch_at": "2026-12-19T13:48:38.343903+00:00",
+   "budget": "50",
+   "currency_code": "USD",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "completed_at": "2026-12-19T13:48:38.343903+00:00",
+   "notes": null,
+   "segment_label": "Everyone who agreed",
+   "template_subject": "New course dates",
+   "counts": {
+    "planned": 1,
+    "waiting": 0,
+    "attempted": 1,
+    "delivered": 1,
+    "bounced": 0,
+    "held_back": 0
+   },
+   "responses": {
+    "DELIVERED": 1,
+    "OPENED": 1
+   },
+   "message_service": "off"
+  }
+ },
+ "/cases": {
+  "success": true,
+  "data": [
+   {
+    "id": "db0b0578-222f-4e64-a109-196b3c3f604a",
+    "created_at": "2026-12-24T13:48:44.118185+00:00",
+    "updated_at": "2026-12-24T13:48:44.121475+00:00",
+    "row_version": 1,
+    "doc_no": "CAS-PP-2026-000004",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "contact_id": "a41ec654-8859-4cb5-95cb-39d099a1314e",
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "priority": "NORMAL",
+    "subject": "Onboarding for AGR-PP-2026-000002",
+    "target_minutes": 1440,
+    "due_at": "2026-12-25T13:48:44.118185+00:00",
+    "first_reply": null,
+    "response_minutes": null,
+    "resolution_code": null,
+    "completed_at": null,
+    "notes": null,
+    "contact_name": "Pages Renewal Contact",
+    "queue_label": "Training support",
+    "assignee_name": "Rithy Nuon",
+    "overdue": false
+   },
+   {
+    "id": "ddff754b-cce5-4abc-8c30-f95e74237716",
+    "created_at": "2026-12-24T13:48:38.551133+00:00",
+    "updated_at": "2026-12-24T13:48:38.553814+00:00",
+    "row_version": 1,
+    "doc_no": "CAS-PP-2026-000003",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "priority": "NORMAL",
+    "subject": "Onboarding for AGR-PP-2026-000001",
+    "target_minutes": 1440,
+    "due_at": "2026-12-25T13:48:38.551133+00:00",
+    "first_reply": null,
+    "response_minutes": null,
+    "resolution_code": null,
+    "completed_at": null,
+    "notes": null,
+    "contact_name": "Sok Dara",
+    "queue_label": "Training support",
+    "assignee_name": "Rithy Nuon",
+    "overdue": false
+   },
+   {
+    "id": "1a851c13-0391-48d9-9d76-739f8719a3f3",
+    "created_at": "2026-12-24T13:48:38.486623+00:00",
+    "updated_at": "2026-12-24T13:48:38.495877+00:00",
+    "row_version": 1,
+    "doc_no": "CAS-PP-2026-000002",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "priority": "HIGH",
+    "subject": "Course link does not open",
+    "target_minutes": 240,
+    "due_at": "2026-12-24T17:48:38.486623+00:00",
+    "first_reply": null,
+    "response_minutes": null,
+    "resolution_code": null,
+    "completed_at": null,
+    "notes": null,
+    "contact_name": "Lina Sam",
+    "queue_label": "Training support",
+    "assignee_name": "Rithy Nuon",
+    "overdue": false
+   },
+   {
+    "id": "9c9ad1d9-0e4a-47ac-af9d-793b05cfd314",
+    "created_at": "2026-12-24T13:48:38.459659+00:00",
+    "updated_at": "2026-12-24T13:48:38.493362+00:00",
+    "row_version": 2,
+    "doc_no": "CAS-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "priority": "NORMAL",
+    "subject": "Where is the course certificate?",
+    "target_minutes": 1440,
+    "due_at": "2026-12-25T13:48:38.459659+00:00",
+    "first_reply": "2026-12-24T13:48:38.343903+00:00",
+    "response_minutes": 0,
+    "resolution_code": null,
+    "completed_at": null,
+    "notes": null,
+    "contact_name": "Sok Dara",
+    "queue_label": "Training support",
+    "assignee_name": "Rithy Nuon",
+    "overdue": false
+   },
+   {
+    "id": "cd141c39-997b-409c-96f2-1adbae3616c8",
+    "created_at": "2026-12-24T12:47:45.078450+00:00",
+    "updated_at": "2026-12-24T13:48:45.350962+00:00",
+    "row_version": 3,
+    "doc_no": "CAS-PP-2026-000005",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "contact_id": "c1ecf779-09a5-408f-b6a8-6b84d39f2e61",
+    "queue_id": "e8a7962e-9cdb-4871-80a6-69ac1b95ee0e",
+    "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "priority": "HIGH",
+    "subject": "Pages Case needs help",
+    "target_minutes": 60,
+    "due_at": "2026-12-24T13:47:45.078450+00:00",
+    "first_reply": "2026-12-24T13:48:45.344320+00:00",
+    "response_minutes": 61,
+    "resolution_code": null,
+    "completed_at": null,
+    "notes": null,
+    "contact_name": "Pages Case Contact",
+    "queue_label": "f0f0de75c5e14def90123c96bdf1ab02",
+    "assignee_name": "Rithy Nuon",
+    "overdue": false
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 5,
+   "more": 0
+  }
+ },
+ "/cases/db0b0578-222f-4e64-a109-196b3c3f604a": {
+  "success": true,
+  "data": {
+   "id": "db0b0578-222f-4e64-a109-196b3c3f604a",
+   "created_at": "2026-12-24T13:48:44.118185+00:00",
+   "updated_at": "2026-12-24T13:48:44.121475+00:00",
+   "row_version": 1,
+   "doc_no": "CAS-PP-2026-000004",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "contact_id": "a41ec654-8859-4cb5-95cb-39d099a1314e",
+   "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+   "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "priority": "NORMAL",
+   "subject": "Onboarding for AGR-PP-2026-000002",
+   "target_minutes": 1440,
+   "due_at": "2026-12-25T13:48:44.118185+00:00",
+   "first_reply": null,
+   "response_minutes": null,
+   "resolution_code": null,
+   "completed_at": null,
+   "notes": null,
+   "contact_name": "Pages Renewal Contact",
+   "queue_label": "Training support",
+   "assignee_name": "Rithy Nuon",
+   "overdue": false,
+   "replies": [],
+   "escalations": [],
+   "messages": [],
+   "message_service": "off",
+   "handoff": {
+    "id": "c89b677f-9d06-4112-b3e3-9d31ef41412d",
+    "acknowledged": false,
+    "acknowledged_at": null,
+    "mine": false
+   }
+  }
+ },
+ "/cases/ddff754b-cce5-4abc-8c30-f95e74237716": {
+  "success": true,
+  "data": {
+   "id": "ddff754b-cce5-4abc-8c30-f95e74237716",
+   "created_at": "2026-12-24T13:48:38.551133+00:00",
+   "updated_at": "2026-12-24T13:48:38.553814+00:00",
+   "row_version": 1,
+   "doc_no": "CAS-PP-2026-000003",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+   "assignee_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "priority": "NORMAL",
+   "subject": "Onboarding for AGR-PP-2026-000001",
+   "target_minutes": 1440,
+   "due_at": "2026-12-25T13:48:38.551133+00:00",
+   "first_reply": null,
+   "response_minutes": null,
+   "resolution_code": null,
+   "completed_at": null,
+   "notes": null,
+   "contact_name": "Sok Dara",
+   "queue_label": "Training support",
+   "assignee_name": "Rithy Nuon",
+   "overdue": false,
+   "replies": [],
+   "escalations": [],
+   "messages": [],
+   "message_service": "off",
+   "handoff": {
+    "id": "f0576d33-6593-4936-8888-77bc0055cf37",
+    "acknowledged": false,
+    "acknowledged_at": null,
+    "mine": false
+   }
+  }
+ },
+ "/channels": {
+  "success": true,
+  "data": [
+   {
+    "id": "2538715e-62dd-41aa-b145-633ebd813322",
+    "created_at": "2026-12-24T13:48:37.875060+00:00",
+    "updated_at": "2026-12-24T13:48:37.875060+00:00",
+    "row_version": 1,
+    "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "medium": "email",
+    "address": "l•••@mekong.test",
+    "verified": true,
+    "contact_name": "Lina Sam",
+    "masked": true,
+    "state": "VERIFIED"
+   },
+   {
+    "id": "e3d63e63-1ea0-4f7a-b947-443457374893",
+    "created_at": "2026-12-24T13:48:37.868377+00:00",
+    "updated_at": "2026-12-24T13:48:37.868377+00:00",
+    "row_version": 1,
+    "contact_id": "1afccab6-5c19-4834-b183-c9e0b54f58c0",
+    "medium": "email",
+    "address": "s•••@example.test",
+    "verified": false,
+    "contact_name": "សុខ ដារ៉ា",
+    "masked": true,
+    "state": "PENDING"
+   },
+   {
+    "id": "f4f399b6-4e5e-4aca-b196-8799106343bb",
+    "created_at": "2026-12-24T13:48:37.858908+00:00",
+    "updated_at": "2026-12-24T13:48:37.858908+00:00",
+    "row_version": 1,
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "medium": "email",
+    "address": "d•••@example.test",
+    "verified": true,
+    "contact_name": "Sok Dara",
+    "masked": true,
+    "state": "VERIFIED"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 3,
+   "more": 0
+  }
+ },
+ "/channels/2538715e-62dd-41aa-b145-633ebd813322": {
+  "success": true,
+  "data": {
+   "id": "2538715e-62dd-41aa-b145-633ebd813322",
+   "created_at": "2026-12-24T13:48:37.875060+00:00",
+   "updated_at": "2026-12-24T13:48:37.875060+00:00",
+   "row_version": 1,
+   "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+   "medium": "email",
+   "address": "l•••@mekong.test",
+   "verified": true,
+   "contact_name": "Lina Sam",
+   "masked": true,
+   "state": "VERIFIED"
+  }
+ },
+ "/channels/e3d63e63-1ea0-4f7a-b947-443457374893": {
+  "success": true,
+  "data": {
+   "id": "e3d63e63-1ea0-4f7a-b947-443457374893",
+   "created_at": "2026-12-24T13:48:37.868377+00:00",
+   "updated_at": "2026-12-24T13:48:37.868377+00:00",
+   "row_version": 1,
+   "contact_id": "1afccab6-5c19-4834-b183-c9e0b54f58c0",
+   "medium": "email",
+   "address": "s•••@example.test",
+   "verified": false,
+   "contact_name": "សុខ ដារ៉ា",
+   "masked": true,
+   "state": "PENDING"
+  }
+ },
+ "/connectors": {
+  "success": true,
+  "data": [
+   {
+    "id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+    "created_at": "2026-12-24T13:48:40.804197+00:00",
+    "updated_at": "2026-12-24T13:48:40.865300+00:00",
+    "row_version": 2,
+    "provider": "Partner 5ccb0a",
+    "secret_ref": "••••••",
+    "purpose": "BILLING",
+    "endpoint_url": null,
+    "source_id": null,
+    "has_signing_secret": true,
+    "source_label": null,
+    "incoming_url": "http://localhost:3100/api/v1/callbacks/c8f8a2affe43491abb52d8818fafd1abcf2a8157176b4dddaa10dfea5b26cfc6"
+   },
+   {
+    "id": "8b36c77f-14a4-46fe-8b5c-469e13d2e679",
+    "created_at": "2026-12-24T13:48:38.237502+00:00",
+    "updated_at": "2026-12-24T13:48:38.237502+00:00",
+    "row_version": 1,
+    "provider": "Demo billing",
+    "secret_ref": "••••••",
+    "purpose": "BILLING",
+    "endpoint_url": null,
+    "source_id": null,
+    "has_signing_secret": false,
+    "source_label": null,
+    "incoming_url": "http://localhost:3100/api/v1/callbacks/c8f8a2affe43491abb52d8818fafd1ab8b36c77f14a446fe8b5c469e13d2e679"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/connectors/cf2a8157-176b-4ddd-aa10-dfea5b26cfc6": {
+  "success": true,
+  "data": {
+   "id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+   "created_at": "2026-12-24T13:48:40.804197+00:00",
+   "updated_at": "2026-12-24T13:48:40.865300+00:00",
+   "row_version": 2,
+   "provider": "Partner 5ccb0a",
+   "secret_ref": "••••••",
+   "purpose": "BILLING",
+   "endpoint_url": null,
+   "source_id": null,
+   "has_signing_secret": true,
+   "source_label": null,
+   "incoming_url": "http://localhost:3100/api/v1/callbacks/c8f8a2affe43491abb52d8818fafd1abcf2a8157176b4dddaa10dfea5b26cfc6"
+  }
+ },
+ "/connectors/8b36c77f-14a4-46fe-8b5c-469e13d2e679": {
+  "success": true,
+  "data": {
+   "id": "8b36c77f-14a4-46fe-8b5c-469e13d2e679",
+   "created_at": "2026-12-24T13:48:38.237502+00:00",
+   "updated_at": "2026-12-24T13:48:38.237502+00:00",
+   "row_version": 1,
+   "provider": "Demo billing",
+   "secret_ref": "••••••",
+   "purpose": "BILLING",
+   "endpoint_url": null,
+   "source_id": null,
+   "has_signing_secret": false,
+   "source_label": null,
+   "incoming_url": "http://localhost:3100/api/v1/callbacks/c8f8a2affe43491abb52d8818fafd1ab8b36c77f14a446fe8b5c469e13d2e679"
+  }
+ },
+ "/contacts": {
+  "success": true,
+  "data": [
+   {
+    "id": "5807b15c-dbba-4dd4-89e6-648788fb283b",
+    "created_at": "2026-12-24T13:48:45.482500+00:00",
+    "updated_at": "2026-12-24T13:48:45.482500+00:00",
+    "row_version": 1,
+    "account_id": "5b75fac0-c8ff-475f-babe-245eaa03a268",
+    "full_name": "Kept",
+    "preferred_language": "en",
+    "account_name": "Pages Merge"
+   },
+   {
+    "id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "created_at": "2026-12-24T13:48:37.871573+00:00",
+    "updated_at": "2026-12-24T13:48:37.871573+00:00",
+    "row_version": 1,
+    "account_id": "521612cc-826f-4adb-8d01-af169c4335ec",
+    "full_name": "Lina Sam",
+    "preferred_language": "km",
+    "account_name": "Mekong Craft Cooperative"
+   },
+   {
+    "id": "c1ecf779-09a5-408f-b6a8-6b84d39f2e61",
+    "created_at": "2026-12-24T13:48:44.774847+00:00",
+    "updated_at": "2026-12-24T13:48:44.774847+00:00",
+    "row_version": 1,
+    "account_id": "d712b416-eab0-4474-9802-b4d6e25ff76b",
+    "full_name": "Pages Case Contact",
+    "preferred_language": "en",
+    "account_name": "Pages Case"
+   },
+   {
+    "id": "97541858-6b36-4b31-8e22-16055a7fce4a",
+    "created_at": "2026-12-24T13:48:45.807412+00:00",
+    "updated_at": "2026-12-24T13:48:45.807412+00:00",
+    "row_version": 1,
+    "account_id": "0db20788-c1a1-4b14-a8ab-43ec31ef01f0",
+    "full_name": "Pages Discount Contact",
+    "preferred_language": "en",
+    "account_name": "Pages Discount"
+   },
+   {
+    "id": "98deacb8-2fed-4aff-8acc-efa137ad712e",
+    "created_at": "2026-12-24T13:48:41.020328+00:00",
+    "updated_at": "2026-12-24T13:48:41.020328+00:00",
+    "row_version": 1,
+    "account_id": "c7b8ab6e-0c7a-4d3c-99b8-c7d911ede42b",
+    "full_name": "Pages Ltd Contact",
+    "preferred_language": "en",
+    "account_name": "Pages Ltd"
+   },
+   {
+    "id": "a41ec654-8859-4cb5-95cb-39d099a1314e",
+    "created_at": "2026-12-24T13:48:42.850288+00:00",
+    "updated_at": "2026-12-24T13:48:42.850288+00:00",
+    "row_version": 1,
+    "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+    "full_name": "Pages Renewal Contact",
+    "preferred_language": "en",
+    "account_name": "Pages Renewal"
+   },
+   {
+    "id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "created_at": "2026-12-24T13:48:37.846973+00:00",
+    "updated_at": "2026-12-24T13:48:37.846973+00:00",
+    "row_version": 1,
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "full_name": "Sok Dara",
+    "preferred_language": "en",
+    "account_name": "Angkor Learning"
+   },
+   {
+    "id": "1afccab6-5c19-4834-b183-c9e0b54f58c0",
+    "created_at": "2026-12-24T13:48:37.864502+00:00",
+    "updated_at": "2026-12-24T13:48:37.864502+00:00",
+    "row_version": 1,
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "full_name": "សុខ ដារ៉ា",
+    "preferred_language": "km",
+    "account_name": "Angkor Learning"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 8,
+   "more": 0
+  }
+ },
+ "/contacts/5807b15c-dbba-4dd4-89e6-648788fb283b": {
+  "success": true,
+  "data": {
+   "id": "5807b15c-dbba-4dd4-89e6-648788fb283b",
+   "created_at": "2026-12-24T13:48:45.482500+00:00",
+   "updated_at": "2026-12-24T13:48:45.482500+00:00",
+   "row_version": 1,
+   "account_id": "5b75fac0-c8ff-475f-babe-245eaa03a268",
+   "full_name": "Kept",
+   "preferred_language": "en",
+   "account_name": "Pages Merge",
+   "merged_ids": [
+    "e3d6a892-aada-474d-afb3-89f871e35999"
+   ],
+   "activity_count": 0
+  }
+ },
+ "/contacts/c3b63a15-a22b-422c-af4b-f79f22ff4956": {
+  "success": true,
+  "data": {
+   "id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+   "created_at": "2026-12-24T13:48:37.871573+00:00",
+   "updated_at": "2026-12-24T13:48:37.871573+00:00",
+   "row_version": 1,
+   "account_id": "521612cc-826f-4adb-8d01-af169c4335ec",
+   "full_name": "Lina Sam",
+   "preferred_language": "km",
+   "account_name": "Mekong Craft Cooperative",
+   "merged_ids": [],
+   "activity_count": 2
+  }
+ },
+ "/conversions": {
+  "success": true,
+  "data": [
+   {
+    "id": "23287333-8f43-46c3-bdb4-c11aa193bef6",
+    "created_at": "2026-12-24T13:48:37.963428+00:00",
+    "lead_id": "2c2ec877-ab34-446a-a70c-f31d4ca167cd",
+    "opportunity_id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "lead_no": "LEA-PP-2026-000001",
+    "source_label": "Web enquiry",
+    "opportunity_no": "OPP-PP-2026-000001",
+    "contact_name": "Sok Dara"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/conversions/23287333-8f43-46c3-bdb4-c11aa193bef6": {
+  "success": true,
+  "data": {
+   "id": "23287333-8f43-46c3-bdb4-c11aa193bef6",
+   "created_at": "2026-12-24T13:48:37.963428+00:00",
+   "lead_id": "2c2ec877-ab34-446a-a70c-f31d4ca167cd",
+   "opportunity_id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "lead_no": "LEA-PP-2026-000001",
+   "source_label": "Web enquiry",
+   "opportunity_no": "OPP-PP-2026-000001",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/escalations": {
+  "success": true,
+  "data": [
+   {
+    "id": "93685504-055b-4320-bc86-d21bc9ece19a",
+    "created_at": "2026-12-24T13:48:45.258028+00:00",
+    "case_id": "cd141c39-997b-409c-96f2-1adbae3616c8",
+    "due_at": "2026-12-24T13:47:45.078450+00:00",
+    "level": 1,
+    "case_no": "CAS-PP-2026-000005"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/escalations/93685504-055b-4320-bc86-d21bc9ece19a": {
+  "success": true,
+  "data": {
+   "id": "93685504-055b-4320-bc86-d21bc9ece19a",
+   "created_at": "2026-12-24T13:48:45.258028+00:00",
+   "case_id": "cd141c39-997b-409c-96f2-1adbae3616c8",
+   "due_at": "2026-12-24T13:47:45.078450+00:00",
+   "level": 1,
+   "case_no": "CAS-PP-2026-000005"
+  }
+ },
+ "/exports": {
+  "success": true,
+  "data": [
+   {
+    "id": "b9854110-ba37-4c7f-85d8-a9475e4864ee",
+    "created_at": "2026-12-24T13:48:47.122733+00:00",
+    "updated_at": "2026-12-24T13:48:47.122733+00:00",
+    "row_version": 1,
+    "requester_id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+    "purpose": "Yearly review",
+    "expires_at": "2026-12-25T13:48:47.098779+00:00",
+    "window_from": "2026-12-15T13:48:47.098779+00:00",
+    "window_to": "2026-12-24T13:48:47.098779+00:00",
+    "row_count": null,
+    "requester_name": "Kosal Prak",
+    "state": "APPROVED"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/exports/b9854110-ba37-4c7f-85d8-a9475e4864ee": {
+  "success": true,
+  "data": {
+   "id": "b9854110-ba37-4c7f-85d8-a9475e4864ee",
+   "created_at": "2026-12-24T13:48:47.122733+00:00",
+   "updated_at": "2026-12-24T13:48:47.122733+00:00",
+   "row_version": 1,
+   "requester_id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+   "purpose": "Yearly review",
+   "expires_at": "2026-12-25T13:48:47.098779+00:00",
+   "window_from": "2026-12-15T13:48:47.098779+00:00",
+   "window_to": "2026-12-24T13:48:47.098779+00:00",
+   "row_count": null,
+   "requester_name": "Kosal Prak",
+   "state": "APPROVED"
+  }
+ },
+ "/handoffs": {
+  "success": true,
+  "data": [
+   {
+    "id": "c89b677f-9d06-4112-b3e3-9d31ef41412d",
+    "created_at": "2026-12-24T13:48:44.131328+00:00",
+    "updated_at": "2026-12-24T13:48:44.131328+00:00",
+    "row_version": 1,
+    "agreement_id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+    "agent_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "case_id": "db0b0578-222f-4e64-a109-196b3c3f604a",
+    "acknowledged": false,
+    "acknowledged_at": null,
+    "agreement_no": "AGR-PP-2026-000002",
+    "agent_name": "Rithy Nuon",
+    "case_no": "CAS-PP-2026-000004"
+   },
+   {
+    "id": "f0576d33-6593-4936-8888-77bc0055cf37",
+    "created_at": "2026-12-24T13:48:38.578859+00:00",
+    "updated_at": "2026-12-24T13:48:38.578859+00:00",
+    "row_version": 1,
+    "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+    "agent_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "case_id": "ddff754b-cce5-4abc-8c30-f95e74237716",
+    "acknowledged": false,
+    "acknowledged_at": null,
+    "agreement_no": "AGR-PP-2026-000001",
+    "agent_name": "Rithy Nuon",
+    "case_no": "CAS-PP-2026-000003"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/handoffs/c89b677f-9d06-4112-b3e3-9d31ef41412d": {
+  "success": true,
+  "data": {
+   "id": "c89b677f-9d06-4112-b3e3-9d31ef41412d",
+   "created_at": "2026-12-24T13:48:44.131328+00:00",
+   "updated_at": "2026-12-24T13:48:44.131328+00:00",
+   "row_version": 1,
+   "agreement_id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+   "agent_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "case_id": "db0b0578-222f-4e64-a109-196b3c3f604a",
+   "acknowledged": false,
+   "acknowledged_at": null,
+   "agreement_no": "AGR-PP-2026-000002",
+   "agent_name": "Rithy Nuon",
+   "case_no": "CAS-PP-2026-000004"
+  }
+ },
+ "/handoffs/f0576d33-6593-4936-8888-77bc0055cf37": {
+  "success": true,
+  "data": {
+   "id": "f0576d33-6593-4936-8888-77bc0055cf37",
+   "created_at": "2026-12-24T13:48:38.578859+00:00",
+   "updated_at": "2026-12-24T13:48:38.578859+00:00",
+   "row_version": 1,
+   "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+   "agent_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "case_id": "ddff754b-cce5-4abc-8c30-f95e74237716",
+   "acknowledged": false,
+   "acknowledged_at": null,
+   "agreement_no": "AGR-PP-2026-000001",
+   "agent_name": "Rithy Nuon",
+   "case_no": "CAS-PP-2026-000003"
+  }
+ },
+ "/holds": {
+  "success": true,
+  "data": [
+   {
+    "id": "4145c886-ce5a-4da8-9a88-6615905e8ad6",
+    "created_at": "2026-12-24T13:48:46.803012+00:00",
+    "updated_at": "2026-12-24T13:48:46.803012+00:00",
+    "row_version": 1,
+    "contact_id": "5807b15c-dbba-4dd4-89e6-648788fb283b",
+    "reason": "Dispute",
+    "review_on": "2099-01-01",
+    "released_at": null,
+    "contact_name": "Kept",
+    "state": "ACTIVE"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/holds/4145c886-ce5a-4da8-9a88-6615905e8ad6": {
+  "success": true,
+  "data": {
+   "id": "4145c886-ce5a-4da8-9a88-6615905e8ad6",
+   "created_at": "2026-12-24T13:48:46.803012+00:00",
+   "updated_at": "2026-12-24T13:48:46.803012+00:00",
+   "row_version": 1,
+   "contact_id": "5807b15c-dbba-4dd4-89e6-648788fb283b",
+   "reason": "Dispute",
+   "review_on": "2099-01-01",
+   "released_at": null,
+   "contact_name": "Kept",
+   "state": "ACTIVE"
+  }
+ },
+ "/import-rows": {
+  "success": true,
+  "data": [
+   {
+    "id": "383cb72c-bb70-48bc-a202-1da673b4af66",
+    "created_at": "2026-12-24T13:48:46.744940+00:00",
+    "updated_at": "2026-12-24T13:48:46.744940+00:00",
+    "row_version": 1,
+    "import_id": "793cb106-6c74-4b9a-a942-77355778034a",
+    "row_no": 1,
+    "error_code": "INELIGIBLE_OWNER",
+    "raw_ref": "IMP-PP-2026-000001#row=1",
+    "import_no": "IMP-PP-2026-000001"
+   },
+   {
+    "id": "405043a9-4ace-4e6f-a92d-ebcc29bb94be",
+    "created_at": "2026-12-24T13:48:46.744940+00:00",
+    "updated_at": "2026-12-24T13:48:46.744940+00:00",
+    "row_version": 1,
+    "import_id": "793cb106-6c74-4b9a-a942-77355778034a",
+    "row_no": 2,
+    "error_code": "MISSING_ACCOUNT_NAME",
+    "raw_ref": "IMP-PP-2026-000001#row=2",
+    "import_no": "IMP-PP-2026-000001"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/import-rows/383cb72c-bb70-48bc-a202-1da673b4af66": {
+  "success": true,
+  "data": {
+   "id": "383cb72c-bb70-48bc-a202-1da673b4af66",
+   "created_at": "2026-12-24T13:48:46.744940+00:00",
+   "updated_at": "2026-12-24T13:48:46.744940+00:00",
+   "row_version": 1,
+   "import_id": "793cb106-6c74-4b9a-a942-77355778034a",
+   "row_no": 1,
+   "error_code": "INELIGIBLE_OWNER",
+   "raw_ref": "IMP-PP-2026-000001#row=1",
+   "import_no": "IMP-PP-2026-000001"
+  }
+ },
+ "/import-rows/405043a9-4ace-4e6f-a92d-ebcc29bb94be": {
+  "success": true,
+  "data": {
+   "id": "405043a9-4ace-4e6f-a92d-ebcc29bb94be",
+   "created_at": "2026-12-24T13:48:46.744940+00:00",
+   "updated_at": "2026-12-24T13:48:46.744940+00:00",
+   "row_version": 1,
+   "import_id": "793cb106-6c74-4b9a-a942-77355778034a",
+   "row_no": 2,
+   "error_code": "MISSING_ACCOUNT_NAME",
+   "raw_ref": "IMP-PP-2026-000001#row=2",
+   "import_no": "IMP-PP-2026-000001"
+  }
+ },
+ "/imports": {
+  "success": true,
+  "data": [
+   {
+    "id": "793cb106-6c74-4b9a-a942-77355778034a",
+    "created_at": "2026-12-24T13:48:46.623594+00:00",
+    "updated_at": "2026-12-24T13:48:46.736950+00:00",
+    "row_version": 2,
+    "doc_no": "IMP-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "VALIDATED",
+    "kind": "CONTACTS",
+    "file_key": "c8f8a2affe43491abb52d8818fafd1ab/imports/4c500aeba2494934a0187308ca7727a8.csv",
+    "digest": "0f19fb0ac57f2fc4413e5ceab833850ed405c4bb64dd94fec9422ec344e94ea9",
+    "source": "pages",
+    "mapping": {},
+    "expected": {
+     "rows": "5"
+    },
+    "totals": {
+     "rows": "0"
+    },
+    "notes": null,
+    "total_rows": 2,
+    "valid_rows": 0,
+    "inserted_rows": null,
+    "prior_batch": null,
+    "differences": {
+     "rows": {
+      "expected": "5",
+      "found": "0"
+     }
+    }
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/imports/793cb106-6c74-4b9a-a942-77355778034a": {
+  "success": true,
+  "data": {
+   "id": "793cb106-6c74-4b9a-a942-77355778034a",
+   "created_at": "2026-12-24T13:48:46.623594+00:00",
+   "updated_at": "2026-12-24T13:48:46.736950+00:00",
+   "row_version": 2,
+   "doc_no": "IMP-PP-2026-000001",
+   "doc_date": "2026-12-24",
+   "status": "VALIDATED",
+   "kind": "CONTACTS",
+   "file_key": "c8f8a2affe43491abb52d8818fafd1ab/imports/4c500aeba2494934a0187308ca7727a8.csv",
+   "digest": "0f19fb0ac57f2fc4413e5ceab833850ed405c4bb64dd94fec9422ec344e94ea9",
+   "source": "pages",
+   "mapping": {},
+   "expected": {
+    "rows": "5"
+   },
+   "totals": {
+    "rows": "0"
+   },
+   "notes": null,
+   "total_rows": 2,
+   "valid_rows": 0,
+   "inserted_rows": null,
+   "prior_batch": null,
+   "differences": {
+    "rows": {
+     "expected": "5",
+     "found": "0"
+    }
+   }
+  }
+ },
+ "/invoices": {
+  "success": true,
+  "data": [
+   {
+    "id": "42098ea2-6970-433b-a035-5215004e305f",
+    "created_at": "2026-12-24T13:48:42.434265+00:00",
+    "updated_at": "2026-12-24T13:48:42.434265+00:00",
+    "row_version": 1,
+    "external_id": "INV-1",
+    "status": "QUARANTINED",
+    "problems": [
+     "WRONG_TOTAL"
+    ],
+    "revision": 1,
+    "currency": "USD",
+    "total": "1",
+    "reference": "deal.won:bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "opportunity_id": "bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "quote_id": "cd4ebcec-3207-4b95-963f-8f7f712982b4",
+    "resolution": null,
+    "resolved_at": null,
+    "opportunity_no": "OPP-PP-2026-000004",
+    "quote_no": "QTE-PP-2026-000002-R01",
+    "quote_total": "1100",
+    "provider": "Partner 5ccb0a",
+    "resolved_by_name": null
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/invoices/42098ea2-6970-433b-a035-5215004e305f": {
+  "success": true,
+  "data": {
+   "id": "42098ea2-6970-433b-a035-5215004e305f",
+   "created_at": "2026-12-24T13:48:42.434265+00:00",
+   "updated_at": "2026-12-24T13:48:42.434265+00:00",
+   "row_version": 1,
+   "external_id": "INV-1",
+   "status": "QUARANTINED",
+   "problems": [
+    "WRONG_TOTAL"
+   ],
+   "revision": 1,
+   "currency": "USD",
+   "total": "1",
+   "reference": "deal.won:bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+   "opportunity_id": "bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+   "quote_id": "cd4ebcec-3207-4b95-963f-8f7f712982b4",
+   "resolution": null,
+   "resolved_at": null,
+   "opportunity_no": "OPP-PP-2026-000004",
+   "quote_no": "QTE-PP-2026-000002-R01",
+   "quote_total": "1100",
+   "provider": "Partner 5ccb0a",
+   "resolved_by_name": null
+  }
+ },
+ "/jobs": {
+  "success": true,
+  "data": {
+   "failing": [],
+   "runs": []
+  }
+ },
+ "/leads": {
+  "success": true,
+  "data": [
+   {
+    "id": "c8455c85-e163-4072-8819-517379aa6af4",
+    "created_at": "2026-12-24T13:48:37.989039+00:00",
+    "updated_at": "2026-12-24T13:48:37.989039+00:00",
+    "row_version": 1,
+    "doc_no": "LEA-PP-2026-000003",
+    "doc_date": "2026-12-24",
+    "status": "NEW",
+    "source_id": "39a72655-bd9e-44b0-a9ba-05b58b4033bb",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "prospect_name": "ចាន់ ធីតា",
+    "channel_address": "call•••er",
+    "medium": null,
+    "score": 30,
+    "notes": null,
+    "cancel_reason": null,
+    "source_label": "Referral",
+    "owner_name": "Chan Sreyneang",
+    "reachable": false
+   },
+   {
+    "id": "11bb114b-9e04-4f33-bc39-2e200af21f21",
+    "created_at": "2026-12-24T13:48:37.966935+00:00",
+    "updated_at": "2026-12-24T13:48:37.966935+00:00",
+    "row_version": 1,
+    "doc_no": "LEA-PP-2026-000002",
+    "doc_date": "2026-12-24",
+    "status": "NEW",
+    "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "prospect_name": "Lina Sam",
+    "channel_address": "l•••@mekong.test",
+    "medium": "email",
+    "score": 55,
+    "notes": null,
+    "cancel_reason": null,
+    "source_label": "Web enquiry",
+    "owner_name": "Chan Sreyneang",
+    "reachable": true
+   },
+   {
+    "id": "2c2ec877-ab34-446a-a70c-f31d4ca167cd",
+    "created_at": "2026-12-24T13:48:37.930890+00:00",
+    "updated_at": "2026-12-24T13:48:37.930890+00:00",
+    "row_version": 1,
+    "doc_no": "LEA-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "CONVERTED",
+    "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "prospect_name": "Sok Dara",
+    "channel_address": "d•••@example.test",
+    "medium": "email",
+    "score": 80,
+    "notes": null,
+    "cancel_reason": null,
+    "source_label": "Web enquiry",
+    "owner_name": "Chan Sreyneang",
+    "reachable": true
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 3,
+   "more": 0
+  }
+ },
+ "/leads/c8455c85-e163-4072-8819-517379aa6af4": {
+  "success": true,
+  "data": {
+   "id": "c8455c85-e163-4072-8819-517379aa6af4",
+   "created_at": "2026-12-24T13:48:37.989039+00:00",
+   "updated_at": "2026-12-24T13:48:37.989039+00:00",
+   "row_version": 1,
+   "doc_no": "LEA-PP-2026-000003",
+   "doc_date": "2026-12-24",
+   "status": "NEW",
+   "source_id": "39a72655-bd9e-44b0-a9ba-05b58b4033bb",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "prospect_name": "ចាន់ ធីតា",
+   "channel_address": "call•••er",
+   "medium": null,
+   "score": 30,
+   "notes": null,
+   "cancel_reason": null,
+   "source_label": "Referral",
+   "owner_name": "Chan Sreyneang",
+   "reachable": false,
+   "qualification": null,
+   "conversion": null,
+   "matched_contact": null
+  }
+ },
+ "/leads/11bb114b-9e04-4f33-bc39-2e200af21f21": {
+  "success": true,
+  "data": {
+   "id": "11bb114b-9e04-4f33-bc39-2e200af21f21",
+   "created_at": "2026-12-24T13:48:37.966935+00:00",
+   "updated_at": "2026-12-24T13:48:37.966935+00:00",
+   "row_version": 1,
+   "doc_no": "LEA-PP-2026-000002",
+   "doc_date": "2026-12-24",
+   "status": "NEW",
+   "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "prospect_name": "Lina Sam",
+   "channel_address": "l•••@mekong.test",
+   "medium": "email",
+   "score": 55,
+   "notes": null,
+   "cancel_reason": null,
+   "source_label": "Web enquiry",
+   "owner_name": "Chan Sreyneang",
+   "reachable": true,
+   "qualification": null,
+   "conversion": null,
+   "matched_contact": {
+    "id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "full_name": "Lina Sam",
+    "account_id": "521612cc-826f-4adb-8d01-af169c4335ec",
+    "account_name": "Mekong Craft Cooperative"
+   }
+  }
+ },
+ "/losses": {
+  "success": true,
+  "data": [
+   {
+    "id": "aed44181-8e6b-4801-badd-bd3987c282ea",
+    "created_at": "2026-12-24T13:48:38.013124+00:00",
+    "updated_at": "2026-12-24T13:48:38.013124+00:00",
+    "row_version": 1,
+    "opportunity_id": "fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+    "reason": "Chose a cheaper provider",
+    "competitor": "Unknown",
+    "opportunity_no": "OPP-PP-2026-000002"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/losses/aed44181-8e6b-4801-badd-bd3987c282ea": {
+  "success": true,
+  "data": {
+   "id": "aed44181-8e6b-4801-badd-bd3987c282ea",
+   "created_at": "2026-12-24T13:48:38.013124+00:00",
+   "updated_at": "2026-12-24T13:48:38.013124+00:00",
+   "row_version": 1,
+   "opportunity_id": "fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+   "reason": "Chose a cheaper provider",
+   "competitor": "Unknown",
+   "opportunity_no": "OPP-PP-2026-000002"
+  }
+ },
+ "/meetings": {
+  "success": true,
+  "data": [
+   {
+    "id": "8f099033-299f-461a-9385-56959a2c00d2",
+    "created_at": "2026-12-24T13:48:38.209244+00:00",
+    "updated_at": "2026-12-24T13:48:38.209244+00:00",
+    "row_version": 1,
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "starts": "2026-12-25T13:00:00+00:00",
+    "ends": "2026-12-25T14:00:00+00:00",
+    "contact_name": "Sok Dara"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/meetings/8f099033-299f-461a-9385-56959a2c00d2": {
+  "success": true,
+  "data": {
+   "id": "8f099033-299f-461a-9385-56959a2c00d2",
+   "created_at": "2026-12-24T13:48:38.209244+00:00",
+   "updated_at": "2026-12-24T13:48:38.209244+00:00",
+   "row_version": 1,
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "starts": "2026-12-25T13:00:00+00:00",
+   "ends": "2026-12-25T14:00:00+00:00",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/memberships": {
+  "success": true,
+  "data": [
+   {
+    "id": "ddc4c9b4-eeb0-414b-89e3-a951fb998151",
+    "created_at": "2026-12-24T13:48:37.839701+00:00",
+    "updated_at": "2026-12-24T13:48:37.839701+00:00",
+    "row_version": 1,
+    "user_id": "20ad3051-475a-4915-a8cd-b301f88e3e65",
+    "branch_id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+    "role": "SALES_REPRESENTATIVE",
+    "active": true,
+    "user_name": "Piseth Ros",
+    "branch_code": "SR"
+   },
+   {
+    "id": "e174dc1d-e672-43cd-a0be-268ca2937214",
+    "created_at": "2026-12-24T13:48:37.837185+00:00",
+    "updated_at": "2026-12-24T13:48:37.837185+00:00",
+    "row_version": 1,
+    "user_id": "d5b71c8a-db4b-4a3f-a9b5-6918a15b7d33",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "DATA_STEWARD",
+    "active": true,
+    "user_name": "Sothea Mean",
+    "branch_code": "PP"
+   },
+   {
+    "id": "3a883f2a-47cd-47e5-8d43-50d398851421",
+    "created_at": "2026-12-24T13:48:37.830472+00:00",
+    "updated_at": "2026-12-24T13:48:37.830472+00:00",
+    "row_version": 1,
+    "user_id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "BUSINESS_ANALYST",
+    "active": true,
+    "user_name": "Sophea Keo",
+    "branch_code": "PP"
+   },
+   {
+    "id": "a57c1aae-abc3-4a75-8310-65c2896b0f55",
+    "created_at": "2026-12-24T13:48:37.825679+00:00",
+    "updated_at": "2026-12-24T13:48:37.825679+00:00",
+    "row_version": 1,
+    "user_id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "AUDIT_REVIEWER",
+    "active": true,
+    "user_name": "Kosal Prak",
+    "branch_code": "PP"
+   },
+   {
+    "id": "334bd9cd-5892-445c-9b0e-8d46fc9d53e2",
+    "created_at": "2026-12-24T13:48:37.820967+00:00",
+    "updated_at": "2026-12-24T13:48:37.820967+00:00",
+    "row_version": 1,
+    "user_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "SUPPORT_AGENT",
+    "active": true,
+    "user_name": "Rithy Nuon",
+    "branch_code": "PP"
+   },
+   {
+    "id": "fcdb72d6-a1b1-4fa3-9a9e-6836170fa949",
+    "created_at": "2026-12-24T13:48:37.813331+00:00",
+    "updated_at": "2026-12-24T13:48:37.813331+00:00",
+    "row_version": 1,
+    "user_id": "7b5e0b5a-ff42-49a9-89d6-7dc408b61e4b",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "CAMPAIGN_MANAGER",
+    "active": true,
+    "user_name": "Bopha Lim",
+    "branch_code": "PP"
+   },
+   {
+    "id": "30339be3-f240-43eb-a7d0-eef17c5dcfb3",
+    "created_at": "2026-12-24T13:48:37.807525+00:00",
+    "updated_at": "2026-12-24T13:48:37.807525+00:00",
+    "row_version": 1,
+    "user_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "SALES_MANAGER",
+    "active": true,
+    "user_name": "Vannak Heng",
+    "branch_code": "PP"
+   },
+   {
+    "id": "1aaefaba-7744-4576-a6da-72a744424bec",
+    "created_at": "2026-12-24T13:48:37.802020+00:00",
+    "updated_at": "2026-12-24T13:48:37.802020+00:00",
+    "row_version": 1,
+    "user_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "SALES_REPRESENTATIVE",
+    "active": true,
+    "user_name": "Chan Sreyneang",
+    "branch_code": "PP"
+   },
+   {
+    "id": "0d0a2e8c-4b93-45da-802a-f466832414b7",
+    "created_at": "2026-12-24T13:48:37.793276+00:00",
+    "updated_at": "2026-12-24T13:48:37.793276+00:00",
+    "row_version": 1,
+    "user_id": "1e24ac7a-afed-45fd-91a8-8d8e729680b8",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "DATA_STEWARD",
+    "active": true,
+    "user_name": "Maly Chea",
+    "branch_code": "PP"
+   },
+   {
+    "id": "391cf360-dd36-49a5-b6fc-d3573eaa1fb6",
+    "created_at": "2026-12-24T13:48:37.752187+00:00",
+    "updated_at": "2026-12-24T13:48:37.752187+00:00",
+    "row_version": 1,
+    "user_id": "b49ba963-aa18-472a-8a4c-6b81d56dd8da",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "role": "TENANT_ADMINISTRATOR",
+    "active": true,
+    "user_name": "Dara Pich",
+    "branch_code": "PP"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 10,
+   "more": 0
+  }
+ },
+ "/memberships/ddc4c9b4-eeb0-414b-89e3-a951fb998151": {
+  "success": true,
+  "data": {
+   "id": "ddc4c9b4-eeb0-414b-89e3-a951fb998151",
+   "created_at": "2026-12-24T13:48:37.839701+00:00",
+   "updated_at": "2026-12-24T13:48:37.839701+00:00",
+   "row_version": 1,
+   "user_id": "20ad3051-475a-4915-a8cd-b301f88e3e65",
+   "branch_id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+   "role": "SALES_REPRESENTATIVE",
+   "active": true,
+   "user_name": "Piseth Ros",
+   "branch_code": "SR"
+  }
+ },
+ "/memberships/e174dc1d-e672-43cd-a0be-268ca2937214": {
+  "success": true,
+  "data": {
+   "id": "e174dc1d-e672-43cd-a0be-268ca2937214",
+   "created_at": "2026-12-24T13:48:37.837185+00:00",
+   "updated_at": "2026-12-24T13:48:37.837185+00:00",
+   "row_version": 1,
+   "user_id": "d5b71c8a-db4b-4a3f-a9b5-6918a15b7d33",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "role": "DATA_STEWARD",
+   "active": true,
+   "user_name": "Sothea Mean",
+   "branch_code": "PP"
+  }
+ },
+ "/merges": {
+  "success": true,
+  "data": [
+   {
+    "id": "caa34bef-3949-4715-916c-a6ce07d0b6c1",
+    "created_at": "2026-12-24T13:48:45.680283+00:00",
+    "survivor_id": "5807b15c-dbba-4dd4-89e6-648788fb283b",
+    "retired_id": "e3d6a892-aada-474d-afb3-89f871e35999",
+    "reason": "Same person",
+    "survivor_name": "Kept",
+    "retired_name": "Folded",
+    "actor_name": "Maly Chea"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/merges/caa34bef-3949-4715-916c-a6ce07d0b6c1": {
+  "success": true,
+  "data": {
+   "id": "caa34bef-3949-4715-916c-a6ce07d0b6c1",
+   "created_at": "2026-12-24T13:48:45.680283+00:00",
+   "survivor_id": "5807b15c-dbba-4dd4-89e6-648788fb283b",
+   "retired_id": "e3d6a892-aada-474d-afb3-89f871e35999",
+   "reason": "Same person",
+   "survivor_name": "Kept",
+   "retired_name": "Folded",
+   "actor_name": "Maly Chea"
+  }
+ },
+ "/milestones": {
+  "success": true,
+  "data": [
+   {
+    "id": "752bbaf6-35aa-4c8c-bb02-9a0a5430ad60",
+    "created_at": "2026-12-24T13:48:38.574251+00:00",
+    "updated_at": "2026-12-24T13:48:38.574251+00:00",
+    "row_version": 1,
+    "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+    "label": "Review the training plan",
+    "due_on": "2027-01-03",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "notified_at": null,
+    "agreement_no": "AGR-PP-2026-000001",
+    "owner_name": "Chan Sreyneang"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/milestones/752bbaf6-35aa-4c8c-bb02-9a0a5430ad60": {
+  "success": true,
+  "data": {
+   "id": "752bbaf6-35aa-4c8c-bb02-9a0a5430ad60",
+   "created_at": "2026-12-24T13:48:38.574251+00:00",
+   "updated_at": "2026-12-24T13:48:38.574251+00:00",
+   "row_version": 1,
+   "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+   "label": "Review the training plan",
+   "due_on": "2027-01-03",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "notified_at": null,
+   "agreement_no": "AGR-PP-2026-000001",
+   "owner_name": "Chan Sreyneang"
+  }
+ },
+ "/notes": {
+  "success": true,
+  "data": [
+   {
+    "id": "2af7e696-e498-4341-9a37-9e59c9e0c855",
+    "created_at": "2026-12-24T13:48:38.213765+00:00",
+    "updated_at": "2026-12-24T13:48:38.213765+00:00",
+    "row_version": 1,
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "body": "Prefers morning sessions",
+    "visibility": "EXTERNAL",
+    "contact_name": "Sok Dara"
+   },
+   {
+    "id": "80329a3b-9dc7-4285-b340-1bdf58d62555",
+    "created_at": "2026-12-24T13:48:38.213765+00:00",
+    "updated_at": "2026-12-24T13:48:38.213765+00:00",
+    "row_version": 1,
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "body": "Budget is approved by the director",
+    "visibility": "INTERNAL",
+    "contact_name": "Sok Dara"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/notes/2af7e696-e498-4341-9a37-9e59c9e0c855": {
+  "success": true,
+  "data": {
+   "id": "2af7e696-e498-4341-9a37-9e59c9e0c855",
+   "created_at": "2026-12-24T13:48:38.213765+00:00",
+   "updated_at": "2026-12-24T13:48:38.213765+00:00",
+   "row_version": 1,
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "body": "Prefers morning sessions",
+   "visibility": "EXTERNAL",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/notes/80329a3b-9dc7-4285-b340-1bdf58d62555": {
+  "success": true,
+  "data": {
+   "id": "80329a3b-9dc7-4285-b340-1bdf58d62555",
+   "created_at": "2026-12-24T13:48:38.213765+00:00",
+   "updated_at": "2026-12-24T13:48:38.213765+00:00",
+   "row_version": 1,
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "body": "Budget is approved by the director",
+   "visibility": "INTERNAL",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/opportunities": {
+  "success": true,
+  "data": [
+   {
+    "id": "83e05da8-eea5-47e9-b96d-fb2bc43b7a78",
+    "created_at": "2026-12-24T13:48:45.928689+00:00",
+    "updated_at": "2026-12-24T13:48:45.928689+00:00",
+    "row_version": 1,
+    "doc_no": "OPP-PP-2026-000007",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "account_id": "0db20788-c1a1-4b14-a8ab-43ec31ef01f0",
+    "contact_id": "97541858-6b36-4b31-8e22-16055a7fce4a",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+    "source_id": null,
+    "amount": "900",
+    "currency_code": "USD",
+    "probability": 60,
+    "close_date": "2027-01-23",
+    "notes": null,
+    "account_name": "Pages Discount",
+    "contact_name": "Pages Discount Contact",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Proposal",
+    "source_label": null,
+    "weighted_amount": "540"
+   },
+   {
+    "id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+    "created_at": "2026-12-24T13:48:44.470113+00:00",
+    "updated_at": "2026-12-24T13:48:44.470113+00:00",
+    "row_version": 1,
+    "doc_no": "OPP-PP-2026-000006",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+    "contact_id": "a41ec654-8859-4cb5-95cb-39d099a1314e",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+    "source_id": null,
+    "amount": "1200",
+    "currency_code": "USD",
+    "probability": 20,
+    "close_date": "2027-01-13",
+    "notes": "Renewal of AGR-PP-2026-000002",
+    "account_name": "Pages Renewal",
+    "contact_name": "Pages Renewal Contact",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Discovery",
+    "source_label": null,
+    "weighted_amount": "240"
+   },
+   {
+    "id": "68595a8e-18fe-494f-ad11-50a75f214ee8",
+    "created_at": "2026-12-24T13:48:42.993739+00:00",
+    "updated_at": "2026-12-24T13:48:43.728850+00:00",
+    "row_version": 2,
+    "doc_no": "OPP-PP-2026-000005",
+    "doc_date": "2026-12-24",
+    "status": "WON",
+    "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+    "contact_id": "a41ec654-8859-4cb5-95cb-39d099a1314e",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+    "source_id": null,
+    "amount": "900",
+    "currency_code": "USD",
+    "probability": 60,
+    "close_date": "2027-01-23",
+    "notes": null,
+    "account_name": "Pages Renewal",
+    "contact_name": "Pages Renewal Contact",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Proposal",
+    "source_label": null,
+    "weighted_amount": "0"
+   },
+   {
+    "id": "bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "created_at": "2026-12-24T13:48:41.189787+00:00",
+    "updated_at": "2026-12-24T13:48:42.232210+00:00",
+    "row_version": 2,
+    "doc_no": "OPP-PP-2026-000004",
+    "doc_date": "2026-12-24",
+    "status": "WON",
+    "account_id": "c7b8ab6e-0c7a-4d3c-99b8-c7d911ede42b",
+    "contact_id": "98deacb8-2fed-4aff-8acc-efa137ad712e",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+    "source_id": null,
+    "amount": "900",
+    "currency_code": "USD",
+    "probability": 60,
+    "close_date": "2027-01-23",
+    "notes": null,
+    "account_name": "Pages Ltd",
+    "contact_name": "Pages Ltd Contact",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Proposal",
+    "source_label": null,
+    "weighted_amount": "0"
+   },
+   {
+    "id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+    "created_at": "2026-12-24T13:48:38.513833+00:00",
+    "updated_at": "2026-12-24T13:48:38.513833+00:00",
+    "row_version": 1,
+    "doc_no": "OPP-PP-2026-000003",
+    "doc_date": "2026-11-24",
+    "status": "WON",
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "e985f9bb-bd2f-4dec-99ab-95315fb9a75b",
+    "source_id": null,
+    "amount": "1200",
+    "currency_code": "USD",
+    "probability": 80,
+    "close_date": "2026-12-24",
+    "notes": "Yearly training plan",
+    "account_name": "Angkor Learning",
+    "contact_name": "Sok Dara",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Negotiation",
+    "source_label": null,
+    "weighted_amount": "0"
+   },
+   {
+    "id": "fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+    "created_at": "2026-12-24T13:48:38.006209+00:00",
+    "updated_at": "2026-12-24T13:48:38.006209+00:00",
+    "row_version": 1,
+    "doc_no": "OPP-PP-2026-000002",
+    "doc_date": "2026-12-24",
+    "status": "LOST",
+    "account_id": "521612cc-826f-4adb-8d01-af169c4335ec",
+    "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+    "source_id": "39a72655-bd9e-44b0-a9ba-05b58b4033bb",
+    "amount": "2000000",
+    "currency_code": "KHR",
+    "probability": 20,
+    "close_date": "2027-01-23",
+    "notes": null,
+    "account_name": "Mekong Craft Cooperative",
+    "contact_name": "Lina Sam",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Discovery",
+    "source_label": "Referral",
+    "weighted_amount": "0"
+   },
+   {
+    "id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+    "created_at": "2026-12-24T13:48:37.955463+00:00",
+    "updated_at": "2026-12-24T13:48:37.955463+00:00",
+    "row_version": 1,
+    "doc_no": "OPP-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "stage_id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+    "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+    "amount": "900",
+    "currency_code": "USD",
+    "probability": 60,
+    "close_date": "2027-01-23",
+    "notes": "Two training courses",
+    "account_name": "Angkor Learning",
+    "contact_name": "Sok Dara",
+    "owner_name": "Chan Sreyneang",
+    "stage_label": "Proposal",
+    "source_label": "Web enquiry",
+    "weighted_amount": "540"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 7,
+   "more": 0
+  }
+ },
+ "/opportunities/83e05da8-eea5-47e9-b96d-fb2bc43b7a78": {
+  "success": true,
+  "data": {
+   "id": "83e05da8-eea5-47e9-b96d-fb2bc43b7a78",
+   "created_at": "2026-12-24T13:48:45.928689+00:00",
+   "updated_at": "2026-12-24T13:48:45.928689+00:00",
+   "row_version": 1,
+   "doc_no": "OPP-PP-2026-000007",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "account_id": "0db20788-c1a1-4b14-a8ab-43ec31ef01f0",
+   "contact_id": "97541858-6b36-4b31-8e22-16055a7fce4a",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "stage_id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+   "source_id": null,
+   "amount": "900",
+   "currency_code": "USD",
+   "probability": 60,
+   "close_date": "2027-01-23",
+   "notes": null,
+   "account_name": "Pages Discount",
+   "contact_name": "Pages Discount Contact",
+   "owner_name": "Chan Sreyneang",
+   "stage_label": "Proposal",
+   "source_label": null,
+   "weighted_amount": "540",
+   "loss": null
+  }
+ },
+ "/opportunities/06a0f71f-a7b4-4a48-ae75-487b6ec0bec8": {
+  "success": true,
+  "data": {
+   "id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+   "created_at": "2026-12-24T13:48:44.470113+00:00",
+   "updated_at": "2026-12-24T13:48:44.470113+00:00",
+   "row_version": 1,
+   "doc_no": "OPP-PP-2026-000006",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+   "contact_id": "a41ec654-8859-4cb5-95cb-39d099a1314e",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "stage_id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+   "source_id": null,
+   "amount": "1200",
+   "currency_code": "USD",
+   "probability": 20,
+   "close_date": "2027-01-13",
+   "notes": "Renewal of AGR-PP-2026-000002",
+   "account_name": "Pages Renewal",
+   "contact_name": "Pages Renewal Contact",
+   "owner_name": "Chan Sreyneang",
+   "stage_label": "Discovery",
+   "source_label": null,
+   "weighted_amount": "240",
+   "loss": null
+  }
+ },
+ "/outbox": {
+  "success": true,
+  "data": [
+   {
+    "id": "4ec52232-c17b-456f-9a73-b7377c32bdff",
+    "created_at": "2026-12-24T13:48:43.717862+00:00",
+    "updated_at": "2026-12-24T13:48:43.717862+00:00",
+    "row_version": 1,
+    "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+    "event_key": "deal.won:68595a8e-18fe-494f-ad11-50a75f214ee8",
+    "payload_ref": "quotes/0508f031-cfcb-4537-8a86-36717e4a4585/revisions/1/USD",
+    "attempts": 0,
+    "next_attempt_at": "2026-12-24T13:48:43.717862+00:00",
+    "delivered_at": null,
+    "last_error": null,
+    "provider": "Partner 5ccb0a",
+    "state": "PENDING",
+    "confirmed_at": null,
+    "not_connected": true
+   },
+   {
+    "id": "f91ffc5c-d7e5-48d5-90c2-ac40d618ca76",
+    "created_at": "2026-12-24T13:48:43.717862+00:00",
+    "updated_at": "2026-12-24T13:48:43.717862+00:00",
+    "row_version": 1,
+    "connector_id": "8b36c77f-14a4-46fe-8b5c-469e13d2e679",
+    "event_key": "deal.won:68595a8e-18fe-494f-ad11-50a75f214ee8",
+    "payload_ref": "quotes/0508f031-cfcb-4537-8a86-36717e4a4585/revisions/1/USD",
+    "attempts": 0,
+    "next_attempt_at": "2026-12-24T13:48:43.717862+00:00",
+    "delivered_at": null,
+    "last_error": null,
+    "provider": "Demo billing",
+    "state": "PENDING",
+    "confirmed_at": null,
+    "not_connected": true
+   },
+   {
+    "id": "45d95058-fab3-44f3-823a-6b608580fe5d",
+    "created_at": "2026-12-24T13:48:42.227735+00:00",
+    "updated_at": "2026-12-24T13:48:42.272232+00:00",
+    "row_version": 1,
+    "connector_id": "8b36c77f-14a4-46fe-8b5c-469e13d2e679",
+    "event_key": "deal.won:bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "payload_ref": "quotes/cd4ebcec-3207-4b95-963f-8f7f712982b4/revisions/1/USD",
+    "attempts": 0,
+    "next_attempt_at": "2026-12-24T13:48:42.227735+00:00",
+    "delivered_at": "2026-12-24T13:48:42.268961+00:00",
+    "last_error": null,
+    "provider": "Demo billing",
+    "state": "DELIVERED",
+    "confirmed_at": null,
+    "not_connected": false
+   },
+   {
+    "id": "b5bfe232-9f48-45d3-b9ad-9b1c5837659a",
+    "created_at": "2026-12-24T13:48:42.227735+00:00",
+    "updated_at": "2026-12-24T13:48:42.272232+00:00",
+    "row_version": 1,
+    "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+    "event_key": "deal.won:bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "payload_ref": "quotes/cd4ebcec-3207-4b95-963f-8f7f712982b4/revisions/1/USD",
+    "attempts": 0,
+    "next_attempt_at": "2026-12-24T13:48:42.227735+00:00",
+    "delivered_at": "2026-12-24T13:48:42.268961+00:00",
+    "last_error": null,
+    "provider": "Partner 5ccb0a",
+    "state": "CONFIRMED",
+    "confirmed_at": "2026-12-24T13:48:42.399550+00:00",
+    "not_connected": false
+   },
+   {
+    "id": "6a147fe1-753a-4db8-8ea7-680cb602bcff",
+    "created_at": "2026-12-24T13:48:38.593988+00:00",
+    "updated_at": "2026-12-24T13:48:42.272232+00:00",
+    "row_version": 1,
+    "connector_id": "8b36c77f-14a4-46fe-8b5c-469e13d2e679",
+    "event_key": "demo.account.created",
+    "payload_ref": "accounts/angkor-learning",
+    "attempts": 0,
+    "next_attempt_at": "2026-12-24T13:48:38.593988+00:00",
+    "delivered_at": "2026-12-24T13:48:42.268961+00:00",
+    "last_error": null,
+    "provider": "Demo billing",
+    "state": "DELIVERED",
+    "confirmed_at": null,
+    "not_connected": false
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 5,
+   "more": 0
+  }
+ },
+ "/outbox/4ec52232-c17b-456f-9a73-b7377c32bdff": {
+  "success": true,
+  "data": {
+   "id": "4ec52232-c17b-456f-9a73-b7377c32bdff",
+   "created_at": "2026-12-24T13:48:43.717862+00:00",
+   "updated_at": "2026-12-24T13:48:43.717862+00:00",
+   "row_version": 1,
+   "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+   "event_key": "deal.won:68595a8e-18fe-494f-ad11-50a75f214ee8",
+   "payload_ref": "quotes/0508f031-cfcb-4537-8a86-36717e4a4585/revisions/1/USD",
+   "attempts": 0,
+   "next_attempt_at": "2026-12-24T13:48:43.717862+00:00",
+   "delivered_at": null,
+   "last_error": null,
+   "provider": "Partner 5ccb0a",
+   "state": "PENDING",
+   "confirmed_at": null,
+   "not_connected": true
+  }
+ },
+ "/outbox/f91ffc5c-d7e5-48d5-90c2-ac40d618ca76": {
+  "success": true,
+  "data": {
+   "id": "f91ffc5c-d7e5-48d5-90c2-ac40d618ca76",
+   "created_at": "2026-12-24T13:48:43.717862+00:00",
+   "updated_at": "2026-12-24T13:48:43.717862+00:00",
+   "row_version": 1,
+   "connector_id": "8b36c77f-14a4-46fe-8b5c-469e13d2e679",
+   "event_key": "deal.won:68595a8e-18fe-494f-ad11-50a75f214ee8",
+   "payload_ref": "quotes/0508f031-cfcb-4537-8a86-36717e4a4585/revisions/1/USD",
+   "attempts": 0,
+   "next_attempt_at": "2026-12-24T13:48:43.717862+00:00",
+   "delivered_at": null,
+   "last_error": null,
+   "provider": "Demo billing",
+   "state": "PENDING",
+   "confirmed_at": null,
+   "not_connected": true
+  }
+ },
+ "/preferences": {
+  "success": true,
+  "data": [
+   {
+    "id": "56ebaee1-9fef-47df-85d2-1050c466abb8",
+    "created_at": "2026-12-24T13:48:38.306052+00:00",
+    "updated_at": "2026-12-24T13:48:38.306052+00:00",
+    "row_version": 1,
+    "channel_id": "f4f399b6-4e5e-4aca-b196-8799106343bb",
+    "purpose": "MARKETING",
+    "decision": "GRANTED",
+    "effective": "2026-12-04T13:48:38.239516+00:00",
+    "erasure": null,
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "contact_name": "Sok Dara",
+    "medium": "email",
+    "address": "d•••@example.test",
+    "may_send": true
+   },
+   {
+    "id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+    "created_at": "2026-12-24T13:48:38.306052+00:00",
+    "updated_at": "2026-12-24T13:48:38.306052+00:00",
+    "row_version": 1,
+    "channel_id": "2538715e-62dd-41aa-b145-633ebd813322",
+    "purpose": "MARKETING",
+    "decision": "WITHDRAWN",
+    "effective": "2026-12-22T13:48:38.239516+00:00",
+    "erasure": null,
+    "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "contact_name": "Lina Sam",
+    "medium": "email",
+    "address": "l•••@mekong.test",
+    "may_send": false
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/preferences/56ebaee1-9fef-47df-85d2-1050c466abb8": {
+  "success": true,
+  "data": {
+   "id": "56ebaee1-9fef-47df-85d2-1050c466abb8",
+   "created_at": "2026-12-24T13:48:38.306052+00:00",
+   "updated_at": "2026-12-24T13:48:38.306052+00:00",
+   "row_version": 1,
+   "channel_id": "f4f399b6-4e5e-4aca-b196-8799106343bb",
+   "purpose": "MARKETING",
+   "decision": "GRANTED",
+   "effective": "2026-12-04T13:48:38.239516+00:00",
+   "erasure": null,
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "contact_name": "Sok Dara",
+   "medium": "email",
+   "address": "d•••@example.test",
+   "may_send": true,
+   "proofs": [
+    {
+     "id": "15527540-1670-4308-8ea8-5bdebac0721a",
+     "preference_id": "56ebaee1-9fef-47df-85d2-1050c466abb8",
+     "evidence_ref": "Web form 2026-114",
+     "captured": "2026-12-04T13:48:38.239516+00:00"
+    }
+   ],
+   "withdrawals": []
+  }
+ },
+ "/preferences/5b9e0701-35f1-47cd-b505-f0d605a4d3df": {
+  "success": true,
+  "data": {
+   "id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+   "created_at": "2026-12-24T13:48:38.306052+00:00",
+   "updated_at": "2026-12-24T13:48:38.306052+00:00",
+   "row_version": 1,
+   "channel_id": "2538715e-62dd-41aa-b145-633ebd813322",
+   "purpose": "MARKETING",
+   "decision": "WITHDRAWN",
+   "effective": "2026-12-22T13:48:38.239516+00:00",
+   "erasure": null,
+   "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+   "contact_name": "Lina Sam",
+   "medium": "email",
+   "address": "l•••@mekong.test",
+   "may_send": false,
+   "proofs": [
+    {
+     "id": "395c9c10-efc7-4a93-9672-1c93f618aaf3",
+     "preference_id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+     "evidence_ref": "Event sign-up sheet 7",
+     "captured": "2026-12-04T13:48:38.239516+00:00"
+    }
+   ],
+   "withdrawals": [
+    {
+     "id": "88370ee4-d6c7-40fc-8e6f-c8783b612a63",
+     "preference_id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+     "received": "2026-12-22T13:48:38.239516+00:00",
+     "origin": "Email from the customer"
+    }
+   ]
+  }
+ },
+ "/privacy-requests": {
+  "success": true,
+  "data": [
+   {
+    "id": "c8586ae0-47f3-41c5-bdbd-84606fe61fbe",
+    "created_at": "2026-12-24T13:48:38.327476+00:00",
+    "updated_at": "2026-12-24T13:48:38.327476+00:00",
+    "row_version": 1,
+    "doc_no": "PRQ-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "request_type": "ACCESS",
+    "deadline": "2027-01-23",
+    "identity_check": null,
+    "deferred_at": null,
+    "completed_at": null,
+    "notes": null,
+    "contact_name": "Lina Sam",
+    "verified_by_name": null,
+    "file_ready": false,
+    "overdue": false
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/privacy-requests/c8586ae0-47f3-41c5-bdbd-84606fe61fbe": {
+  "success": true,
+  "data": {
+   "id": "c8586ae0-47f3-41c5-bdbd-84606fe61fbe",
+   "created_at": "2026-12-24T13:48:38.327476+00:00",
+   "updated_at": "2026-12-24T13:48:38.327476+00:00",
+   "row_version": 1,
+   "doc_no": "PRQ-PP-2026-000001",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+   "request_type": "ACCESS",
+   "deadline": "2027-01-23",
+   "identity_check": null,
+   "deferred_at": null,
+   "completed_at": null,
+   "notes": null,
+   "contact_name": "Lina Sam",
+   "verified_by_name": null,
+   "file_ready": false,
+   "overdue": false
+  }
+ },
+ "/products": {
+  "success": true,
+  "data": [
+   {
+    "id": "ce01cd34-ecef-42d2-8474-808dc6bc42be",
+    "created_at": "2026-12-24T13:48:43.152096+00:00",
+    "updated_at": "2026-12-24T13:48:43.152096+00:00",
+    "row_version": 1,
+    "sku": "S-5dfb036e",
+    "label": "Course",
+    "unit_price": "500",
+    "currency": "USD"
+   },
+   {
+    "id": "2b36add8-9006-4367-8a3e-12884d8cdb72",
+    "created_at": "2026-12-24T13:48:41.402899+00:00",
+    "updated_at": "2026-12-24T13:48:41.402899+00:00",
+    "row_version": 1,
+    "sku": "S-76a34720",
+    "label": "Course",
+    "unit_price": "500",
+    "currency": "USD"
+   },
+   {
+    "id": "a1fc4b91-d2bf-4b79-ac10-54550440d934",
+    "created_at": "2026-12-24T13:48:46.073391+00:00",
+    "updated_at": "2026-12-24T13:48:46.073391+00:00",
+    "row_version": 1,
+    "sku": "S-86d42082",
+    "label": "Course",
+    "unit_price": "500",
+    "currency": "USD"
+   },
+   {
+    "id": "209de3fe-1b91-4aee-b89b-2393b200a470",
+    "created_at": "2026-12-24T13:48:38.242536+00:00",
+    "updated_at": "2026-12-24T13:48:38.242536+00:00",
+    "row_version": 1,
+    "sku": "TRN-001",
+    "label": "Training package",
+    "unit_price": "500",
+    "currency": "USD"
+   },
+   {
+    "id": "4a340dbf-1377-45fb-ba66-e4c0d352357d",
+    "created_at": "2026-12-24T13:48:38.242536+00:00",
+    "updated_at": "2026-12-24T13:48:38.242536+00:00",
+    "row_version": 1,
+    "sku": "TRN-002",
+    "label": "Coaching day",
+    "unit_price": "150",
+    "currency": "USD"
+   },
+   {
+    "id": "f09be595-209c-4e6d-836b-5d9e54079783",
+    "created_at": "2026-12-24T13:48:38.242536+00:00",
+    "updated_at": "2026-12-24T13:48:38.242536+00:00",
+    "row_version": 1,
+    "sku": "TRN-KH1",
+    "label": "វគ្គបណ្តុះបណ្តាល",
+    "unit_price": "400000",
+    "currency": "KHR"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 6,
+   "more": 0
+  }
+ },
+ "/products/ce01cd34-ecef-42d2-8474-808dc6bc42be": {
+  "success": true,
+  "data": {
+   "id": "ce01cd34-ecef-42d2-8474-808dc6bc42be",
+   "created_at": "2026-12-24T13:48:43.152096+00:00",
+   "updated_at": "2026-12-24T13:48:43.152096+00:00",
+   "row_version": 1,
+   "sku": "S-5dfb036e",
+   "label": "Course",
+   "unit_price": "500",
+   "currency": "USD"
+  }
+ },
+ "/products/2b36add8-9006-4367-8a3e-12884d8cdb72": {
+  "success": true,
+  "data": {
+   "id": "2b36add8-9006-4367-8a3e-12884d8cdb72",
+   "created_at": "2026-12-24T13:48:41.402899+00:00",
+   "updated_at": "2026-12-24T13:48:41.402899+00:00",
+   "row_version": 1,
+   "sku": "S-76a34720",
+   "label": "Course",
+   "unit_price": "500",
+   "currency": "USD"
+  }
+ },
+ "/proofs": {
+  "success": true,
+  "data": [
+   {
+    "id": "15527540-1670-4308-8ea8-5bdebac0721a",
+    "created_at": "2026-12-24T13:48:38.332048+00:00",
+    "preference_id": "56ebaee1-9fef-47df-85d2-1050c466abb8",
+    "evidence_ref": "Web form 2026-114",
+    "captured": "2026-12-04T13:48:38.239516+00:00",
+    "purpose": "MARKETING",
+    "medium": "email",
+    "contact_name": "Sok Dara"
+   },
+   {
+    "id": "395c9c10-efc7-4a93-9672-1c93f618aaf3",
+    "created_at": "2026-12-24T13:48:38.332048+00:00",
+    "preference_id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+    "evidence_ref": "Event sign-up sheet 7",
+    "captured": "2026-12-04T13:48:38.239516+00:00",
+    "purpose": "MARKETING",
+    "medium": "email",
+    "contact_name": "Lina Sam"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/proofs/15527540-1670-4308-8ea8-5bdebac0721a": {
+  "success": true,
+  "data": {
+   "id": "15527540-1670-4308-8ea8-5bdebac0721a",
+   "created_at": "2026-12-24T13:48:38.332048+00:00",
+   "preference_id": "56ebaee1-9fef-47df-85d2-1050c466abb8",
+   "evidence_ref": "Web form 2026-114",
+   "captured": "2026-12-04T13:48:38.239516+00:00",
+   "purpose": "MARKETING",
+   "medium": "email",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/proofs/395c9c10-efc7-4a93-9672-1c93f618aaf3": {
+  "success": true,
+  "data": {
+   "id": "395c9c10-efc7-4a93-9672-1c93f618aaf3",
+   "created_at": "2026-12-24T13:48:38.332048+00:00",
+   "preference_id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+   "evidence_ref": "Event sign-up sheet 7",
+   "captured": "2026-12-04T13:48:38.239516+00:00",
+   "purpose": "MARKETING",
+   "medium": "email",
+   "contact_name": "Lina Sam"
+  }
+ },
+ "/qualifications": {
+  "success": true,
+  "data": [
+   {
+    "id": "2114f829-faf0-4a60-bd8f-516f4f196a97",
+    "created_at": "2026-12-24T13:48:37.939376+00:00",
+    "updated_at": "2026-12-24T13:48:37.939376+00:00",
+    "row_version": 1,
+    "lead_id": "2c2ec877-ab34-446a-a70c-f31d4ca167cd",
+    "need": "Two training courses",
+    "budget": "900",
+    "currency": "USD",
+    "lead_no": "LEA-PP-2026-000001",
+    "prospect_name": "Sok Dara",
+    "lead_status": "CONVERTED"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/qualifications/2114f829-faf0-4a60-bd8f-516f4f196a97": {
+  "success": true,
+  "data": {
+   "id": "2114f829-faf0-4a60-bd8f-516f4f196a97",
+   "created_at": "2026-12-24T13:48:37.939376+00:00",
+   "updated_at": "2026-12-24T13:48:37.939376+00:00",
+   "row_version": 1,
+   "lead_id": "2c2ec877-ab34-446a-a70c-f31d4ca167cd",
+   "need": "Two training courses",
+   "budget": "900",
+   "currency": "USD",
+   "lead_no": "LEA-PP-2026-000001",
+   "prospect_name": "Sok Dara",
+   "lead_status": "CONVERTED"
+  }
+ },
+ "/queues": {
+  "success": true,
+  "data": [
+   {
+    "id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "created_at": "2026-12-24T13:48:38.427551+00:00",
+    "updated_at": "2026-12-24T13:48:38.427551+00:00",
+    "row_version": 1,
+    "label": "Training support",
+    "owner_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "owner_name": "Rithy Nuon",
+    "owner_available": true
+   },
+   {
+    "id": "e8a7962e-9cdb-4871-80a6-69ac1b95ee0e",
+    "created_at": "2026-12-24T13:48:44.872464+00:00",
+    "updated_at": "2026-12-24T13:48:44.872464+00:00",
+    "row_version": 1,
+    "label": "f0f0de75c5e14def90123c96bdf1ab02",
+    "owner_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "owner_name": "Rithy Nuon",
+    "owner_available": true
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/queues/3aabc089-c012-47f3-9442-4553ab45e7be": {
+  "success": true,
+  "data": {
+   "id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+   "created_at": "2026-12-24T13:48:38.427551+00:00",
+   "updated_at": "2026-12-24T13:48:38.427551+00:00",
+   "row_version": 1,
+   "label": "Training support",
+   "owner_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "owner_name": "Rithy Nuon",
+   "owner_available": true
+  }
+ },
+ "/queues/e8a7962e-9cdb-4871-80a6-69ac1b95ee0e": {
+  "success": true,
+  "data": {
+   "id": "e8a7962e-9cdb-4871-80a6-69ac1b95ee0e",
+   "created_at": "2026-12-24T13:48:44.872464+00:00",
+   "updated_at": "2026-12-24T13:48:44.872464+00:00",
+   "row_version": 1,
+   "label": "f0f0de75c5e14def90123c96bdf1ab02",
+   "owner_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "owner_name": "Rithy Nuon",
+   "owner_available": true
+  }
+ },
+ "/quote-lines": {
+  "success": true,
+  "data": [
+   {
+    "id": "b4acc21d-6e43-4c1f-8104-59907f2285ae",
+    "created_at": "2026-12-24T13:48:46.133240+00:00",
+    "updated_at": "2026-12-24T13:48:46.133240+00:00",
+    "row_version": 1,
+    "parent_id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+    "line_no": 1,
+    "product_id": "a1fc4b91-d2bf-4b79-ac10-54550440d934",
+    "label": "Course",
+    "quantity": 2,
+    "unit_price": "500",
+    "list_price": "500",
+    "quote_no": "QTE-PP-2026-000004-R01",
+    "quote_status": "APPROVED",
+    "currency_code": "USD",
+    "sku": "S-86d42082",
+    "amount": "1000"
+   },
+   {
+    "id": "c2b2878a-a99e-4756-8c4f-e385d37bf18d",
+    "created_at": "2026-12-24T13:48:43.206899+00:00",
+    "updated_at": "2026-12-24T13:48:43.206899+00:00",
+    "row_version": 1,
+    "parent_id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+    "line_no": 1,
+    "product_id": "ce01cd34-ecef-42d2-8474-808dc6bc42be",
+    "label": "Course",
+    "quantity": 2,
+    "unit_price": "500",
+    "list_price": "500",
+    "quote_no": "QTE-PP-2026-000003-R01",
+    "quote_status": "ACCEPTED",
+    "currency_code": "USD",
+    "sku": "S-5dfb036e",
+    "amount": "1000"
+   },
+   {
+    "id": "c921856d-669d-47b0-b6e5-3671cd52c9e0",
+    "created_at": "2026-12-24T13:48:41.485751+00:00",
+    "updated_at": "2026-12-24T13:48:41.485751+00:00",
+    "row_version": 1,
+    "parent_id": "cd4ebcec-3207-4b95-963f-8f7f712982b4",
+    "line_no": 1,
+    "product_id": "2b36add8-9006-4367-8a3e-12884d8cdb72",
+    "label": "Course",
+    "quantity": 2,
+    "unit_price": "500",
+    "list_price": "500",
+    "quote_no": "QTE-PP-2026-000002-R01",
+    "quote_status": "ACCEPTED",
+    "currency_code": "USD",
+    "sku": "S-76a34720",
+    "amount": "1000"
+   },
+   {
+    "id": "27c593a2-7f0c-4d63-9482-ac31aa878239",
+    "created_at": "2026-12-24T13:48:38.271257+00:00",
+    "updated_at": "2026-12-24T13:48:38.271257+00:00",
+    "row_version": 1,
+    "parent_id": "e830fd6a-c413-4a8d-af8f-33dac23bcf5e",
+    "line_no": 1,
+    "product_id": "209de3fe-1b91-4aee-b89b-2393b200a470",
+    "label": "Training package",
+    "quantity": 2,
+    "unit_price": "500",
+    "list_price": "500",
+    "quote_no": "QTE-PP-2026-000001-R01",
+    "quote_status": "DRAFT",
+    "currency_code": "USD",
+    "sku": "TRN-001",
+    "amount": "1000"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 4,
+   "more": 0
+  }
+ },
+ "/quote-lines/b4acc21d-6e43-4c1f-8104-59907f2285ae": {
+  "success": true,
+  "data": {
+   "id": "b4acc21d-6e43-4c1f-8104-59907f2285ae",
+   "created_at": "2026-12-24T13:48:46.133240+00:00",
+   "updated_at": "2026-12-24T13:48:46.133240+00:00",
+   "row_version": 1,
+   "parent_id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+   "line_no": 1,
+   "product_id": "a1fc4b91-d2bf-4b79-ac10-54550440d934",
+   "label": "Course",
+   "quantity": 2,
+   "unit_price": "500",
+   "list_price": "500",
+   "quote_no": "QTE-PP-2026-000004-R01",
+   "quote_status": "APPROVED",
+   "currency_code": "USD",
+   "sku": "S-86d42082",
+   "amount": "1000"
+  }
+ },
+ "/quote-lines/c2b2878a-a99e-4756-8c4f-e385d37bf18d": {
+  "success": true,
+  "data": {
+   "id": "c2b2878a-a99e-4756-8c4f-e385d37bf18d",
+   "created_at": "2026-12-24T13:48:43.206899+00:00",
+   "updated_at": "2026-12-24T13:48:43.206899+00:00",
+   "row_version": 1,
+   "parent_id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+   "line_no": 1,
+   "product_id": "ce01cd34-ecef-42d2-8474-808dc6bc42be",
+   "label": "Course",
+   "quantity": 2,
+   "unit_price": "500",
+   "list_price": "500",
+   "quote_no": "QTE-PP-2026-000003-R01",
+   "quote_status": "ACCEPTED",
+   "currency_code": "USD",
+   "sku": "S-5dfb036e",
+   "amount": "1000"
+  }
+ },
+ "/quotes": {
+  "success": true,
+  "data": [
+   {
+    "id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+    "created_at": "2026-12-24T13:48:45.999661+00:00",
+    "updated_at": "2026-12-24T13:48:46.462294+00:00",
+    "row_version": 3,
+    "doc_no": "QTE-PP-2026-000004-R01",
+    "doc_date": "2026-12-24",
+    "status": "APPROVED",
+    "opportunity_id": "83e05da8-eea5-47e9-b96d-fb2bc43b7a78",
+    "account_id": "0db20788-c1a1-4b14-a8ab-43ec31ef01f0",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "revision": 1,
+    "expires": "2027-01-23",
+    "currency_code": "USD",
+    "discount_pct": "30",
+    "effective_discount_pct": "30",
+    "tax_label": "VAT",
+    "tax_pct": "10",
+    "subtotal": "1000",
+    "net": "700",
+    "tax": "70",
+    "total": "770",
+    "exchange_rate": null,
+    "notes": null,
+    "account_name": "Pages Discount",
+    "opportunity_no": "OPP-PP-2026-000007",
+    "is_current": true,
+    "needs_approval": false
+   },
+   {
+    "id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+    "created_at": "2026-12-24T13:48:43.068948+00:00",
+    "updated_at": "2026-12-24T13:48:43.594695+00:00",
+    "row_version": 4,
+    "doc_no": "QTE-PP-2026-000003-R01",
+    "doc_date": "2026-12-24",
+    "status": "ACCEPTED",
+    "opportunity_id": "68595a8e-18fe-494f-ad11-50a75f214ee8",
+    "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "revision": 1,
+    "expires": "2027-01-23",
+    "currency_code": "USD",
+    "discount_pct": "0",
+    "effective_discount_pct": "0",
+    "tax_label": "VAT",
+    "tax_pct": "10",
+    "subtotal": "1000",
+    "net": "1000",
+    "tax": "100",
+    "total": "1100",
+    "exchange_rate": "4100",
+    "notes": null,
+    "account_name": "Pages Renewal",
+    "opportunity_no": "OPP-PP-2026-000005",
+    "is_current": false,
+    "needs_approval": false
+   },
+   {
+    "id": "cd4ebcec-3207-4b95-963f-8f7f712982b4",
+    "created_at": "2026-12-24T13:48:41.290698+00:00",
+    "updated_at": "2026-12-24T13:48:42.090203+00:00",
+    "row_version": 4,
+    "doc_no": "QTE-PP-2026-000002-R01",
+    "doc_date": "2026-12-24",
+    "status": "ACCEPTED",
+    "opportunity_id": "bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "account_id": "c7b8ab6e-0c7a-4d3c-99b8-c7d911ede42b",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "revision": 1,
+    "expires": "2027-01-23",
+    "currency_code": "USD",
+    "discount_pct": "0",
+    "effective_discount_pct": "0",
+    "tax_label": "VAT",
+    "tax_pct": "10",
+    "subtotal": "1000",
+    "net": "1000",
+    "tax": "100",
+    "total": "1100",
+    "exchange_rate": "4100",
+    "notes": null,
+    "account_name": "Pages Ltd",
+    "opportunity_no": "OPP-PP-2026-000004",
+    "is_current": false,
+    "needs_approval": false
+   },
+   {
+    "id": "e830fd6a-c413-4a8d-af8f-33dac23bcf5e",
+    "created_at": "2026-12-24T13:48:38.266472+00:00",
+    "updated_at": "2026-12-24T13:48:38.309179+00:00",
+    "row_version": 2,
+    "doc_no": "QTE-PP-2026-000001-R01",
+    "doc_date": "2026-12-24",
+    "status": "DRAFT",
+    "opportunity_id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "revision": 1,
+    "expires": "2027-01-23",
+    "currency_code": "USD",
+    "discount_pct": "10",
+    "effective_discount_pct": "10",
+    "tax_label": "VAT",
+    "tax_pct": "10",
+    "subtotal": "1000",
+    "net": "900",
+    "tax": "90",
+    "total": "990",
+    "exchange_rate": null,
+    "notes": null,
+    "account_name": "Angkor Learning",
+    "opportunity_no": "OPP-PP-2026-000001",
+    "is_current": true,
+    "needs_approval": true
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 4,
+   "more": 0
+  }
+ },
+ "/quotes/dbfa4820-3e96-4e9e-b796-55ceae26bb87": {
+  "success": true,
+  "data": {
+   "id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+   "created_at": "2026-12-24T13:48:45.999661+00:00",
+   "updated_at": "2026-12-24T13:48:46.462294+00:00",
+   "row_version": 3,
+   "doc_no": "QTE-PP-2026-000004-R01",
+   "doc_date": "2026-12-24",
+   "status": "APPROVED",
+   "opportunity_id": "83e05da8-eea5-47e9-b96d-fb2bc43b7a78",
+   "account_id": "0db20788-c1a1-4b14-a8ab-43ec31ef01f0",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "revision": 1,
+   "expires": "2027-01-23",
+   "currency_code": "USD",
+   "discount_pct": "30",
+   "effective_discount_pct": "30",
+   "tax_label": "VAT",
+   "tax_pct": "10",
+   "subtotal": "1000",
+   "net": "700",
+   "tax": "70",
+   "total": "770",
+   "exchange_rate": null,
+   "notes": null,
+   "account_name": "Pages Discount",
+   "opportunity_no": "OPP-PP-2026-000007",
+   "is_current": true,
+   "needs_approval": false,
+   "khr": "3157000",
+   "discount_limit_pct": "5",
+   "may_approve": true,
+   "lines": [
+    {
+     "id": "b4acc21d-6e43-4c1f-8104-59907f2285ae",
+     "created_at": "2026-12-24T13:48:46.133240+00:00",
+     "updated_at": "2026-12-24T13:48:46.133240+00:00",
+     "row_version": 1,
+     "parent_id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+     "line_no": 1,
+     "product_id": "a1fc4b91-d2bf-4b79-ac10-54550440d934",
+     "label": "Course",
+     "quantity": 2,
+     "unit_price": "500",
+     "list_price": "500",
+     "quote_no": "QTE-PP-2026-000004-R01",
+     "quote_status": "APPROVED",
+     "currency_code": "USD",
+     "sku": "S-86d42082",
+     "amount": "1000"
+    }
+   ],
+   "approvals": [
+    {
+     "id": "b4308a5c-8338-48b1-b1ff-8952bc5536b2",
+     "created_at": "2026-12-24T13:48:46.459735+00:00",
+     "quote_id": "dbfa4820-3e96-4e9e-b796-55ceae26bb87",
+     "reviewer_id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+     "decision": "APPROVED",
+     "reason": null,
+     "discount_pct": "30",
+     "total": "770",
+     "quote_no": "QTE-PP-2026-000004-R01",
+     "currency_code": "USD",
+     "reviewer_name": "Vannak Heng"
+    }
+   ],
+   "acceptance": null
+  }
+ },
+ "/quotes/0508f031-cfcb-4537-8a86-36717e4a4585": {
+  "success": true,
+  "data": {
+   "id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+   "created_at": "2026-12-24T13:48:43.068948+00:00",
+   "updated_at": "2026-12-24T13:48:43.594695+00:00",
+   "row_version": 4,
+   "doc_no": "QTE-PP-2026-000003-R01",
+   "doc_date": "2026-12-24",
+   "status": "ACCEPTED",
+   "opportunity_id": "68595a8e-18fe-494f-ad11-50a75f214ee8",
+   "account_id": "126d1e64-9e68-41ab-bc8d-c89c8d9aa47b",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "revision": 1,
+   "expires": "2027-01-23",
+   "currency_code": "USD",
+   "discount_pct": "0",
+   "effective_discount_pct": "0",
+   "tax_label": "VAT",
+   "tax_pct": "10",
+   "subtotal": "1000",
+   "net": "1000",
+   "tax": "100",
+   "total": "1100",
+   "exchange_rate": "4100",
+   "notes": null,
+   "account_name": "Pages Renewal",
+   "opportunity_no": "OPP-PP-2026-000005",
+   "is_current": false,
+   "needs_approval": false,
+   "khr": "4510000",
+   "discount_limit_pct": "5",
+   "may_approve": true,
+   "lines": [
+    {
+     "id": "c2b2878a-a99e-4756-8c4f-e385d37bf18d",
+     "created_at": "2026-12-24T13:48:43.206899+00:00",
+     "updated_at": "2026-12-24T13:48:43.206899+00:00",
+     "row_version": 1,
+     "parent_id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+     "line_no": 1,
+     "product_id": "ce01cd34-ecef-42d2-8474-808dc6bc42be",
+     "label": "Course",
+     "quantity": 2,
+     "unit_price": "500",
+     "list_price": "500",
+     "quote_no": "QTE-PP-2026-000003-R01",
+     "quote_status": "ACCEPTED",
+     "currency_code": "USD",
+     "sku": "S-5dfb036e",
+     "amount": "1000"
+    }
+   ],
+   "approvals": [],
+   "acceptance": {
+    "id": "818c3791-d3e7-4473-93a5-f6957a738cc4",
+    "created_at": "2026-12-24T13:48:43.591050+00:00",
+    "quote_id": "0508f031-cfcb-4537-8a86-36717e4a4585",
+    "signer": "Sok Dara",
+    "evidence_ref": "PO-77",
+    "quote_no": "QTE-PP-2026-000003-R01",
+    "revision": 1,
+    "total": "1100",
+    "currency_code": "USD"
+   }
+  }
+ },
+ "/rate-cards": {
+  "success": true,
+  "data": [
+   {
+    "id": "0f0f8af1-5200-457b-8549-7634f17fa7d3",
+    "created_at": "2026-12-24T13:48:38.224770+00:00",
+    "updated_at": "2026-12-24T13:48:38.224770+00:00",
+    "row_version": 1,
+    "effective": "2026-01-01",
+    "khr_per_usd": "4100"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/rate-cards/0f0f8af1-5200-457b-8549-7634f17fa7d3": {
+  "success": true,
+  "data": {
+   "id": "0f0f8af1-5200-457b-8549-7634f17fa7d3",
+   "created_at": "2026-12-24T13:48:38.224770+00:00",
+   "updated_at": "2026-12-24T13:48:38.224770+00:00",
+   "row_version": 1,
+   "effective": "2026-01-01",
+   "khr_per_usd": "4100"
+  }
+ },
+ "/receipts": {
+  "success": true,
+  "data": [
+   {
+    "id": "c0bd6484-b3d5-4ba0-a2c9-865c21690877",
+    "created_at": "2026-12-24T13:48:42.399550+00:00",
+    "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+    "event_key": "deal.won:bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+    "received": "2026-12-24T13:48:42.399550+00:00",
+    "provider": "Partner 5ccb0a"
+   },
+   {
+    "id": "3068ded6-38ae-42e5-b2e2-24adabf8ccbd",
+    "created_at": "2026-12-24T13:48:42.384851+00:00",
+    "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+    "event_key": "invoice:be1d44b74cd9412d8aafddf87caf0e75",
+    "received": "2026-12-24T13:48:42.383342+00:00",
+    "provider": "Partner 5ccb0a"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/receipts/c0bd6484-b3d5-4ba0-a2c9-865c21690877": {
+  "success": true,
+  "data": {
+   "id": "c0bd6484-b3d5-4ba0-a2c9-865c21690877",
+   "created_at": "2026-12-24T13:48:42.399550+00:00",
+   "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+   "event_key": "deal.won:bbabd53c-c779-4a23-bb60-dd00faeb13d9",
+   "received": "2026-12-24T13:48:42.399550+00:00",
+   "provider": "Partner 5ccb0a"
+  }
+ },
+ "/receipts/3068ded6-38ae-42e5-b2e2-24adabf8ccbd": {
+  "success": true,
+  "data": {
+   "id": "3068ded6-38ae-42e5-b2e2-24adabf8ccbd",
+   "created_at": "2026-12-24T13:48:42.384851+00:00",
+   "connector_id": "cf2a8157-176b-4ddd-aa10-dfea5b26cfc6",
+   "event_key": "invoice:be1d44b74cd9412d8aafddf87caf0e75",
+   "received": "2026-12-24T13:48:42.383342+00:00",
+   "provider": "Partner 5ccb0a"
+  }
+ },
+ "/recipients": {
+  "success": true,
+  "data": [
+   {
+    "id": "262dcd97-eb46-480b-9f88-15610825a5fb",
+    "created_at": "2026-12-24T13:48:38.405873+00:00",
+    "updated_at": "2026-12-24T13:48:38.405873+00:00",
+    "row_version": 1,
+    "campaign_id": "eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34",
+    "channel_id": "f4f399b6-4e5e-4aca-b196-8799106343bb",
+    "delivery_state": "DELIVERED",
+    "sent_at": "2026-12-19T13:48:38.343903+00:00",
+    "last_error": null,
+    "campaign_no": "CMP-PP-2026-000001",
+    "contact_name": "Sok Dara",
+    "medium": "email",
+    "address": "d•••@example.test"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/recipients/262dcd97-eb46-480b-9f88-15610825a5fb": {
+  "success": true,
+  "data": {
+   "id": "262dcd97-eb46-480b-9f88-15610825a5fb",
+   "created_at": "2026-12-24T13:48:38.405873+00:00",
+   "updated_at": "2026-12-24T13:48:38.405873+00:00",
+   "row_version": 1,
+   "campaign_id": "eb7f8dbb-72cf-444e-8a7c-ab7bf6914b34",
+   "channel_id": "f4f399b6-4e5e-4aca-b196-8799106343bb",
+   "delivery_state": "DELIVERED",
+   "sent_at": "2026-12-19T13:48:38.343903+00:00",
+   "last_error": null,
+   "campaign_no": "CMP-PP-2026-000001",
+   "contact_name": "Sok Dara",
+   "medium": "email",
+   "address": "d•••@example.test"
+  }
+ },
+ "/reminders": {
+  "success": true,
+  "data": [
+   {
+    "id": "98197122-3f75-4140-952a-f4b6745914fb",
+    "created_at": "2026-12-24T13:48:38.219775+00:00",
+    "updated_at": "2026-12-24T13:48:38.219775+00:00",
+    "row_version": 1,
+    "task_id": "14c5e986-c923-4892-af85-5f5d7a6678c9",
+    "fire_at": "2026-12-25T13:33:37.881609+00:00",
+    "recipient_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "state": "PENDING",
+    "sent_at": null,
+    "task_subject": "Discovery meeting with Sok Dara",
+    "recipient_name": "Chan Sreyneang"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/reminders/98197122-3f75-4140-952a-f4b6745914fb": {
+  "success": true,
+  "data": {
+   "id": "98197122-3f75-4140-952a-f4b6745914fb",
+   "created_at": "2026-12-24T13:48:38.219775+00:00",
+   "updated_at": "2026-12-24T13:48:38.219775+00:00",
+   "row_version": 1,
+   "task_id": "14c5e986-c923-4892-af85-5f5d7a6678c9",
+   "fire_at": "2026-12-25T13:33:37.881609+00:00",
+   "recipient_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "state": "PENDING",
+   "sent_at": null,
+   "task_subject": "Discovery meeting with Sok Dara",
+   "recipient_name": "Chan Sreyneang"
+  }
+ },
+ "/renewals": {
+  "success": true,
+  "data": [
+   {
+    "id": "5acff06e-e1e9-4b5e-9c48-0c6da23cb5f9",
+    "created_at": "2026-12-24T13:48:44.479445+00:00",
+    "updated_at": "2026-12-24T13:48:44.479445+00:00",
+    "row_version": 1,
+    "agreement_id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+    "opportunity_id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+    "cycle": "2027-01-13",
+    "agreement_no": "AGR-PP-2026-000002",
+    "opportunity_no": "OPP-PP-2026-000006",
+    "opportunity_status": "OPEN"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/renewals/5acff06e-e1e9-4b5e-9c48-0c6da23cb5f9": {
+  "success": true,
+  "data": {
+   "id": "5acff06e-e1e9-4b5e-9c48-0c6da23cb5f9",
+   "created_at": "2026-12-24T13:48:44.479445+00:00",
+   "updated_at": "2026-12-24T13:48:44.479445+00:00",
+   "row_version": 1,
+   "agreement_id": "3071ed7d-1130-4945-bd6c-596029dceabd",
+   "opportunity_id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+   "cycle": "2027-01-13",
+   "agreement_no": "AGR-PP-2026-000002",
+   "opportunity_no": "OPP-PP-2026-000006",
+   "opportunity_status": "OPEN"
+  }
+ },
+ "/replies": {
+  "success": true,
+  "data": [
+   {
+    "id": "534a820c-28a1-4ec9-a739-8a6e9815e789",
+    "created_at": "2026-12-24T13:48:45.344320+00:00",
+    "case_id": "cd141c39-997b-409c-96f2-1adbae3616c8",
+    "author_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "visibility": "PUBLIC",
+    "case_no": "CAS-PP-2026-000005",
+    "author_name": "Rithy Nuon",
+    "message": "On it"
+   },
+   {
+    "id": "152f6b14-2ca3-4442-a1fe-c7dc35eb9078",
+    "created_at": "2026-12-24T13:48:38.500922+00:00",
+    "case_id": "9c9ad1d9-0e4a-47ac-af9d-793b05cfd314",
+    "author_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "visibility": "PRIVATE",
+    "case_no": "CAS-PP-2026-000001",
+    "author_name": "Rithy Nuon",
+    "message": "Ask the trainer to sign it first."
+   },
+   {
+    "id": "965a15a4-36c4-4892-b8c0-42cb9a973e6c",
+    "created_at": "2026-12-24T13:48:38.500416+00:00",
+    "case_id": "9c9ad1d9-0e4a-47ac-af9d-793b05cfd314",
+    "author_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "visibility": "PUBLIC",
+    "case_no": "CAS-PP-2026-000001",
+    "author_name": "Rithy Nuon",
+    "message": "Your certificate will be ready on Friday."
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 3,
+   "more": 0
+  }
+ },
+ "/replies/534a820c-28a1-4ec9-a739-8a6e9815e789": {
+  "success": true,
+  "data": {
+   "id": "534a820c-28a1-4ec9-a739-8a6e9815e789",
+   "created_at": "2026-12-24T13:48:45.344320+00:00",
+   "case_id": "cd141c39-997b-409c-96f2-1adbae3616c8",
+   "author_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "visibility": "PUBLIC",
+   "case_no": "CAS-PP-2026-000005",
+   "author_name": "Rithy Nuon",
+   "message": "On it"
+  }
+ },
+ "/replies/152f6b14-2ca3-4442-a1fe-c7dc35eb9078": {
+  "success": true,
+  "data": {
+   "id": "152f6b14-2ca3-4442-a1fe-c7dc35eb9078",
+   "created_at": "2026-12-24T13:48:38.500922+00:00",
+   "case_id": "9c9ad1d9-0e4a-47ac-af9d-793b05cfd314",
+   "author_id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+   "visibility": "PRIVATE",
+   "case_no": "CAS-PP-2026-000001",
+   "author_name": "Rithy Nuon",
+   "message": "Ask the trainer to sign it first."
+  }
+ },
+ "/reports": {
+  "success": true,
+  "data": [
+   {
+    "id": "4200fab0-3543-48c5-88bf-c04886049b53",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Agreements ending soon",
+    "metric": "RENEWAL_EXPOSURE",
+    "filters": {
+     "period": "ALL"
+    },
+    "kind": "AMOUNT",
+    "dated_by": "Always the next 30 days",
+    "owner_name": null
+   },
+   {
+    "id": "34feeeae-8c35-42e1-96aa-3469db7dc779",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Campaign delivery",
+    "metric": "CAMPAIGN_DELIVERY",
+    "filters": {
+     "period": "LAST_30_DAYS"
+    },
+    "kind": "PERCENT",
+    "dated_by": "Message sent",
+    "owner_name": null
+   },
+   {
+    "id": "5affb140-bac6-46ec-8625-dcbb0c0e673b",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Case response time",
+    "metric": "CASE_RESPONSE",
+    "filters": {
+     "period": "LAST_30_DAYS"
+    },
+    "kind": "AVERAGE",
+    "dated_by": "Case opened",
+    "owner_name": null
+   },
+   {
+    "id": "fb160674-b67c-4ca8-b838-20e93abc7423",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Lead conversion this quarter",
+    "metric": "LEAD_CONVERSION",
+    "filters": {
+     "period": "THIS_QUARTER"
+    },
+    "kind": "PERCENT",
+    "dated_by": "Lead created",
+    "owner_name": null
+   },
+   {
+    "id": "b7eab654-ad62-4f30-8591-4fb7b61fa12b",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Open pipeline by stage",
+    "metric": "OPEN_PIPELINE",
+    "filters": {
+     "period": "ALL"
+    },
+    "kind": "AMOUNT",
+    "dated_by": "Expected close date",
+    "owner_name": null
+   },
+   {
+    "id": "7957a583-9b86-4054-ae05-7aa43e2278b2",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Quota attainment this month",
+    "metric": "QUOTA_ATTAINMENT",
+    "filters": {
+     "period": "THIS_MONTH"
+    },
+    "kind": "PERCENT",
+    "dated_by": "Decision date",
+    "owner_name": null
+   },
+   {
+    "id": "e84aa27c-50f6-4e14-9e74-a0638e84690b",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Weighted pipeline by seller",
+    "metric": "WEIGHTED_PIPELINE",
+    "filters": {
+     "period": "ALL"
+    },
+    "kind": "AMOUNT",
+    "dated_by": "Expected close date",
+    "owner_name": null
+   },
+   {
+    "id": "e04fb225-ada4-4116-9c55-e65a7a236631",
+    "created_at": "2026-12-24T13:48:38.565265+00:00",
+    "updated_at": "2026-12-24T13:48:38.565265+00:00",
+    "row_version": 1,
+    "title": "Win rate this year",
+    "metric": "WIN_RATE",
+    "filters": {
+     "period": "THIS_YEAR"
+    },
+    "kind": "PERCENT",
+    "dated_by": "Decision date",
+    "owner_name": null
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 8,
+   "more": 0
+  }
+ },
+ "/reports/4200fab0-3543-48c5-88bf-c04886049b53": {
+  "success": true,
+  "data": {
+   "id": "4200fab0-3543-48c5-88bf-c04886049b53",
+   "created_at": "2026-12-24T13:48:38.565265+00:00",
+   "updated_at": "2026-12-24T13:48:38.565265+00:00",
+   "row_version": 1,
+   "title": "Agreements ending soon",
+   "metric": "RENEWAL_EXPOSURE",
+   "filters": {
+    "period": "ALL"
+   },
+   "kind": "AMOUNT",
+   "dated_by": "Always the next 30 days",
+   "owner_name": null
+  }
+ },
+ "/reports/34feeeae-8c35-42e1-96aa-3469db7dc779": {
+  "success": true,
+  "data": {
+   "id": "34feeeae-8c35-42e1-96aa-3469db7dc779",
+   "created_at": "2026-12-24T13:48:38.565265+00:00",
+   "updated_at": "2026-12-24T13:48:38.565265+00:00",
+   "row_version": 1,
+   "title": "Campaign delivery",
+   "metric": "CAMPAIGN_DELIVERY",
+   "filters": {
+    "period": "LAST_30_DAYS"
+   },
+   "kind": "PERCENT",
+   "dated_by": "Message sent",
+   "owner_name": null
+  }
+ },
+ "/responses": {
+  "success": true,
+  "data": [
+   {
+    "id": "50e88264-f04d-4e97-9601-00a9cee7151f",
+    "created_at": "2026-12-24T13:48:38.423527+00:00",
+    "recipient_id": "262dcd97-eb46-480b-9f88-15610825a5fb",
+    "event_key": "demo:OPENED",
+    "outcome": "OPENED",
+    "campaign_no": "CMP-PP-2026-000001",
+    "contact_name": "Sok Dara"
+   },
+   {
+    "id": "83e467da-83af-4623-b3b5-46b76fbbaf32",
+    "created_at": "2026-12-24T13:48:38.423527+00:00",
+    "recipient_id": "262dcd97-eb46-480b-9f88-15610825a5fb",
+    "event_key": "demo:DELIVERED",
+    "outcome": "DELIVERED",
+    "campaign_no": "CMP-PP-2026-000001",
+    "contact_name": "Sok Dara"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/responses/50e88264-f04d-4e97-9601-00a9cee7151f": {
+  "success": true,
+  "data": {
+   "id": "50e88264-f04d-4e97-9601-00a9cee7151f",
+   "created_at": "2026-12-24T13:48:38.423527+00:00",
+   "recipient_id": "262dcd97-eb46-480b-9f88-15610825a5fb",
+   "event_key": "demo:OPENED",
+   "outcome": "OPENED",
+   "campaign_no": "CMP-PP-2026-000001",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/responses/83e467da-83af-4623-b3b5-46b76fbbaf32": {
+  "success": true,
+  "data": {
+   "id": "83e467da-83af-4623-b3b5-46b76fbbaf32",
+   "created_at": "2026-12-24T13:48:38.423527+00:00",
+   "recipient_id": "262dcd97-eb46-480b-9f88-15610825a5fb",
+   "event_key": "demo:DELIVERED",
+   "outcome": "DELIVERED",
+   "campaign_no": "CMP-PP-2026-000001",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/retention-rules": {
+  "success": true,
+  "data": [
+   {
+    "id": "b2c3bec9-4e98-4073-8bcd-53e360768a35",
+    "created_at": "2026-12-24T13:48:38.227007+00:00",
+    "updated_at": "2026-12-24T13:48:38.227007+00:00",
+    "row_version": 1,
+    "category": "notifications",
+    "days": 365
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/retention-rules/b2c3bec9-4e98-4073-8bcd-53e360768a35": {
+  "success": true,
+  "data": {
+   "id": "b2c3bec9-4e98-4073-8bcd-53e360768a35",
+   "created_at": "2026-12-24T13:48:38.227007+00:00",
+   "updated_at": "2026-12-24T13:48:38.227007+00:00",
+   "row_version": 1,
+   "category": "notifications",
+   "days": 365,
+   "preview": {
+    "expired": 0,
+    "eligible": 0,
+    "held": 0
+   }
+  }
+ },
+ "/routing-rules": {
+  "success": true,
+  "data": [
+   {
+    "id": "3f306530-a100-4d0d-ac26-bbe8e92bded4",
+    "created_at": "2026-12-24T13:48:37.913073+00:00",
+    "updated_at": "2026-12-24T13:48:37.913073+00:00",
+    "row_version": 1,
+    "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "priority": 1,
+    "source_label": "Web enquiry",
+    "branch_name": "Phnom Penh"
+   },
+   {
+    "id": "413ca01d-111d-4e10-bc24-877ef5250584",
+    "created_at": "2026-12-24T13:48:37.913073+00:00",
+    "updated_at": "2026-12-24T13:48:37.913073+00:00",
+    "row_version": 1,
+    "source_id": "cfbb1cb1-a076-4de1-9ec4-7a9851c42fba",
+    "branch_id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+    "priority": 1,
+    "source_label": "Event",
+    "branch_name": "Siem Reap"
+   },
+   {
+    "id": "d1fc2d13-d22c-4a92-9040-c69efda11de8",
+    "created_at": "2026-12-24T13:48:37.913073+00:00",
+    "updated_at": "2026-12-24T13:48:37.913073+00:00",
+    "row_version": 1,
+    "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+    "branch_id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+    "priority": 2,
+    "source_label": "Web enquiry",
+    "branch_name": "Siem Reap"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 3,
+   "more": 0
+  }
+ },
+ "/routing-rules/3f306530-a100-4d0d-ac26-bbe8e92bded4": {
+  "success": true,
+  "data": {
+   "id": "3f306530-a100-4d0d-ac26-bbe8e92bded4",
+   "created_at": "2026-12-24T13:48:37.913073+00:00",
+   "updated_at": "2026-12-24T13:48:37.913073+00:00",
+   "row_version": 1,
+   "source_id": "42677efc-e063-419a-840c-e913e15373bf",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "priority": 1,
+   "source_label": "Web enquiry",
+   "branch_name": "Phnom Penh"
+  }
+ },
+ "/routing-rules/413ca01d-111d-4e10-bc24-877ef5250584": {
+  "success": true,
+  "data": {
+   "id": "413ca01d-111d-4e10-bc24-877ef5250584",
+   "created_at": "2026-12-24T13:48:37.913073+00:00",
+   "updated_at": "2026-12-24T13:48:37.913073+00:00",
+   "row_version": 1,
+   "source_id": "cfbb1cb1-a076-4de1-9ec4-7a9851c42fba",
+   "branch_id": "f7f3fd8d-0f67-4dbe-a236-991080d7d8dd",
+   "priority": 1,
+   "source_label": "Event",
+   "branch_name": "Siem Reap"
+  }
+ },
+ "/segments": {
+  "success": true,
+  "data": [
+   {
+    "id": "f23cc69c-45fd-41db-be9c-b7fe3ee61c59",
+    "created_at": "2026-12-24T13:48:38.359385+00:00",
+    "updated_at": "2026-12-24T13:48:38.359385+00:00",
+    "row_version": 1,
+    "label": "Everyone who agreed",
+    "filter_json": {
+     "rules": []
+    }
+   },
+   {
+    "id": "993b9368-a368-46a9-b99b-ffc08217deb0",
+    "created_at": "2026-12-24T13:48:38.367330+00:00",
+    "updated_at": "2026-12-24T13:48:38.367330+00:00",
+    "row_version": 1,
+    "label": "Phnom Penh customers",
+    "filter_json": {
+     "rules": [
+      {
+       "field": "province",
+       "op": "eq",
+       "value": "Phnom Penh"
+      }
+     ]
+    }
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/segments/f23cc69c-45fd-41db-be9c-b7fe3ee61c59": {
+  "success": true,
+  "data": {
+   "id": "f23cc69c-45fd-41db-be9c-b7fe3ee61c59",
+   "created_at": "2026-12-24T13:48:38.359385+00:00",
+   "updated_at": "2026-12-24T13:48:38.359385+00:00",
+   "row_version": 1,
+   "label": "Everyone who agreed",
+   "filter_json": {
+    "rules": []
+   }
+  }
+ },
+ "/segments/993b9368-a368-46a9-b99b-ffc08217deb0": {
+  "success": true,
+  "data": {
+   "id": "993b9368-a368-46a9-b99b-ffc08217deb0",
+   "created_at": "2026-12-24T13:48:38.367330+00:00",
+   "updated_at": "2026-12-24T13:48:38.367330+00:00",
+   "row_version": 1,
+   "label": "Phnom Penh customers",
+   "filter_json": {
+    "rules": [
+     {
+      "field": "province",
+      "op": "eq",
+      "value": "Phnom Penh"
+     }
+    ]
+   }
+  }
+ },
+ "/sites": {
+  "success": true,
+  "data": [
+   {
+    "id": "1628296f-fee2-46c9-85fc-6665ad0f0786",
+    "created_at": "2026-12-24T13:48:37.872574+00:00",
+    "updated_at": "2026-12-24T13:48:37.872574+00:00",
+    "row_version": 1,
+    "account_id": "521612cc-826f-4adb-8d01-af169c4335ec",
+    "street": "Road 21, Takhmao",
+    "city": "Kandal",
+    "account_name": "Mekong Craft Cooperative"
+   },
+   {
+    "id": "13557496-3175-42d0-b1ae-2433c5a59f17",
+    "created_at": "2026-12-24T13:48:37.852529+00:00",
+    "updated_at": "2026-12-24T13:48:37.852529+00:00",
+    "row_version": 1,
+    "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+    "street": "12 Norodom Boulevard",
+    "city": "Phnom Penh",
+    "account_name": "Angkor Learning"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/sites/1628296f-fee2-46c9-85fc-6665ad0f0786": {
+  "success": true,
+  "data": {
+   "id": "1628296f-fee2-46c9-85fc-6665ad0f0786",
+   "created_at": "2026-12-24T13:48:37.872574+00:00",
+   "updated_at": "2026-12-24T13:48:37.872574+00:00",
+   "row_version": 1,
+   "account_id": "521612cc-826f-4adb-8d01-af169c4335ec",
+   "street": "Road 21, Takhmao",
+   "city": "Kandal",
+   "account_name": "Mekong Craft Cooperative"
+  }
+ },
+ "/sites/13557496-3175-42d0-b1ae-2433c5a59f17": {
+  "success": true,
+  "data": {
+   "id": "13557496-3175-42d0-b1ae-2433c5a59f17",
+   "created_at": "2026-12-24T13:48:37.852529+00:00",
+   "updated_at": "2026-12-24T13:48:37.852529+00:00",
+   "row_version": 1,
+   "account_id": "e6a33e64-7bab-4eef-b649-962e190a3f63",
+   "street": "12 Norodom Boulevard",
+   "city": "Phnom Penh",
+   "account_name": "Angkor Learning"
+  }
+ },
+ "/snapshots": {
+  "success": true,
+  "data": [
+   {
+    "id": "5d3112cb-556d-484a-a85d-68cbb987d662",
+    "created_at": "2026-12-24T13:48:46.917252+00:00",
+    "report_id": "4200fab0-3543-48c5-88bf-c04886049b53",
+    "as_of": "2026-12-24T13:48:46.896377+00:00",
+    "totals": {
+     "title": "Agreements ending soon",
+     "metric": "RENEWAL_EXPOSURE",
+     "kind": "AMOUNT",
+     "dated_by": "Always the next 30 days",
+     "filters": {
+      "period": "ALL"
+     },
+     "date_from": null,
+     "date_to": null,
+     "as_of": "2026-12-24T13:48:46.896377+00:00",
+     "branch": "PP",
+     "own_work_only": false,
+     "khr_per_usd": "4100",
+     "groups": [
+      {
+       "group": "2027-01-11",
+       "currency": "USD",
+       "records": 1,
+       "value": "1200",
+       "numerator": "1200",
+       "denominator": "1"
+      }
+     ],
+     "totals": [
+      {
+       "currency": "USD",
+       "records": 1,
+       "value": "1200",
+       "numerator": "1200",
+       "denominator": "1"
+      }
+     ]
+    },
+    "report_title": "Agreements ending soon",
+    "metric": "RENEWAL_EXPOSURE",
+    "created_by_name": "Sophea Keo"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/snapshots/5d3112cb-556d-484a-a85d-68cbb987d662": {
+  "success": true,
+  "data": {
+   "id": "5d3112cb-556d-484a-a85d-68cbb987d662",
+   "created_at": "2026-12-24T13:48:46.917252+00:00",
+   "report_id": "4200fab0-3543-48c5-88bf-c04886049b53",
+   "as_of": "2026-12-24T13:48:46.896377+00:00",
+   "totals": {
+    "title": "Agreements ending soon",
+    "metric": "RENEWAL_EXPOSURE",
+    "kind": "AMOUNT",
+    "dated_by": "Always the next 30 days",
+    "filters": {
+     "period": "ALL"
+    },
+    "date_from": null,
+    "date_to": null,
+    "as_of": "2026-12-24T13:48:46.896377+00:00",
+    "branch": "PP",
+    "own_work_only": false,
+    "khr_per_usd": "4100",
+    "groups": [
+     {
+      "group": "2027-01-11",
+      "currency": "USD",
+      "records": 1,
+      "value": "1200",
+      "numerator": "1200",
+      "denominator": "1"
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "records": 1,
+      "value": "1200",
+      "numerator": "1200",
+      "denominator": "1"
+     }
+    ]
+   },
+   "report_title": "Agreements ending soon",
+   "metric": "RENEWAL_EXPOSURE",
+   "created_by_name": "Sophea Keo"
+  }
+ },
+ "/sources": {
+  "success": true,
+  "data": [
+   {
+    "id": "cfbb1cb1-a076-4de1-9ec4-7a9851c42fba",
+    "created_at": "2026-12-24T13:48:37.888140+00:00",
+    "updated_at": "2026-12-24T13:48:37.888140+00:00",
+    "row_version": 1,
+    "source_code": "event",
+    "label": "Event",
+    "active": true
+   },
+   {
+    "id": "aa9a4e7b-710f-4a7b-affa-774f26834bbc",
+    "created_at": "2026-12-24T13:48:37.888140+00:00",
+    "updated_at": "2026-12-24T13:48:37.888140+00:00",
+    "row_version": 1,
+    "source_code": "fax",
+    "label": "Fax",
+    "active": false
+   },
+   {
+    "id": "39a72655-bd9e-44b0-a9ba-05b58b4033bb",
+    "created_at": "2026-12-24T13:48:37.888140+00:00",
+    "updated_at": "2026-12-24T13:48:37.888140+00:00",
+    "row_version": 1,
+    "source_code": "referral",
+    "label": "Referral",
+    "active": true
+   },
+   {
+    "id": "42677efc-e063-419a-840c-e913e15373bf",
+    "created_at": "2026-12-24T13:48:37.888140+00:00",
+    "updated_at": "2026-12-24T13:48:37.888140+00:00",
+    "row_version": 1,
+    "source_code": "web",
+    "label": "Web enquiry",
+    "active": true
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 4,
+   "more": 0
+  }
+ },
+ "/sources/cfbb1cb1-a076-4de1-9ec4-7a9851c42fba": {
+  "success": true,
+  "data": {
+   "id": "cfbb1cb1-a076-4de1-9ec4-7a9851c42fba",
+   "created_at": "2026-12-24T13:48:37.888140+00:00",
+   "updated_at": "2026-12-24T13:48:37.888140+00:00",
+   "row_version": 1,
+   "source_code": "event",
+   "label": "Event",
+   "active": true
+  }
+ },
+ "/sources/aa9a4e7b-710f-4a7b-affa-774f26834bbc": {
+  "success": true,
+  "data": {
+   "id": "aa9a4e7b-710f-4a7b-affa-774f26834bbc",
+   "created_at": "2026-12-24T13:48:37.888140+00:00",
+   "updated_at": "2026-12-24T13:48:37.888140+00:00",
+   "row_version": 1,
+   "source_code": "fax",
+   "label": "Fax",
+   "active": false
+  }
+ },
+ "/stage-events": {
+  "success": true,
+  "data": [
+   {
+    "id": "4645aa28-327e-4cb9-91a2-4a1ddb5253fc",
+    "created_at": "2026-12-24T13:48:44.480916+00:00",
+    "opportunity_id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+    "stage_id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+    "entered": "2026-12-24T13:48:44.476357+00:00",
+    "opportunity_no": "OPP-PP-2026-000006",
+    "stage_label": "Discovery"
+   },
+   {
+    "id": "35fa3f43-35da-4cbd-83e2-c6003928a517",
+    "created_at": "2026-12-24T13:48:38.521880+00:00",
+    "opportunity_id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+    "stage_id": "e985f9bb-bd2f-4dec-99ab-95315fb9a75b",
+    "entered": "2026-12-24T13:48:38.343903+00:00",
+    "opportunity_no": "OPP-PP-2026-000003",
+    "stage_label": "Negotiation"
+   },
+   {
+    "id": "fcf4f67f-3cb0-4548-b9ef-a036884159e0",
+    "created_at": "2026-12-24T13:48:37.969867+00:00",
+    "opportunity_id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+    "stage_id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+    "entered": "2026-12-24T13:48:37.881609+00:00",
+    "opportunity_no": "OPP-PP-2026-000001",
+    "stage_label": "Proposal"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 3,
+   "more": 0
+  }
+ },
+ "/stage-events/4645aa28-327e-4cb9-91a2-4a1ddb5253fc": {
+  "success": true,
+  "data": {
+   "id": "4645aa28-327e-4cb9-91a2-4a1ddb5253fc",
+   "created_at": "2026-12-24T13:48:44.480916+00:00",
+   "opportunity_id": "06a0f71f-a7b4-4a48-ae75-487b6ec0bec8",
+   "stage_id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+   "entered": "2026-12-24T13:48:44.476357+00:00",
+   "opportunity_no": "OPP-PP-2026-000006",
+   "stage_label": "Discovery"
+  }
+ },
+ "/stage-events/35fa3f43-35da-4cbd-83e2-c6003928a517": {
+  "success": true,
+  "data": {
+   "id": "35fa3f43-35da-4cbd-83e2-c6003928a517",
+   "created_at": "2026-12-24T13:48:38.521880+00:00",
+   "opportunity_id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+   "stage_id": "e985f9bb-bd2f-4dec-99ab-95315fb9a75b",
+   "entered": "2026-12-24T13:48:38.343903+00:00",
+   "opportunity_no": "OPP-PP-2026-000003",
+   "stage_label": "Negotiation"
+  }
+ },
+ "/stages": {
+  "success": true,
+  "data": [
+   {
+    "id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+    "created_at": "2026-12-24T13:48:37.891654+00:00",
+    "updated_at": "2026-12-24T13:48:37.891654+00:00",
+    "row_version": 1,
+    "label": "Discovery",
+    "default_pct": 20
+   },
+   {
+    "id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+    "created_at": "2026-12-24T13:48:37.891654+00:00",
+    "updated_at": "2026-12-24T13:48:37.891654+00:00",
+    "row_version": 1,
+    "label": "Proposal",
+    "default_pct": 60
+   },
+   {
+    "id": "e985f9bb-bd2f-4dec-99ab-95315fb9a75b",
+    "created_at": "2026-12-24T13:48:37.891654+00:00",
+    "updated_at": "2026-12-24T13:48:37.891654+00:00",
+    "row_version": 1,
+    "label": "Negotiation",
+    "default_pct": 80
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 3,
+   "more": 0
+  }
+ },
+ "/stages/02e8f93d-4824-4e31-955b-1d1d1be4f34e": {
+  "success": true,
+  "data": {
+   "id": "02e8f93d-4824-4e31-955b-1d1d1be4f34e",
+   "created_at": "2026-12-24T13:48:37.891654+00:00",
+   "updated_at": "2026-12-24T13:48:37.891654+00:00",
+   "row_version": 1,
+   "label": "Discovery",
+   "default_pct": 20
+  }
+ },
+ "/stages/f90a27ce-2482-4f61-bfe6-f8496f712418": {
+  "success": true,
+  "data": {
+   "id": "f90a27ce-2482-4f61-bfe6-f8496f712418",
+   "created_at": "2026-12-24T13:48:37.891654+00:00",
+   "updated_at": "2026-12-24T13:48:37.891654+00:00",
+   "row_version": 1,
+   "label": "Proposal",
+   "default_pct": 60
+  }
+ },
+ "/stakeholders": {
+  "success": true,
+  "data": [
+   {
+    "id": "24299c3e-78dc-4cbc-be4b-47df21c55618",
+    "created_at": "2026-12-24T13:48:37.980424+00:00",
+    "updated_at": "2026-12-24T13:48:37.980424+00:00",
+    "row_version": 1,
+    "opportunity_id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "influence": "DECISION_MAKER",
+    "opportunity_no": "OPP-PP-2026-000001",
+    "contact_name": "Sok Dara"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/stakeholders/24299c3e-78dc-4cbc-be4b-47df21c55618": {
+  "success": true,
+  "data": {
+   "id": "24299c3e-78dc-4cbc-be4b-47df21c55618",
+   "created_at": "2026-12-24T13:48:37.980424+00:00",
+   "updated_at": "2026-12-24T13:48:37.980424+00:00",
+   "row_version": 1,
+   "opportunity_id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "influence": "DECISION_MAKER",
+   "opportunity_no": "OPP-PP-2026-000001",
+   "contact_name": "Sok Dara"
+  }
+ },
+ "/subscriptions": {
+  "success": true,
+  "data": [
+   {
+    "id": "d037947f-a22b-40c0-ab2b-a2248315effe",
+    "created_at": "2026-12-24T13:48:38.589559+00:00",
+    "updated_at": "2026-12-24T13:48:38.589559+00:00",
+    "row_version": 1,
+    "report_id": "e84aa27c-50f6-4e14-9e74-a0638e84690b",
+    "user_id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+    "cadence": "WEEKLY",
+    "active": true,
+    "last_sent_on": null,
+    "report_title": "Weighted pipeline by seller",
+    "user_name": "Sophea Keo"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/subscriptions/d037947f-a22b-40c0-ab2b-a2248315effe": {
+  "success": true,
+  "data": {
+   "id": "d037947f-a22b-40c0-ab2b-a2248315effe",
+   "created_at": "2026-12-24T13:48:38.589559+00:00",
+   "updated_at": "2026-12-24T13:48:38.589559+00:00",
+   "row_version": 1,
+   "report_id": "e84aa27c-50f6-4e14-9e74-a0638e84690b",
+   "user_id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+   "cadence": "WEEKLY",
+   "active": true,
+   "last_sent_on": null,
+   "report_title": "Weighted pipeline by seller",
+   "user_name": "Sophea Keo"
+  }
+ },
+ "/support-grants": {
+  "success": true,
+  "data": [
+   {
+    "id": "b32e92ba-4fb4-4145-a080-306ee9a887a4",
+    "created_at": "2026-12-24T13:48:46.955997+00:00",
+    "updated_at": "2026-12-24T13:48:46.955997+00:00",
+    "row_version": 1,
+    "operator": "dara@operator.test",
+    "reason": "Ticket 12: the import fails",
+    "status": "REQUESTED",
+    "branch_id": null,
+    "role": null,
+    "may_change": false,
+    "decided_at": null,
+    "expires_at": null,
+    "ended_at": null,
+    "decided_by_name": null,
+    "branch_code": null,
+    "state": "REQUESTED"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/support-grants/b32e92ba-4fb4-4145-a080-306ee9a887a4": {
+  "success": true,
+  "data": {
+   "id": "b32e92ba-4fb4-4145-a080-306ee9a887a4",
+   "created_at": "2026-12-24T13:48:46.955997+00:00",
+   "updated_at": "2026-12-24T13:48:46.955997+00:00",
+   "row_version": 1,
+   "operator": "dara@operator.test",
+   "reason": "Ticket 12: the import fails",
+   "status": "REQUESTED",
+   "branch_id": null,
+   "role": null,
+   "may_change": false,
+   "decided_at": null,
+   "expires_at": null,
+   "ended_at": null,
+   "decided_by_name": null,
+   "branch_code": null,
+   "state": "REQUESTED"
+  }
+ },
+ "/surveys": {
+  "success": true,
+  "data": [
+   {
+    "id": "221ea744-c4b0-4526-9853-5d70e7e0e975",
+    "created_at": "2026-12-24T13:48:38.583944+00:00",
+    "updated_at": "2026-12-24T13:48:38.583944+00:00",
+    "row_version": 1,
+    "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+    "rating": 4,
+    "comment": "Good trainers, more practice please",
+    "agreement_no": "AGR-PP-2026-000001"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/surveys/221ea744-c4b0-4526-9853-5d70e7e0e975": {
+  "success": true,
+  "data": {
+   "id": "221ea744-c4b0-4526-9853-5d70e7e0e975",
+   "created_at": "2026-12-24T13:48:38.583944+00:00",
+   "updated_at": "2026-12-24T13:48:38.583944+00:00",
+   "row_version": 1,
+   "agreement_id": "41f2e104-45a5-46ab-adc9-df7cf515356d",
+   "rating": 4,
+   "comment": "Good trainers, more practice please",
+   "agreement_no": "AGR-PP-2026-000001"
+  }
+ },
+ "/targets": {
+  "success": true,
+  "data": [
+   {
+    "id": "22aae3b9-a4f4-4ae7-a4e2-1b16cd30cdc1",
+    "created_at": "2026-12-24T13:48:38.435339+00:00",
+    "updated_at": "2026-12-24T13:48:38.435339+00:00",
+    "row_version": 1,
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "priority": "URGENT",
+    "minutes": 60,
+    "queue_label": "Training support"
+   },
+   {
+    "id": "6ebf5c84-7d16-4327-a881-9abb361eb814",
+    "created_at": "2026-12-24T13:48:44.967433+00:00",
+    "updated_at": "2026-12-24T13:48:44.967433+00:00",
+    "row_version": 1,
+    "queue_id": "e8a7962e-9cdb-4871-80a6-69ac1b95ee0e",
+    "priority": "HIGH",
+    "minutes": 60,
+    "queue_label": "f0f0de75c5e14def90123c96bdf1ab02"
+   },
+   {
+    "id": "134269ad-1129-4951-88a9-55b461df9251",
+    "created_at": "2026-12-24T13:48:38.435339+00:00",
+    "updated_at": "2026-12-24T13:48:38.435339+00:00",
+    "row_version": 1,
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "priority": "HIGH",
+    "minutes": 240,
+    "queue_label": "Training support"
+   },
+   {
+    "id": "7f3d02ed-b0fc-443b-b7bf-9bcb47210460",
+    "created_at": "2026-12-24T13:48:38.435339+00:00",
+    "updated_at": "2026-12-24T13:48:38.435339+00:00",
+    "row_version": 1,
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "priority": "NORMAL",
+    "minutes": 1440,
+    "queue_label": "Training support"
+   },
+   {
+    "id": "39ded99a-ee63-4cb3-8cc0-44e8bc93a27b",
+    "created_at": "2026-12-24T13:48:38.435339+00:00",
+    "updated_at": "2026-12-24T13:48:38.435339+00:00",
+    "row_version": 1,
+    "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "priority": "LOW",
+    "minutes": 2880,
+    "queue_label": "Training support"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 5,
+   "more": 0
+  }
+ },
+ "/targets/22aae3b9-a4f4-4ae7-a4e2-1b16cd30cdc1": {
+  "success": true,
+  "data": {
+   "id": "22aae3b9-a4f4-4ae7-a4e2-1b16cd30cdc1",
+   "created_at": "2026-12-24T13:48:38.435339+00:00",
+   "updated_at": "2026-12-24T13:48:38.435339+00:00",
+   "row_version": 1,
+   "queue_id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+   "priority": "URGENT",
+   "minutes": 60,
+   "queue_label": "Training support"
+  }
+ },
+ "/targets/6ebf5c84-7d16-4327-a881-9abb361eb814": {
+  "success": true,
+  "data": {
+   "id": "6ebf5c84-7d16-4327-a881-9abb361eb814",
+   "created_at": "2026-12-24T13:48:44.967433+00:00",
+   "updated_at": "2026-12-24T13:48:44.967433+00:00",
+   "row_version": 1,
+   "queue_id": "e8a7962e-9cdb-4871-80a6-69ac1b95ee0e",
+   "priority": "HIGH",
+   "minutes": 60,
+   "queue_label": "f0f0de75c5e14def90123c96bdf1ab02"
+  }
+ },
+ "/targets-sales": {
+  "success": true,
+  "data": [
+   {
+    "id": "bc439235-aacc-4e7d-8df6-0fd060b95bdf",
+    "created_at": "2026-12-24T13:48:38.568822+00:00",
+    "updated_at": "2026-12-24T13:48:38.568822+00:00",
+    "row_version": 1,
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "period": "2026-12-01",
+    "quota": "3000",
+    "currency": "USD",
+    "owner_name": "Chan Sreyneang"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/targets-sales/bc439235-aacc-4e7d-8df6-0fd060b95bdf": {
+  "success": true,
+  "data": {
+   "id": "bc439235-aacc-4e7d-8df6-0fd060b95bdf",
+   "created_at": "2026-12-24T13:48:38.568822+00:00",
+   "updated_at": "2026-12-24T13:48:38.568822+00:00",
+   "row_version": 1,
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "period": "2026-12-01",
+   "quota": "3000",
+   "currency": "USD",
+   "owner_name": "Chan Sreyneang"
+  }
+ },
+ "/tasks": {
+  "success": true,
+  "data": [
+   {
+    "id": "14c5e986-c923-4892-af85-5f5d7a6678c9",
+    "created_at": "2026-12-24T13:48:38.027402+00:00",
+    "updated_at": "2026-12-24T13:48:38.027402+00:00",
+    "row_version": 1,
+    "doc_no": "TSK-PP-2026-000001",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "subject": "Discovery meeting with Sok Dara",
+    "due": "2026-12-25T13:48:37.881609+00:00",
+    "notes": null,
+    "completed_at": null,
+    "contact_name": "Sok Dara",
+    "owner_name": "Chan Sreyneang",
+    "overdue": false
+   },
+   {
+    "id": "e59eb5a6-9c2b-4a68-9185-44b9e6dd0052",
+    "created_at": "2026-12-24T13:48:38.201710+00:00",
+    "updated_at": "2026-12-24T13:48:38.201710+00:00",
+    "row_version": 1,
+    "doc_no": "TSK-PP-2026-000002",
+    "doc_date": "2026-12-24",
+    "status": "OPEN",
+    "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+    "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+    "subject": "Call Lina Sam about the course dates",
+    "due": "2026-12-26T13:48:37.881609+00:00",
+    "notes": null,
+    "completed_at": null,
+    "contact_name": "Lina Sam",
+    "owner_name": "Chan Sreyneang",
+    "overdue": false
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/tasks/14c5e986-c923-4892-af85-5f5d7a6678c9": {
+  "success": true,
+  "data": {
+   "id": "14c5e986-c923-4892-af85-5f5d7a6678c9",
+   "created_at": "2026-12-24T13:48:38.027402+00:00",
+   "updated_at": "2026-12-24T13:48:38.027402+00:00",
+   "row_version": 1,
+   "doc_no": "TSK-PP-2026-000001",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "contact_id": "96fa7c30-8b2f-4e4d-bcd9-64f42ddc7440",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "subject": "Discovery meeting with Sok Dara",
+   "due": "2026-12-25T13:48:37.881609+00:00",
+   "notes": null,
+   "completed_at": null,
+   "contact_name": "Sok Dara",
+   "owner_name": "Chan Sreyneang",
+   "overdue": false,
+   "reminders": [
+    {
+     "id": "98197122-3f75-4140-952a-f4b6745914fb",
+     "created_at": "2026-12-24T13:48:38.219775+00:00",
+     "updated_at": "2026-12-24T13:48:38.219775+00:00",
+     "row_version": 1,
+     "task_id": "14c5e986-c923-4892-af85-5f5d7a6678c9",
+     "fire_at": "2026-12-25T13:33:37.881609+00:00",
+     "recipient_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+     "state": "PENDING",
+     "sent_at": null,
+     "task_subject": "Discovery meeting with Sok Dara",
+     "recipient_name": "Chan Sreyneang"
+    }
+   ]
+  }
+ },
+ "/tasks/e59eb5a6-9c2b-4a68-9185-44b9e6dd0052": {
+  "success": true,
+  "data": {
+   "id": "e59eb5a6-9c2b-4a68-9185-44b9e6dd0052",
+   "created_at": "2026-12-24T13:48:38.201710+00:00",
+   "updated_at": "2026-12-24T13:48:38.201710+00:00",
+   "row_version": 1,
+   "doc_no": "TSK-PP-2026-000002",
+   "doc_date": "2026-12-24",
+   "status": "OPEN",
+   "owner_id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "contact_id": "c3b63a15-a22b-422c-af4b-f79f22ff4956",
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "subject": "Call Lina Sam about the course dates",
+   "due": "2026-12-26T13:48:37.881609+00:00",
+   "notes": null,
+   "completed_at": null,
+   "contact_name": "Lina Sam",
+   "owner_name": "Chan Sreyneang",
+   "overdue": false,
+   "reminders": []
+  }
+ },
+ "/tax-codes": {
+  "success": true,
+  "data": [
+   {
+    "id": "87afdfdf-4c28-4b01-8582-38fde4485a36",
+    "created_at": "2026-12-24T13:48:38.233647+00:00",
+    "updated_at": "2026-12-24T13:48:38.233647+00:00",
+    "row_version": 1,
+    "label": "Exempt",
+    "percent": "0",
+    "effective": "2026-01-01"
+   },
+   {
+    "id": "a417f078-2cd5-4383-9783-d10ec97529a6",
+    "created_at": "2026-12-24T13:48:38.233647+00:00",
+    "updated_at": "2026-12-24T13:48:38.233647+00:00",
+    "row_version": 1,
+    "label": "VAT",
+    "percent": "10",
+    "effective": "2026-01-01"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/tax-codes/87afdfdf-4c28-4b01-8582-38fde4485a36": {
+  "success": true,
+  "data": {
+   "id": "87afdfdf-4c28-4b01-8582-38fde4485a36",
+   "created_at": "2026-12-24T13:48:38.233647+00:00",
+   "updated_at": "2026-12-24T13:48:38.233647+00:00",
+   "row_version": 1,
+   "label": "Exempt",
+   "percent": "0",
+   "effective": "2026-01-01"
+  }
+ },
+ "/tax-codes/a417f078-2cd5-4383-9783-d10ec97529a6": {
+  "success": true,
+  "data": {
+   "id": "a417f078-2cd5-4383-9783-d10ec97529a6",
+   "created_at": "2026-12-24T13:48:38.233647+00:00",
+   "updated_at": "2026-12-24T13:48:38.233647+00:00",
+   "row_version": 1,
+   "label": "VAT",
+   "percent": "10",
+   "effective": "2026-01-01"
+  }
+ },
+ "/templates": {
+  "success": true,
+  "data": [
+   {
+    "id": "90f90dea-afea-497b-846f-5645fdd95b44",
+    "created_at": "2026-12-24T13:48:38.370846+00:00",
+    "updated_at": "2026-12-24T13:48:38.370846+00:00",
+    "row_version": 1,
+    "locale": "en",
+    "subject": "New course dates",
+    "body": "Hello {{full_name}}, new training dates are open for {{account_name}}.",
+    "unresolved": [],
+    "ready": true
+   },
+   {
+    "id": "dfd18864-af2f-4bb4-a074-625f082f1434",
+    "created_at": "2026-12-24T13:48:38.374436+00:00",
+    "updated_at": "2026-12-24T13:48:38.374436+00:00",
+    "row_version": 1,
+    "locale": "km",
+    "subject": "កាលបរិច្ឆេទវគ្គថ្មី",
+    "body": "សួស្តី {{full_name}} កាលបរិច្ឆេទវគ្គបណ្តុះបណ្តាលថ្មីបានបើកហើយ។",
+    "unresolved": [],
+    "ready": true
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 2,
+   "more": 0
+  }
+ },
+ "/templates/90f90dea-afea-497b-846f-5645fdd95b44": {
+  "success": true,
+  "data": {
+   "id": "90f90dea-afea-497b-846f-5645fdd95b44",
+   "created_at": "2026-12-24T13:48:38.370846+00:00",
+   "updated_at": "2026-12-24T13:48:38.370846+00:00",
+   "row_version": 1,
+   "locale": "en",
+   "subject": "New course dates",
+   "body": "Hello {{full_name}}, new training dates are open for {{account_name}}.",
+   "unresolved": [],
+   "ready": true
+  }
+ },
+ "/templates/dfd18864-af2f-4bb4-a074-625f082f1434": {
+  "success": true,
+  "data": {
+   "id": "dfd18864-af2f-4bb4-a074-625f082f1434",
+   "created_at": "2026-12-24T13:48:38.374436+00:00",
+   "updated_at": "2026-12-24T13:48:38.374436+00:00",
+   "row_version": 1,
+   "locale": "km",
+   "subject": "កាលបរិច្ឆេទវគ្គថ្មី",
+   "body": "សួស្តី {{full_name}} កាលបរិច្ឆេទវគ្គបណ្តុះបណ្តាលថ្មីបានបើកហើយ។",
+   "unresolved": [],
+   "ready": true
+  }
+ },
+ "/tenants": {
+  "success": true,
+  "data": [
+   {
+    "id": "c8f8a2af-fe43-491a-bb52-d8818fafd1ab",
+    "slug": "tonle",
+    "display_name": "Tonle Training",
+    "active": true,
+    "created_at": "2026-12-24T13:48:37.724252+00:00"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 1,
+   "total": 1
+  }
+ },
+ "/tenants/c8f8a2af-fe43-491a-bb52-d8818fafd1ab": {
+  "success": true,
+  "data": {
+   "id": "c8f8a2af-fe43-491a-bb52-d8818fafd1ab",
+   "slug": "tonle",
+   "display_name": "Tonle Training",
+   "active": true,
+   "created_at": "2026-12-24T13:48:37.724252+00:00"
+  }
+ },
+ "/users": {
+  "success": true,
+  "data": [
+   {
+    "id": "7b5e0b5a-ff42-49a9-89d6-7dc408b61e4b",
+    "created_at": "2026-12-24T13:48:37.808967+00:00",
+    "updated_at": "2026-12-24T13:48:39.242704+00:00",
+    "row_version": 1,
+    "login_email": "marketer@tonle.test",
+    "active": true,
+    "full_name": "Bopha Lim",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:39.231116+00:00"
+   },
+   {
+    "id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+    "created_at": "2026-12-24T13:48:37.797525+00:00",
+    "updated_at": "2026-12-24T13:48:38.962987+00:00",
+    "row_version": 1,
+    "login_email": "seller@tonle.test",
+    "active": true,
+    "full_name": "Chan Sreyneang",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:38.958288+00:00"
+   },
+   {
+    "id": "b49ba963-aa18-472a-8a4c-6b81d56dd8da",
+    "created_at": "2026-12-24T13:48:37.742297+00:00",
+    "updated_at": "2026-12-24T13:48:38.857863+00:00",
+    "row_version": 1,
+    "login_email": "admin@tonle.test",
+    "active": true,
+    "full_name": "Dara Pich",
+    "preferred_lang": "en",
+    "mfa_enabled": true,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:38.837013+00:00"
+   },
+   {
+    "id": "ab9de7c5-dee4-45af-af56-5e413deb4a8c",
+    "created_at": "2026-12-24T13:48:37.820967+00:00",
+    "updated_at": "2026-12-24T13:48:39.475311+00:00",
+    "row_version": 1,
+    "login_email": "auditor@tonle.test",
+    "active": true,
+    "full_name": "Kosal Prak",
+    "preferred_lang": "en",
+    "mfa_enabled": true,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:39.469331+00:00"
+   },
+   {
+    "id": "1e24ac7a-afed-45fd-91a8-8d8e729680b8",
+    "created_at": "2026-12-24T13:48:37.786490+00:00",
+    "updated_at": "2026-12-24T13:48:38.916307+00:00",
+    "row_version": 1,
+    "login_email": "steward@tonle.test",
+    "active": true,
+    "full_name": "Maly Chea",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:38.907576+00:00"
+   },
+   {
+    "id": "20ad3051-475a-4915-a8cd-b301f88e3e65",
+    "created_at": "2026-12-24T13:48:37.837185+00:00",
+    "updated_at": "2026-12-24T13:48:39.588602+00:00",
+    "row_version": 1,
+    "login_email": "seller.sr@tonle.test",
+    "active": true,
+    "full_name": "Piseth Ros",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:39.575753+00:00"
+   },
+   {
+    "id": "e4071f4e-0618-4299-a627-4cdbf2420208",
+    "created_at": "2026-12-24T13:48:37.815462+00:00",
+    "updated_at": "2026-12-24T13:48:39.309941+00:00",
+    "row_version": 1,
+    "login_email": "agent@tonle.test",
+    "active": true,
+    "full_name": "Rithy Nuon",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:39.304374+00:00"
+   },
+   {
+    "id": "3c53285e-af09-4396-a4f4-e9d16677a613",
+    "created_at": "2026-12-24T13:48:37.826775+00:00",
+    "updated_at": "2026-12-24T13:48:39.530358+00:00",
+    "row_version": 1,
+    "login_email": "analyst@tonle.test",
+    "active": true,
+    "full_name": "Sophea Keo",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:39.522534+00:00"
+   },
+   {
+    "id": "d5b71c8a-db4b-4a3f-a9b5-6918a15b7d33",
+    "created_at": "2026-12-24T13:48:37.832648+00:00",
+    "updated_at": "2026-12-24T13:48:37.832648+00:00",
+    "row_version": 1,
+    "login_email": "reviewer@tonle.test",
+    "active": true,
+    "full_name": "Sothea Mean",
+    "preferred_lang": "en",
+    "mfa_enabled": false,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": null
+   },
+   {
+    "id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+    "created_at": "2026-12-24T13:48:37.803941+00:00",
+    "updated_at": "2026-12-24T13:48:39.177051+00:00",
+    "row_version": 1,
+    "login_email": "manager@tonle.test",
+    "active": true,
+    "full_name": "Vannak Heng",
+    "preferred_lang": "en",
+    "mfa_enabled": true,
+    "must_change_password": false,
+    "temporary_until": null,
+    "last_login_at": "2026-12-24T13:48:39.152233+00:00"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 10,
+   "more": 0
+  }
+ },
+ "/users/7b5e0b5a-ff42-49a9-89d6-7dc408b61e4b": {
+  "success": true,
+  "data": {
+   "id": "7b5e0b5a-ff42-49a9-89d6-7dc408b61e4b",
+   "created_at": "2026-12-24T13:48:37.808967+00:00",
+   "updated_at": "2026-12-24T13:48:39.242704+00:00",
+   "row_version": 1,
+   "login_email": "marketer@tonle.test",
+   "active": true,
+   "full_name": "Bopha Lim",
+   "preferred_lang": "en",
+   "mfa_enabled": false,
+   "must_change_password": false,
+   "temporary_until": null,
+   "last_login_at": "2026-12-24T13:48:39.231116+00:00"
+  }
+ },
+ "/users/5bfb2d71-c46d-44fb-9943-93fc167de3ee": {
+  "success": true,
+  "data": {
+   "id": "5bfb2d71-c46d-44fb-9943-93fc167de3ee",
+   "created_at": "2026-12-24T13:48:37.797525+00:00",
+   "updated_at": "2026-12-24T13:48:38.962987+00:00",
+   "row_version": 1,
+   "login_email": "seller@tonle.test",
+   "active": true,
+   "full_name": "Chan Sreyneang",
+   "preferred_lang": "en",
+   "mfa_enabled": false,
+   "must_change_password": false,
+   "temporary_until": null,
+   "last_login_at": "2026-12-24T13:48:38.958288+00:00"
+  }
+ },
+ "/withdrawals": {
+  "success": true,
+  "data": [
+   {
+    "id": "88370ee4-d6c7-40fc-8e6f-c8783b612a63",
+    "created_at": "2026-12-24T13:48:38.335709+00:00",
+    "preference_id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+    "received": "2026-12-22T13:48:38.239516+00:00",
+    "origin": "Email from the customer",
+    "purpose": "MARKETING",
+    "medium": "email",
+    "contact_name": "Lina Sam"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "page_size": 10,
+   "total": 1,
+   "more": 0
+  }
+ },
+ "/withdrawals/88370ee4-d6c7-40fc-8e6f-c8783b612a63": {
+  "success": true,
+  "data": {
+   "id": "88370ee4-d6c7-40fc-8e6f-c8783b612a63",
+   "created_at": "2026-12-24T13:48:38.335709+00:00",
+   "preference_id": "5b9e0701-35f1-47cd-b505-f0d605a4d3df",
+   "received": "2026-12-22T13:48:38.239516+00:00",
+   "origin": "Email from the customer",
+   "purpose": "MARKETING",
+   "medium": "email",
+   "contact_name": "Lina Sam"
+  }
+ },
+ "/auth/me": {
+  "success": true,
+  "data": {
+   "id": "ca9bf8c9-fa21-45fb-bf73-96c83d2190c3",
+   "login_email": "manager@tonle.test",
+   "full_name": "Vannak Heng",
+   "preferred_lang": "en",
+   "must_change_password": false,
+   "mfa_enabled": true,
+   "tenant": {
+    "id": "c8f8a2af-fe43-491a-bb52-d8818fafd1ab",
+    "slug": "tonle",
+    "display_name": "Tonle Training"
+   },
+   "branch_id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+   "role": "SALES_MANAGER",
+   "role_name_en": "Sales manager",
+   "role_name_km": "អ្នកគ្រប់គ្រងផ្នែកលក់",
+   "permissions": {
+    "acc": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": true,
+     "export": true
+    },
+    "lea": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": false,
+     "export": false
+    },
+    "opp": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": true,
+     "export": true
+    },
+    "act": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": true,
+     "export": true
+    },
+    "qte": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": true,
+     "export": true
+    },
+    "cns": {
+     "view": true,
+     "create": false,
+     "update": false,
+     "manage": false,
+     "approve": false,
+     "export": false
+    },
+    "sup": {
+     "view": true,
+     "create": false,
+     "update": true,
+     "manage": false,
+     "approve": false,
+     "export": false
+    },
+    "ren": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": true,
+     "export": true
+    },
+    "rpt": {
+     "view": true,
+     "create": true,
+     "update": true,
+     "manage": true,
+     "approve": true,
+     "export": true
+    }
+   },
+   "support": null,
+   "branches": [
+    {
+     "id": "41c8dde1-60fb-48e8-9cec-fa358d3f3e5b",
+     "branch_code": "PP",
+     "city": "Phnom Penh",
+     "role": "SALES_MANAGER"
+    }
+   ],
+   "recovery_codes_left": 10,
+   "khr_per_usd": "4.1E+3"
+  }
+ },
+ "/auth/sessions": {
+  "success": true,
+  "data": [
+   {
+    "id": "f88bb52e-94e0-4568-9479-90af337b72da",
+    "current": true,
+    "created_at": "2026-12-24T13:48:39.172178+00:00",
+    "last_seen_at": "2026-12-24T13:48:39.175010+00:00",
+    "ip_address": "127.0.0.1",
+    "user_agent": "python-httpx/0.29.0"
+   }
+  ]
+ },
+ "/dashboard/summary": {
+  "success": true,
+  "data": [
+   {
+    "label": "Accounts",
+    "href": "/accounts",
+    "value": 7,
+    "more": false
+   },
+   {
+    "label": "Active contacts",
+    "href": "/contacts",
+    "value": 8,
+    "more": false
+   },
+   {
+    "label": "Pending channels",
+    "href": "/channels?filter=verified:false",
+    "value": 1,
+    "more": false
+   },
+   {
+    "label": "New leads",
+    "href": "/leads?filter=status:NEW",
+    "value": 2,
+    "more": false
+   },
+   {
+    "label": "Open deals",
+    "href": "/opportunities?filter=status:OPEN",
+    "value": 3,
+    "more": false
+   },
+   {
+    "label": "Quotes to approve",
+    "href": "/quotes?filter=needs_approval:true",
+    "value": 1,
+    "more": false
+   },
+   {
+    "label": "Offers awaiting an answer",
+    "href": "/quotes?filter=awaiting_answer:true",
+    "value": 0,
+    "more": false
+   },
+   {
+    "label": "Open tasks",
+    "href": "/tasks?filter=status:OPEN",
+    "value": 2,
+    "more": false
+   },
+   {
+    "label": "Overdue tasks",
+    "href": "/tasks?filter=overdue:true",
+    "value": 0,
+    "more": false
+   },
+   {
+    "label": "Open cases",
+    "href": "/cases?filter=status:OPEN",
+    "value": 5,
+    "more": false
+   },
+   {
+    "label": "Overdue answers",
+    "href": "/cases?filter=overdue:true",
+    "value": 0,
+    "more": false
+   },
+   {
+    "label": "Agreements ending in 30 days",
+    "href": "/agreements?filter=ending:true",
+    "value": 1,
+    "more": false
+   }
+  ]
+ },
+ "/notifications": {
+  "success": true,
+  "data": {
+   "items": [
+    {
+     "id": "cd7da782-93fa-4474-bcfe-c661e276afc2",
+     "severity": "WARNING",
+     "title": "Case escalated: no answer in time",
+     "message": "CAS-PP-2026-000005",
+     "href": "/cases?open=cd141c39-997b-409c-96f2-1adbae3616c8",
+     "is_read": false,
+     "created_at": "2026-12-24T13:48:45.270555+00:00"
+    },
+    {
+     "id": "7a95cb81-e74c-4c97-928e-dfd3ec69c0be",
+     "severity": "WARNING",
+     "title": "Invoice does not match the accepted quote",
+     "message": "INV-1: WRONG_TOTAL",
+     "href": "/invoices?open=42098ea2-6970-433b-a035-5215004e305f",
+     "is_read": false,
+     "created_at": "2026-12-24T13:48:42.458878+00:00"
+    }
+   ],
+   "unread": 2
+  }
+ },
+ "/opportunities/forecast": {
+  "success": true,
+  "data": [
+   {
+    "currency_code": "USD",
+    "deals": 3,
+    "amount": "3000",
+    "weighted_amount": "1320"
+   }
+  ]
+ },
+ "/agreements/queues": {
+  "success": true,
+  "data": [
+   {
+    "id": "3aabc089-c012-47f3-9442-4553ab45e7be",
+    "label": "Training support",
+    "owner_name": "Rithy Nuon"
+   },
+   {
+    "id": "e8a7962e-9cdb-4871-80a6-69ac1b95ee0e",
+    "label": "f0f0de75c5e14def90123c96bdf1ab02",
+    "owner_name": "Rithy Nuon"
+   }
+  ]
+ },
+ "/quotes/tax-codes": {
+  "success": true,
+  "data": [
+   {
+    "label": "Exempt",
+    "percent": "0"
+   },
+   {
+    "label": "VAT",
+    "percent": "10"
+   }
+  ]
+ },
+ "/accounts/e6a33e64-7bab-4eef-b649-962e190a3f63/timeline": {
+  "success": true,
+  "data": {
+   "items": [
+    {
+     "id": "8f099033-299f-461a-9385-56959a2c00d2",
+     "kind": "MEETING",
+     "at": "2026-12-25T13:00:00+00:00",
+     "ref": null,
+     "title": null,
+     "detail": null,
+     "seconds": null,
+     "ends": "2026-12-25T14:00:00+00:00",
+     "amount": null,
+     "currency": null,
+     "href": "/meetings?open=8f099033-299f-461a-9385-56959a2c00d2",
+     "contact_name": "Sok Dara",
+     "by_name": null
+    },
+    {
+     "id": "ddff754b-cce5-4abc-8c30-f95e74237716",
+     "kind": "CASE_OPENED",
+     "at": "2026-12-24T13:48:38.551133+00:00",
+     "ref": "CAS-PP-2026-000003",
+     "title": "Onboarding for AGR-PP-2026-000001",
+     "detail": "NORMAL",
+     "seconds": null,
+     "ends": null,
+     "amount": null,
+     "currency": null,
+     "href": "/cases?open=ddff754b-cce5-4abc-8c30-f95e74237716",
+     "contact_name": "Sok Dara",
+     "by_name": null
+    },
+    {
+     "id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+     "kind": "DEAL_CREATED",
+     "at": "2026-12-24T13:48:38.513833+00:00",
+     "ref": "OPP-PP-2026-000003",
+     "title": null,
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": "1200",
+     "currency": "USD",
+     "href": "/opportunities?open=57010eba-19f7-4f5a-9711-b45b7b0fee42",
+     "contact_name": "Sok Dara",
+     "by_name": null
+    },
+    {
+     "id": "9c9ad1d9-0e4a-47ac-af9d-793b05cfd314",
+     "kind": "CASE_OPENED",
+     "at": "2026-12-24T13:48:38.459659+00:00",
+     "ref": "CAS-PP-2026-000001",
+     "title": "Where is the course certificate?",
+     "detail": "NORMAL",
+     "seconds": null,
+     "ends": null,
+     "amount": null,
+     "currency": null,
+     "href": "/cases?open=9c9ad1d9-0e4a-47ac-af9d-793b05cfd314",
+     "contact_name": "Sok Dara",
+     "by_name": null
+    },
+    {
+     "id": "57010eba-19f7-4f5a-9711-b45b7b0fee42",
+     "kind": "DEAL_WON",
+     "at": "2026-12-24T13:48:38.343903+00:00",
+     "ref": "OPP-PP-2026-000003",
+     "title": null,
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": "1200",
+     "currency": "USD",
+     "href": "/opportunities?open=57010eba-19f7-4f5a-9711-b45b7b0fee42",
+     "contact_name": "Sok Dara",
+     "by_name": null
+    },
+    {
+     "id": "35fa3f43-35da-4cbd-83e2-c6003928a517",
+     "kind": "DEAL_STAGE",
+     "at": "2026-12-24T13:48:38.343903+00:00",
+     "ref": "OPP-PP-2026-000003",
+     "title": "Negotiation",
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": null,
+     "currency": null,
+     "href": "/opportunities?open=57010eba-19f7-4f5a-9711-b45b7b0fee42",
+     "contact_name": null,
+     "by_name": null
+    },
+    {
+     "id": "e45c25f0-c3d0-4058-b7c9-0a607e00eef4",
+     "kind": "CALL",
+     "at": "2026-12-24T13:48:38.205202+00:00",
+     "ref": null,
+     "title": null,
+     "detail": "ANSWERED",
+     "seconds": 240,
+     "ends": null,
+     "amount": null,
+     "currency": null,
+     "href": "/calls?open=e45c25f0-c3d0-4058-b7c9-0a607e00eef4",
+     "contact_name": "Sok Dara",
+     "by_name": "Chan Sreyneang"
+    },
+    {
+     "id": "08ad66a7-63ad-4a24-bc9e-d0842792291b",
+     "kind": "DEAL_CREATED",
+     "at": "2026-12-24T13:48:37.955463+00:00",
+     "ref": "OPP-PP-2026-000001",
+     "title": null,
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": "900",
+     "currency": "USD",
+     "href": "/opportunities?open=08ad66a7-63ad-4a24-bc9e-d0842792291b",
+     "contact_name": "Sok Dara",
+     "by_name": null
+    },
+    {
+     "id": "fcf4f67f-3cb0-4548-b9ef-a036884159e0",
+     "kind": "DEAL_STAGE",
+     "at": "2026-12-24T13:48:37.881609+00:00",
+     "ref": "OPP-PP-2026-000001",
+     "title": "Proposal",
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": null,
+     "currency": null,
+     "href": "/opportunities?open=08ad66a7-63ad-4a24-bc9e-d0842792291b",
+     "contact_name": null,
+     "by_name": null
+    }
+   ],
+   "next": null
+  }
+ },
+ "/accounts/521612cc-826f-4adb-8d01-af169c4335ec/timeline": {
+  "success": true,
+  "data": {
+   "items": [
+    {
+     "id": "1a851c13-0391-48d9-9d76-739f8719a3f3",
+     "kind": "CASE_OPENED",
+     "at": "2026-12-24T13:48:38.486623+00:00",
+     "ref": "CAS-PP-2026-000002",
+     "title": "Course link does not open",
+     "detail": "HIGH",
+     "seconds": null,
+     "ends": null,
+     "amount": null,
+     "currency": null,
+     "href": "/cases?open=1a851c13-0391-48d9-9d76-739f8719a3f3",
+     "contact_name": "Lina Sam",
+     "by_name": null
+    },
+    {
+     "id": "fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+     "kind": "DEAL_CREATED",
+     "at": "2026-12-24T13:48:38.006209+00:00",
+     "ref": "OPP-PP-2026-000002",
+     "title": null,
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": "2000000",
+     "currency": "KHR",
+     "href": "/opportunities?open=fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+     "contact_name": "Lina Sam",
+     "by_name": null
+    },
+    {
+     "id": "fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+     "kind": "DEAL_LOST",
+     "at": "2026-12-24T13:48:37.881609+00:00",
+     "ref": "OPP-PP-2026-000002",
+     "title": null,
+     "detail": null,
+     "seconds": null,
+     "ends": null,
+     "amount": "2000000",
+     "currency": "KHR",
+     "href": "/opportunities?open=fff753ec-b142-4a44-b9a7-93cf7f25d9de",
+     "contact_name": "Lina Sam",
+     "by_name": null
+    }
+   ],
+   "next": null
+  }
+ },
+ "/segments/f23cc69c-45fd-41db-be9c-b7fe3ee61c59/preview": {
+  "success": true,
+  "data": {
+   "matched": 3,
+   "duplicates": 0,
+   "without_permission": 2,
+   "recipients": 1,
+   "sample": [
+    {
+     "contact_name": "Sok Dara",
+     "medium": "email",
+     "address": "d•••@example.test"
+    }
+   ]
+  }
+ },
+ "/segments/993b9368-a368-46a9-b99b-ffc08217deb0/preview": {
+  "success": true,
+  "data": {
+   "matched": 1,
+   "duplicates": 0,
+   "without_permission": 0,
+   "recipients": 1,
+   "sample": [
+    {
+     "contact_name": "Sok Dara",
+     "medium": "email",
+     "address": "d•••@example.test"
+    }
+   ]
+  }
+ },
+ "/reports/4200fab0-3543-48c5-88bf-c04886049b53/run": {
+  "success": true,
+  "data": {
+   "id": "4200fab0-3543-48c5-88bf-c04886049b53",
+   "created_at": "2026-12-24T13:48:38.565265+00:00",
+   "updated_at": "2026-12-24T13:48:38.565265+00:00",
+   "row_version": 1,
+   "title": "Agreements ending soon",
+   "metric": "RENEWAL_EXPOSURE",
+   "filters": {
+    "period": "ALL"
+   },
+   "kind": "AMOUNT",
+   "dated_by": "Always the next 30 days",
+   "owner_name": null,
+   "result": {
+    "title": "Agreements ending soon",
+    "metric": "RENEWAL_EXPOSURE",
+    "kind": "AMOUNT",
+    "dated_by": "Always the next 30 days",
+    "filters": {
+     "period": "ALL"
+    },
+    "date_from": null,
+    "date_to": null,
+    "as_of": "2026-12-24T13:48:54.284286+00:00",
+    "branch": "PP",
+    "own_work_only": false,
+    "khr_per_usd": "4100",
+    "groups": [
+     {
+      "group": "2027-01-11",
+      "currency": "USD",
+      "records": 1,
+      "value": "1200",
+      "numerator": "1200",
+      "denominator": "1"
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "records": 1,
+      "value": "1200",
+      "numerator": "1200",
+      "denominator": "1"
+     }
+    ]
+   }
+  }
+ },
+ "/reports/34feeeae-8c35-42e1-96aa-3469db7dc779/run": {
+  "success": true,
+  "data": {
+   "id": "34feeeae-8c35-42e1-96aa-3469db7dc779",
+   "created_at": "2026-12-24T13:48:38.565265+00:00",
+   "updated_at": "2026-12-24T13:48:38.565265+00:00",
+   "row_version": 1,
+   "title": "Campaign delivery",
+   "metric": "CAMPAIGN_DELIVERY",
+   "filters": {
+    "period": "LAST_30_DAYS"
+   },
+   "kind": "PERCENT",
+   "dated_by": "Message sent",
+   "owner_name": null,
+   "result": {
+    "title": "Campaign delivery",
+    "metric": "CAMPAIGN_DELIVERY",
+    "kind": "PERCENT",
+    "dated_by": "Message sent",
+    "filters": {
+     "period": "LAST_30_DAYS"
+    },
+    "date_from": "2026-11-25",
+    "date_to": "2026-12-24",
+    "as_of": "2026-12-24T13:48:54.300977+00:00",
+    "branch": "PP",
+    "own_work_only": false,
+    "khr_per_usd": "4100",
+    "groups": [
+     {
+      "group": "CMP-PP-2026-000001",
+      "currency": null,
+      "records": 1,
+      "value": "100",
+      "numerator": "1",
+      "denominator": "1"
+     }
+    ],
+    "totals": [
+     {
+      "currency": null,
+      "records": 1,
+      "value": "100",
+      "numerator": "1",
+      "denominator": "1"
+     }
+    ]
+   }
+  }
+ }
+}

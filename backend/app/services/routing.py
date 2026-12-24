@@ -1,6 +1,6 @@
 """FR-032: which branch and seller receive a new lead."""
 import uuid
-from typing import Optional
+from typing import Any, Optional
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,7 +10,7 @@ from app.models.access import Branch, Membership, User
 from app.models.sales import Lead, RoutingRule
 
 
-def _sellers_in_branch():
+def _sellers_in_branch() -> Any:
     return (
         select(Membership.branch_id).join(User, User.id == Membership.user_id).join(Branch, Branch.id == Membership.branch_id)
         .where(Membership.role == rbac.SELLER, Membership.active, User.active, Branch.active)

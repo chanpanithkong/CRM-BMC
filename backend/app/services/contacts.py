@@ -2,7 +2,7 @@
 import uuid
 from typing import Any, Sequence
 
-from sqlalchemy import func, select, update
+from sqlalchemy import Select, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import rbac
@@ -37,7 +37,7 @@ async def activity_count(db: AsyncSession, contact_id: uuid.UUID) -> int:
     return sum([(await db.execute(select(func.count(m.id)).where(m.contact_id.in_(ids)))).scalar_one() for m in ACTIVITY_LEDGERS])
 
 
-def promotable_channels():
+def promotable_channels() -> Select[Any]:
     """FR-022: pending (unverified) destinations never receive promotions. Senders use consent.sendable, which starts here."""
     return select(Channel).join(Contact, Contact.id == Channel.contact_id).where(Channel.verified, Contact.merged_into_id.is_(None))
 

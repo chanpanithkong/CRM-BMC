@@ -16,3 +16,4 @@ redis>=5.0
 prometheus-client>=0.21
 segno>=1.6.0
 tzdata>=2024.1
+zxcvbn>=4.4.28

@@ -5,18 +5,17 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth-provider";
 import { AppShell } from "@/components/app-shell";
 
+// No fallback here: a system font with Khmer letters would come before our own Khmer font.
 const geistSans = localFont({
   src: [{ path: "./fonts/geist-latin.woff2", weight: "100 900" }, { path: "./fonts/geist-latin-ext.woff2", weight: "100 900" }],
   variable: "--font-geist-sans",
   display: "swap",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 const geistMono = localFont({
   src: [{ path: "./fonts/geist-mono-latin.woff2", weight: "100 900" }],
   variable: "--font-geist-mono",
   display: "swap",
-  fallback: ["ui-monospace", "monospace"],
 });
 
 const khmer = localFont({

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 /** SEC-13, SEC-14: only scripts that carry this answer's nonce run. Styles may be inline: the charts and React set style attributes. */
 export function middleware(request: NextRequest) {
-  const nonce = btoa(crypto.randomUUID());
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
   const dev = process.env.NODE_ENV !== "production";
   const policy = [
     "default-src 'self'",

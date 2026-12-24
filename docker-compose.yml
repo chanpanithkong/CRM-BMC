@@ -4,6 +4,7 @@ x-api: &api
   environment: &api-env
     ENVIRONMENT: ${ENVIRONMENT:-production}
     DATABASE_URL: postgresql+asyncpg://crm_app:${APP_DB_PASSWORD:?set in .env}@postgres:5432/${POSTGRES_DB:-crm}
+    TENANT_DATABASES: ${TENANT_DATABASES:-} # large workspaces with a database of their own; see the runbook
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set in .env}
     JWT_PREVIOUS_SECRET_KEY: ${JWT_PREVIOUS_SECRET_KEY:-}
     DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set in .env}
@@ -263,6 +264,28 @@ services:
       - ./monitoring:/etc/prometheus:ro
       - prometheus_data:/prometheus
 
+  # Dashboards over the same figures: http://localhost:3300, user admin. Only on this computer, as Prometheus.
+  grafana:
+    logging: *log
+    image: grafana/grafana:12.2.1@sha256:35c41e0fd0295f5d0ee5db7e780cf33506abfaf47686196f825364889dee878b
+    profiles: [monitoring]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3300}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-} # empty: Grafana asks for a new one at the first sign-in (admin / admin)
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/crm.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on: [prometheus]
+
 volumes:
   pg_data:
   wal_archive:
@@ -271,4 +294,5 @@ volumes:
   backup_state:
   api_logs:
   clamav_data:
+  grafana_data:
   prometheus_data:

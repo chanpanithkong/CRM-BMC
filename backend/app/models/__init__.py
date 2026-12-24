@@ -3,12 +3,12 @@ from sqlalchemy import Index
 
 from app.core import tenancy
 from app.core.database import ScopedSession
-from app.models.access import AccessEvent, Branch, Membership, RecoveryCode, RefreshToken, Tenant, User, UserSession
+from app.models.access import AccessEvent, Branch, Membership, RecoveryCode, RefreshToken, SupportGrant, Tenant, User, UserSession
 from app.models.accounts import Account, Call, Channel, Contact, Hold, Merge, Site
 from app.models.governance import AuditEvent, AuditHead, Export, RateCard, RetentionRule, TaxCode
-from app.models.integration import Connector, Import, ImportRow, OutboxEvent, Receipt, StoredFile
+from app.models.integration import Connector, Import, ImportedRecord, ImportRow, OutboxEvent, Receipt, StoredFile
 from app.models.privacy import PrivacyRequest, Preference, Proof, Withdrawal
-from app.models.quotes import Acceptance, Approval, Product, Quote, QuoteLine, QuoteLink
+from app.models.quotes import Acceptance, Approval, ExternalInvoice, Product, Quote, QuoteLine, QuoteLink
 from app.models.platform import BackgroundJobRun, DocumentSequence, IdempotencyKey, JobFailure, Notification
 from app.models.sales import (
     Conversion, Lead, Loss, Meeting, Note, Opportunity, Qualification, Reminder, RoutingRule, Source, Stage, StageEvent, Stakeholder, Task,
@@ -38,12 +38,12 @@ for _column in (Account.legal_name, Contact.full_name, Lead.prospect_name, Lead.
 
 __all__ = [
     "AccessEvent", "Account", "AuditEvent", "AuditHead", "BackgroundJobRun", "Branch", "Call", "Channel", "Connector",
-    "Contact", "DocumentSequence", "Export", "Hold", "IdempotencyKey", "Import", "ImportRow", "Membership", "Merge",
+    "Contact", "DocumentSequence", "Export", "Hold", "IdempotencyKey", "Import", "ImportedRecord", "ImportRow", "Membership", "Merge",
     "Notification", "OutboxEvent", "RateCard", "Receipt", "RefreshToken", "RetentionRule", "Site", "StoredFile",
-    "TaxCode", "Tenant", "User", "UserSession",
+    "TaxCode", "SupportGrant", "Tenant", "User", "UserSession",
     "Conversion", "Lead", "Loss", "Meeting", "Note", "Opportunity", "Qualification", "Reminder", "RoutingRule", "Source", "Stage",
     "StageEvent", "Stakeholder", "Task",
-    "JobFailure", "QuoteLink", "RecoveryCode", "Acceptance", "Approval", "Preference", "PrivacyRequest", "Product", "Proof", "Quote", "QuoteLine", "Withdrawal",
+    "JobFailure", "QuoteLink", "RecoveryCode", "Acceptance", "Approval", "ExternalInvoice", "Preference", "PrivacyRequest", "Product", "Proof", "Quote", "QuoteLine", "Withdrawal",
     "Campaign", "Recipient", "Response", "Segment", "Template", "Case", "CaseMessage", "Escalation", "Queue", "Reply", "Target",
     "Agreement", "AgreementMilestone", "Handoff", "Renewal", "Survey", "Attribution", "Report", "SalesTarget", "Snapshot", "Subscription",
 ]

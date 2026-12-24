@@ -167,7 +167,7 @@ html[lang="km"][data-text="xl"] { font-size: 130%; }
     font-feature-settings: "cv11", "ss01", "ss03";
   }
   code, pre, kbd, samp, .font-mono {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-family: var(--font-geist-mono), var(--font-khmer), ui-monospace, monospace;
   }
 
   /* Polished base styling so no native control looks unstyled or raw */

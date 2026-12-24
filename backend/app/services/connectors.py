@@ -144,7 +144,7 @@ async def won_deal(db: AsyncSession, event: OutboxEvent) -> dict[str, Any]:
     }
 
 
-def connected():
+def connected() -> Any:
     return Connector.endpoint_url.is_not(None) & Connector.signing_secret.is_not(None)
 
 

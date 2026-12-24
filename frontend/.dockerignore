@@ -3,3 +3,5 @@ node_modules
 .git
 *.log
 tests
+coverage
+e2e

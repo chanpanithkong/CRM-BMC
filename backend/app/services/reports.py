@@ -10,7 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Callable, Optional
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Numeric, String, case, cast, func, literal, null, select, union_all
+from sqlalchemy import CompoundSelect, Select, Numeric, String, case, cast, func, literal, null, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import rbac
@@ -77,93 +77,94 @@ class Ask:
         return [model.branch_id == self.user.branch_id, *(model.owner_id == x for x in (own, self.owner_id) if x)]
 
 
-def _row(grp, ref, happened, *, state=None, currency=None, num=1, den=1):
-    def text(x):
+def _row(grp: Any, ref: Any, happened: Any, *, state: Any = None, currency: Any = None, num: Any = 1, den: Any = 1) -> Select[Any]:
+    def text(x: Any) -> Any:
         return cast(x if x is not None else null(), String)
 
-    return select(
+    out: Select[Any] = select(
         text(grp).label("grp"), text(ref).label("ref"), happened.label("happened"),
         text(state).label("state"), text(currency).label("currency"),
-        cast(num, Numeric(24, 6)).label("num"), cast(den, Numeric(24, 6)).label("den"),
+        cast(num, Numeric(24, 6)).label("num"), cast(den, Numeric(24, 6)).label("den"),  # type: ignore[assignment]
     )
+    return out
 
 
-def _flag(condition):
+def _flag(condition: Any) -> Any:
     return case((condition, 1), else_=0)
 
 
-def _lead_conversion(a: Ask):
+def _lead_conversion(a: Ask) -> Select[Any]:
     return _row(Source.label, Lead.doc_no, Lead.doc_date, state=Lead.status, num=_flag(Lead.status == "CONVERTED")).join(Source, Source.id == Lead.source_id).where(*a.mine(Lead), *a.on(Lead.doc_date))
 
 
-def _routing_backlog(a: Ask):
+def _routing_backlog(a: Ask) -> Select[Any]:
     return _row(User.full_name, Lead.doc_no, Lead.doc_date, state=Lead.status).join(User, User.id == Lead.owner_id).where(Lead.status == "NEW", *a.mine(Lead), *a.on(Lead.doc_date))
 
 
-def _deals(a: Ask, grp, happened, **kw):
+def _deals(a: Ask, grp: Any, happened: Any, **kw: Any) -> Select[Any]:
     return _row(grp, Opportunity.doc_no, happened, state=Opportunity.status, **kw).where(*a.mine(Opportunity))
 
 
-def _open_pipeline(a: Ask):
+def _open_pipeline(a: Ask) -> Select[Any]:
     stmt = _deals(a, Stage.label, Opportunity.close_date, currency=Opportunity.currency_code, num=Opportunity.amount)
     return stmt.join(Stage, Stage.id == Opportunity.stage_id).where(Opportunity.status == "OPEN", *a.on(Opportunity.close_date))
 
 
-def _weighted_pipeline(a: Ask):
+def _weighted_pipeline(a: Ask) -> Select[Any]:
     stmt = _deals(a, User.full_name, Opportunity.close_date, currency=Opportunity.currency_code, num=Opportunity.amount * Opportunity.probability / 100)
     return stmt.join(User, User.id == Opportunity.owner_id).where(Opportunity.status == "OPEN", *a.on(Opportunity.close_date))
 
 
-def _win_rate(a: Ask):
+def _win_rate(a: Ask) -> Select[Any]:
     stmt = _deals(a, User.full_name, Opportunity.completed_at, num=_flag(Opportunity.status == "WON"))
     return stmt.join(User, User.id == Opportunity.owner_id).where(Opportunity.status.in_(("WON", "LOST")), *a.at(Opportunity.completed_at))
 
 
-def _lost(a: Ask):
+def _lost(a: Ask) -> Select[Any]:
     return _deals(a, Loss.reason, Opportunity.completed_at).join(Loss, Loss.opportunity_id == Opportunity.id).where(Opportunity.status == "LOST", *a.at(Opportunity.completed_at))
 
 
-def _overdue_work(a: Ask):
+def _overdue_work(a: Ask) -> Select[Any]:
     return _row(User.full_name, Task.doc_no, Task.due, state=Task.status).join(User, User.id == Task.owner_id).where(Task.status == "OPEN", Task.due < a.as_of, *a.mine(Task), *a.at(Task.due))
 
 
-def _quote_exposure(a: Ask):
+def _quote_exposure(a: Ask) -> Select[Any]:
     stmt = _row(Quote.currency_code, Quote.doc_no, Quote.doc_date, state=Quote.status, currency=Quote.currency_code, num=Quote.total)
     return stmt.join(Opportunity, Opportunity.id == Quote.opportunity_id).where(
         Quote.status == "ISSUED", Quote.expires >= local_today(), is_current(), *a.mine(Opportunity), *a.on(Quote.doc_date))
 
 
-def _suppression(a: Ask):
+def _suppression(a: Ask) -> Select[Any]:
     taken_back = select(Withdrawal.preference_id, func.max(Withdrawal.received).label("received")).where(
         Withdrawal.branch_id == a.user.branch_id, *a.at(Withdrawal.received)).group_by(Withdrawal.preference_id).subquery()
     return _row(Preference.purpose, None, taken_back.c.received, state=Preference.decision).join(taken_back, taken_back.c.preference_id == Preference.id)
 
 
-def _campaign_delivery(a: Ask):
+def _campaign_delivery(a: Ask) -> Select[Any]:
     stmt = _row(Campaign.doc_no, Campaign.doc_no, Recipient.sent_at, state=Recipient.delivery_state, num=_flag(Recipient.delivery_state == "DELIVERED"))
     return stmt.join(Campaign, Campaign.id == Recipient.campaign_id).where(
         Campaign.branch_id == a.user.branch_id, Recipient.delivery_state.in_(ATTEMPTED), *a.at(Recipient.sent_at))
 
 
-def _cases(a: Ask, grp, **kw):
+def _cases(a: Ask, grp: Any, **kw: Any) -> Select[Any]:
     own = [Case.assignee_id == a.user.id] if a.user.role == rbac.AGENT else []
     return _row(grp, Case.doc_no, Case.created_at, state=Case.status, **kw).where(Case.branch_id == a.user.branch_id, *own)
 
 
-def _case_response(a: Ask):
+def _case_response(a: Ask) -> Select[Any]:
     return _cases(a, Case.priority, num=Case.response_minutes).where(Case.response_minutes.is_not(None), *a.at(Case.created_at))
 
 
-def _escalation_load(a: Ask):
+def _escalation_load(a: Ask) -> Select[Any]:
     raised = select(Escalation.id).where(Escalation.case_id == Case.id, *a.at(Escalation.due_at)).correlate(Case).exists()
     return _cases(a, Queue.label).join(Queue, Queue.id == Case.queue_id).where(raised)
 
 
-def _agreements(a: Ask, stmt):
+def _agreements(a: Ask, stmt: Select[Any]) -> Select[Any]:
     return stmt.join(Opportunity, Opportunity.id == Agreement.opportunity_id).where(*a.mine(Opportunity))
 
 
-def _renewal_exposure(a: Ask):
+def _renewal_exposure(a: Ask) -> Select[Any]:
     today = a.as_of.astimezone(ZoneInfo(get_settings().TZ)).date()
     monday = today - timedelta(days=today.weekday())
     weeks = [monday + timedelta(weeks=n) for n in range(6)]
@@ -172,23 +173,23 @@ def _renewal_exposure(a: Ask):
     return _agreements(a, stmt).where(Agreement.status == "ACTIVE", Agreement.ends >= today, Agreement.ends <= today + timedelta(days=30))
 
 
-def _survey_score(a: Ask):
+def _survey_score(a: Ask) -> Select[Any]:
     stmt = _row(Agreement.doc_no, Agreement.doc_no, Survey.created_at, num=Survey.rating).select_from(Survey).join(Agreement, Agreement.id == Survey.agreement_id)
     return _agreements(a, stmt).where(*a.at(Survey.created_at))
 
 
-def _import_errors(a: Ask):
+def _import_errors(a: Ask) -> Select[Any]:
     stmt = _row(Import.doc_no, Import.doc_no + " / " + cast(ImportRow.row_no, String), ImportRow.created_at, state=ImportRow.error_code)
     return stmt.join(Import, Import.id == ImportRow.import_id).where(Import.branch_id == a.user.branch_id, ImportRow.error_code.not_in(("", "OK")), *a.at(ImportRow.created_at))
 
 
-def _privileged_changes(a: Ask):
+def _privileged_changes(a: Ask) -> Select[Any]:
     who = func.coalesce(User.full_name, "System")
     stmt = _row(AuditEvent.action + " · " + who, cast(AuditEvent.seq, String), AuditEvent.created_at, state=AuditEvent.action)
     return stmt.select_from(AuditEvent).outerjoin(User, User.id == AuditEvent.actor_id).where(AuditEvent.branch_id == a.user.branch_id, *a.at(AuditEvent.created_at))
 
 
-def _quota_attainment(a: Ask):
+def _quota_attainment(a: Ask) -> CompoundSelect[Any]:
     won = _row(User.full_name, Opportunity.doc_no, cast(Opportunity.completed_at, String), state=Opportunity.status, currency=Opportunity.currency_code, num=Opportunity.amount, den=0)
     won = won.join(User, User.id == Opportunity.owner_id).where(Opportunity.status == "WON", *a.mine(Opportunity), *a.at(Opportunity.completed_at))
     months = [SalesTarget.period >= a.start.replace(day=1)] if a.start else []

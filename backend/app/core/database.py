@@ -1,5 +1,7 @@
-from typing import AsyncGenerator
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+import uuid
+from typing import Any, AsyncGenerator
+
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Session
 from sqlalchemy import event
 
@@ -7,29 +9,34 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
 
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=False,
-    future=True,
-    pool_pre_ping=True,
-    connect_args=connect_args,
-)
+def connect(url: str) -> AsyncEngine:
+    if not url.startswith("sqlite"):
+        return create_async_engine(url, pool_pre_ping=True)
+    made = create_async_engine(url, pool_pre_ping=True, connect_args={"check_same_thread": False})
 
-# Enable SQLite foreign keys for local dev/tests to match PostgreSQL strict FK behavior
-if settings.DATABASE_URL.startswith("sqlite"):
-    @event.listens_for(engine.sync_engine, "connect")
+    # SQLite checks foreign keys only when asked; PostgreSQL always does.
+    @event.listens_for(made.sync_engine, "connect")
     def _set_sqlite_pragma(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
+    return made
+
+
+engine = connect(settings.DATABASE_URL)
+# NFR-18: a large workspace may have its own database. The shared one still lists every workspace, for sign-in.
+dedicated: dict[uuid.UUID, AsyncEngine] = {id_: connect(url) for id_, url in settings.tenant_databases.items()}
+
 
 class ScopedSession(Session):
     """Synchronous session behind AsyncSession; app.core.tenancy attaches tenant filters to it."""
+
+    def get_bind(self, mapper: Any = None, **kw: Any) -> Any:
+        """Once the session knows its workspace, it talks to that workspace's database."""
+        own = dedicated.get(self.info.get("tenant_id"))  # type: ignore[arg-type]
+        return own.sync_engine if own else super().get_bind(mapper, **kw)
 
 
 AsyncSessionLocal = async_sessionmaker(

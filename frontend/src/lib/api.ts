@@ -51,7 +51,7 @@ export function endSession() {
 
 /** Proves to the server that the request comes from this site: other sites cannot read the cookie. */
 function csrfToken(): string {
-  return /(?:^|; )crm_csrf=([^;]+)/.exec(document.cookie)?.[1] ?? "";
+  return /(?:^|; )(?:__Host-)?crm_csrf=([^;]+)/.exec(document.cookie)?.[1] ?? "";
 }
 
 const PENDING_KEY = "crm.refreshing";

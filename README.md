@@ -49,7 +49,14 @@ cd backend
 ```
 ```powershell
 cd frontend
-npm run lint; npm run typecheck; npm test
+npm run lint; npm run typecheck; npm run coverage
+```
+After `npm run build`, `npm run e2e` compares pictures of Khmer text in Chrome, and `npm run load-time` measures the pages (stop the website on port 3100 first; the API must run with demo data). If Khmer text is meant to look different, look at the new pictures in `e2e/khmer` after `$env:APPROVE = "1"; npm run e2e`.
+
+The page tests use real answers of the API, kept in `frontend/tests/answers.json`. After changing an answer, record them again:
+```powershell
+cd backend
+$env:RECORD_ANSWERS = "1"; .venv\Scripts\python -m pytest tests/test_page_answers.py; $env:RECORD_ANSWERS = ""
 ```
 SQLite is used by default. To include the row-level security tests, migrate an empty PostgreSQL database with
 `MIGRATION_DATABASE_URL`, give the `crm_app` role a password, then set `TEST_DATABASE_URL` (as `crm_app`) and
@@ -59,7 +66,7 @@ SQLite is used by default. To include the row-level security tests, migrate an e
 1. Copy `.env.example` to `.env` and fill in every secret.
 2. Create the backup key: `docker compose run --rm backup-key`. Move the private key off this computer as described in `docs/RUNBOOK.md`.
 3. `docker compose up --build -d`, then open http://localhost:8090 (set `COOKIE_SECURE=false` to try it without HTTPS).
-4. Create the first workspace. It asks for the administrator's temporary password:
+4. Create the first workspace. It asks for the administrator's temporary password, which works for 7 days:
 ```powershell
 docker compose run --rm migrate python -m app.cli create-tenant --slug myco --name "My Company" --city "Phnom Penh" --admin-email admin@example.com
 ```
@@ -68,7 +75,8 @@ Messages wait until a service is set. For email, set `MESSAGE_TRANSPORT=smtp` an
 `PUBLIC_ORIGIN` is the real address: it is used in the link that stops promotions. Other media (phone, Telegram) are not sent yet.
 
 ### Running it
-- `docs/RUNBOOK.md`: backups, restore, monitoring, virus scanner, updates and changing secrets.
+- `docs/RUNBOOK.md`: backups, restore, monitoring, support access, moving from another system, virus scanner, updates and changing secrets.
+- `docs/SECURITY_CHECKLIST.md`: which security rules are met and which are open.
 - `docs/CONNECTORS.md`: website form, billing system and message provider.
 
 Before going live, switch to `nginx/nginx.tls.conf` with real certificates and store `DATA_ENCRYPTION_KEY` apart from

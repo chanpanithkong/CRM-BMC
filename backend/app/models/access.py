@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import BigInteger, Boolean, Integer, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Integer, Numeric, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.crypto import EncryptedString
@@ -35,6 +35,26 @@ class Branch(Base, MasterMixin):
     renewal_notice_days: Mapped[int] = mapped_column(Integer, default=30, server_default="30", nullable=False)
 
 
+class SupportGrant(Base, MasterMixin):
+    """SEC-33: a platform operator's request to look at this workspace. Only its administrator can open it, for a few hours."""
+
+    __tablename__ = "support_grants"
+    __table_args__ = (CheckConstraint("status IN ('REQUESTED', 'ACTIVE', 'DECLINED', 'ENDED')", name="ck_support_grants_status"),)
+
+    operator: Mapped[str] = mapped_column(String(255), nullable=False)
+    reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    branch_id: Mapped[Optional[uuid.UUID]] = fk("branches.id", nullable=True)
+    role: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    may_change: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    decided_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+    decided_by: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    expires_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+    ended_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+    token_hash: Mapped[Optional[str]] = mapped_column(String(64), unique=True, nullable=True)  # of the sign-in link not used yet
+    token_expires_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+
+
 class User(Base, MasterMixin):
     __tablename__ = "users"
     __table_args__ = (UniqueConstraint("tenant_id", "login_email", name="uq_users_login_email"),)
@@ -45,12 +65,14 @@ class User(Base, MasterMixin):
     preferred_lang: Mapped[str] = mapped_column(String(5), default="en", nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    temporary_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)  # a temporary password does not sign in after this
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     mfa_secret: Mapped[Optional[str]] = mapped_column(EncryptedString, nullable=True)
     mfa_last_step: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     failed_logins: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     locked_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
     last_login_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+    support_grant_id: Mapped[Optional[uuid.UUID]] = fk("support_grants.id", nullable=True)  # a platform operator's temporary member
 
 
 class Membership(Base, MasterMixin):

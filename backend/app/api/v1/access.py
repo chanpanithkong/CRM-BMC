@@ -3,7 +3,7 @@ import uuid
 from decimal import Decimal
 from typing import Annotated, Any, Optional
 
-from fastapi import APIRouter, Cookie, Depends, Header, Response
+from fastapi import APIRouter, Depends, Header, Request, Response
 from pydantic import Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,8 +13,8 @@ from app.core.config import get_settings
 from app.core.context import client_ip
 from app.core.database import get_db
 from app.core.deps import CurrentUser, authenticated, require_permission
-from app.core.exceptions import field_error, forbidden, not_found
-from app.core.security import hash_password, validate_password_strength
+from app.core.exceptions import conflict, field_error, forbidden, not_found
+from app.core.security import validate_password_strength
 from app.models.access import AccessEvent, Branch, Membership, Tenant, User, UserSession
 from app.services import audit, auth, security_alerts
 from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok
@@ -149,22 +149,22 @@ class UserUpdate(Versioned):
     _check_email = field_validator("login_email")(_email)
 
 
-def _set_password(values: dict[str, Any]) -> None:
+def _set_password(values: dict[str, Any], *about: str) -> None:
     password = values.pop("password", None)
     if password is not None:
-        if problem := validate_password_strength(password):
+        if problem := validate_password_strength(password, *about):
             raise field_error("password", problem)
-        values.update(password_hash=hash_password(password), must_change_password=True)
+        values.update(auth.temporary_password(password))
 
 
 async def _new_user(db: AsyncSession, user: CurrentUser, values: dict[str, Any]) -> None:
-    _set_password(values)
+    _set_password(values, values["login_email"], values["full_name"])
 
 
 async def _edit_user(db: AsyncSession, user: CurrentUser, row: User, changes: dict[str, Any]) -> None:
     if row.id == user.id and (changes.get("active") is False or "password" in changes):
         raise forbidden("Use My Account to change your own password; you cannot disable yourself", "SELF_CHANGE")
-    _set_password(changes)
+    _set_password(changes, changes.get("login_email") or row.login_email, changes.get("full_name") or row.full_name)
 
 
 async def _end_sessions(db: AsyncSession, user: CurrentUser, row: User, changes: dict[str, Any]) -> None:
@@ -175,7 +175,7 @@ async def _end_sessions(db: AsyncSession, user: CurrentUser, row: User, changes:
 
 users = Resource(
     path="users", model=User, module="iam", label="User", api="API-IAM-010–016",
-    fields=("login_email", "active", "full_name", "preferred_lang", "mfa_enabled", "must_change_password", "last_login_at"),
+    fields=("login_email", "active", "full_name", "preferred_lang", "mfa_enabled", "must_change_password", "temporary_until", "last_login_at"),
     search=(User.login_email, User.full_name), filters={"active": User.active}, sorts=("login_email", "full_name"),
     default_sort="full_name", create=UserCreate, update=UserUpdate, before_create=_new_user, before_update=_edit_user,
     after_update=_end_sessions, duplicate=("DUPLICATE_LOGIN_EMAIL", "This login email is already in use"),
@@ -186,8 +186,8 @@ users_router = APIRouter(prefix="/users", tags=["User"], route_class=IdempotentR
 @users_router.post("/{id}/refresh")
 async def refresh(
     id: uuid.UUID,  # noqa: A002
+    request: Request,
     response: Response,
-    crm_refresh: Annotated[Optional[str], Cookie()] = None,
     origin: Annotated[Optional[str], Header()] = None,
     x_csrf_token: Annotated[Optional[str], Header()] = None,
     db: AsyncSession = Depends(get_db),
@@ -196,8 +196,9 @@ async def refresh(
     await ratelimit.check(f"refresh:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE * 4)
     if origin is not None and origin not in get_settings().CORS_ORIGINS:  # SEC-12
         raise forbidden("Request origin is not allowed", "ORIGIN_DENIED")
-    auth.require_csrf(crm_refresh, x_csrf_token)
-    return ok(auth.deliver(response, await auth.rotate(db, id, crm_refresh)))
+    token = request.cookies.get(auth.cookie_names()[0])
+    auth.require_csrf(token, x_csrf_token)
+    return ok(auth.deliver(response, await auth.rotate(db, id, token)))
 
 
 @users_router.post("/{id}/logout")
@@ -208,8 +209,7 @@ async def logout(id: uuid.UUID, response: Response, user: CurrentUser = Depends(
     await auth.revoke(db, UserSession.id == user.session.id)
     auth.log_event(db, "LOGOUT", user.id, branch_id=user.branch_id)
     await db.commit()
-    response.delete_cookie(auth.COOKIE, path=auth.COOKIE_PATH)
-    response.delete_cookie(auth.CSRF_COOKIE, path="/")
+    auth.forget(response)
     return ok({"logged_out": True})
 
 
@@ -260,8 +260,11 @@ class MembershipUpdate(Versioned):
 async def _new_membership(db: AsyncSession, user: CurrentUser, values: dict[str, Any]) -> None:
     if values["user_id"] == user.id:
         raise forbidden("Another administrator must change your own access", "SELF_CHANGE")
-    if (await db.execute(select(User.id).where(User.id == values["user_id"]))).scalar_one_or_none() is None:
+    member = (await db.execute(select(User).where(User.id == values["user_id"]))).scalar_one_or_none()
+    if member is None:
         raise field_error("user_id", "User not found in this workspace", "INVALID_REFERENCE")
+    if member.support_grant_id:  # SEC-33: only what was approved
+        raise conflict("SUPPORT_MEMBER", "This is a support operator. Change the approval under Support access.")
     branch = (await db.execute(select(Branch).where(Branch.id == values["branch_id"]))).scalar_one_or_none()
     if branch is None:
         raise field_error("branch_id", "Branch not found in this workspace", "INVALID_REFERENCE")
@@ -280,6 +283,8 @@ async def _edit_membership(db: AsyncSession, user: CurrentUser, row: Membership,
     if row.user_id == user.id:
         raise forbidden("Another administrator must change your own access", "SELF_CHANGE")
     if changes.get("role", row.role) != row.role:
+        if (await db.execute(select(User.support_grant_id).where(User.id == row.user_id))).scalar_one():
+            raise conflict("SUPPORT_MEMBER", "This is a support operator. Change the approval under Support access.")
         await _tell_about_role(db, user, row.user_id, row.role, changes["role"])
     if changes.get("active") and not row.active:
         branch = (await db.execute(select(Branch).where(Branch.id == row.branch_id))).scalar_one()

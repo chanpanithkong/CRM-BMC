@@ -4,7 +4,7 @@ import hmac
 import re
 import secrets
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from fastapi import Response
@@ -16,7 +16,7 @@ from app.core.config import get_settings
 from app.core.context import client_ip, correlation_id
 from app.core.crypto import blind_index, mask_address
 from app.core.exceptions import AppException, forbidden, unauthorized
-from app.core.security import create_token, hash_refresh_token, match_totp, new_refresh_token, verify_password
+from app.core.security import create_token, hash_password, hash_refresh_token, match_totp, new_refresh_token, verify_password
 from app.core.tenancy import set_tenant
 from app.models.access import AccessEvent, Branch, Membership, RecoveryCode, RefreshToken, Tenant, User, UserSession
 from app.models.base import utc_now
@@ -140,10 +140,14 @@ async def login(db: AsyncSession, workspace: str, email: str, password: str, cod
     if not valid:
         await register_failure(db, user, "LOGIN_FAILED")
         raise bad_credentials()
-    if not user.active:
+    if not user.active or user.support_grant_id:  # an operator comes in by the one-time link only (SEC-33)
         log_event(db, "LOGIN_BLOCKED", user.id, email)
         await db.commit()
         raise bad_credentials()
+    if user.must_change_password and user.temporary_until and user.temporary_until <= utc_now():
+        log_event(db, "TEMPORARY_PASSWORD_ENDED", user.id, email)
+        await db.commit()
+        raise forbidden("Your temporary password has ended. Ask your administrator for a new one.", "TEMPORARY_PASSWORD_ENDED")
     memberships = await open_memberships(db, user.id)
     if not memberships:
         log_event(db, "NO_BRANCH_ACCESS", user.id, email)
@@ -163,10 +167,27 @@ async def login(db: AsyncSession, workspace: str, email: str, password: str, cod
     return await start_session(db, user, memberships[0][0], user_agent)
 
 
-async def start_session(db: AsyncSession, user: User, membership: Membership, user_agent: str) -> dict[str, Any]:
+def temporary_password(password: str) -> dict[str, Any]:
+    """What an administrator sets for somebody else: replaced at the first sign-in, and useless after some days (ASVS 6.4.1)."""
+    until = utc_now() + timedelta(days=get_settings().TEMPORARY_PASSWORD_DAYS)
+    return {"password_hash": hash_password(password), "must_change_password": True, "temporary_until": until}
+
+
+async def open_sessions(db: AsyncSession, user_id: uuid.UUID) -> list[tuple[UserSession, datetime]]:
+    """Sessions that can still go on, with the time they were last seen, newest first."""
+    now, idle = utc_now(), timedelta(minutes=get_settings().SESSION_IDLE_MINUTES)
+    ends = func.max(RefreshToken.expires_at)
+    alive = select(RefreshToken.session_id, ends.label("ends")).group_by(RefreshToken.session_id).having(ends > now).subquery()
+    stmt = select(UserSession, alive.c.ends).join(alive, alive.c.session_id == UserSession.id)
+    rows = (await db.execute(stmt.where(UserSession.user_id == user_id, UserSession.revoked_at.is_(None), UserSession.expires_at > now))).all()
+    return sorted(((s, max(s.created_at, e - idle)) for s, e in rows), key=lambda x: x[1], reverse=True)
+
+
+async def start_session(db: AsyncSession, user: User, membership: Membership, user_agent: str, until: Optional[datetime] = None) -> dict[str, Any]:
     now = utc_now()
+    ends = now + timedelta(hours=get_settings().SESSION_ABSOLUTE_HOURS)
     session = UserSession(
-        user_id=user.id, membership_id=membership.id, expires_at=now + timedelta(hours=get_settings().SESSION_ABSOLUTE_HOURS),
+        user_id=user.id, membership_id=membership.id, expires_at=min(ends, until) if until else ends,
         ip_address=client_ip() or None, user_agent=user_agent[:255],
     )
     db.add(session)
@@ -233,7 +254,7 @@ async def rotate(db: AsyncSession, user_id: uuid.UUID, raw: Optional[str]) -> di
 
 async def revoke(db: AsyncSession, *where: Any) -> int:
     stmt = update(UserSession).where(UserSession.revoked_at.is_(None), *where).values(revoked_at=utc_now())
-    return (await db.execute(stmt, execution_options=BULK)).rowcount  # type: ignore[attr-defined]
+    return int((await db.execute(stmt, execution_options=BULK)).rowcount)  # type: ignore[attr-defined]
 
 
 def csrf_token(refresh_token: str) -> str:
@@ -246,14 +267,25 @@ def require_csrf(refresh_token: Optional[str], given: Optional[str]) -> None:
         raise forbidden("This request did not come from the application", "CSRF_FAILED")
 
 
+def cookie_names() -> tuple[str, str]:
+    """Over HTTPS the names carry a prefix, so that a browser refuses copies set by another site or without encryption."""
+    return (f"__Secure-{COOKIE}", f"__Host-{CSRF_COOKIE}") if get_settings().COOKIE_SECURE else (COOKIE, CSRF_COOKIE)
+
+
+def forget(response: Response) -> None:
+    for name, path in zip(cookie_names(), (COOKIE_PATH, "/")):
+        response.delete_cookie(name, path=path, secure=get_settings().COOKIE_SECURE, samesite="strict")
+
+
 def deliver(response: Response, result: dict[str, Any]) -> dict[str, Any]:
     """Move the refresh token into an HttpOnly cookie; scripts never see it."""
     raw = result.pop("refresh_token", None)
     response.headers["Cache-Control"] = "no-store"
     if raw:
         s = get_settings()
+        session, csrf = cookie_names()
         response.set_cookie(
-            COOKIE, raw, httponly=True, secure=s.COOKIE_SECURE, samesite="strict", path=COOKIE_PATH, max_age=s.SESSION_ABSOLUTE_HOURS * 3600
+            session, raw, httponly=True, secure=s.COOKIE_SECURE, samesite="strict", path=COOKIE_PATH, max_age=s.SESSION_ABSOLUTE_HOURS * 3600
         )
-        response.set_cookie(CSRF_COOKIE, csrf_token(raw), secure=s.COOKIE_SECURE, samesite="strict", path="/", max_age=s.SESSION_ABSOLUTE_HOURS * 3600)
+        response.set_cookie(csrf, csrf_token(raw), secure=s.COOKIE_SECURE, samesite="strict", path="/", max_age=s.SESSION_ABSOLUTE_HOURS * 3600)
     return result

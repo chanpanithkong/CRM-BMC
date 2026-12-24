@@ -100,8 +100,8 @@ class Resource:
     versioned: bool = True
     create: Optional[type[Body]] = None
     update: Optional[type[Versioned]] = None
-    scope: Optional[Callable[[Select, CurrentUser], Select]] = None
-    list_scope: Optional[Callable[[Select, CurrentUser], Select]] = None  # extra default filter for lists
+    scope: Optional[Callable[[Select[Any], CurrentUser], Select[Any]]] = None
+    list_scope: Optional[Callable[[Select[Any], CurrentUser], Select[Any]]] = None  # extra default filter for lists
     enrich: Optional[Reader] = None  # extra keys per row, such as related names
     detail: Optional[Callable[[AsyncSession, CurrentUser, Any, dict[str, Any]], Awaitable[None]]] = None
     before_create: Optional[Callable[[AsyncSession, CurrentUser, dict[str, Any]], Awaitable[None]]] = None
@@ -111,7 +111,7 @@ class Resource:
 
     @property
     def object_type(self) -> str:
-        return self.model.__tablename__
+        return str(self.model.__tablename__)
 
     async def fetch(self, db: AsyncSession, user: CurrentUser, id_: uuid.UUID, lock: bool = False) -> Any:
         """Missing and out-of-scope rows are indistinguishable to the caller."""
@@ -193,18 +193,18 @@ def like(text: str) -> str:
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
-async def count_some(db: AsyncSession, stmt: Select) -> tuple[int, bool]:
+async def count_some(db: AsyncSession, stmt: Select[Any]) -> tuple[int, bool]:
     """Counting stops early: an exact number over hundreds of thousands of rows costs more than showing a page (NFR-07)."""
     found = (await db.execute(select(func.count()).select_from(stmt.limit(MAX_COUNTED + 1).subquery()))).scalar_one()
     return min(found, MAX_COUNTED), found > MAX_COUNTED
 
 
-def linked(column: Any, keys: Select, label: Any) -> Callable[[str], Any]:
+def linked(column: Any, keys: Select[Any], label: Any) -> Callable[[str], Any]:
     """Searches a linked record by name: finds the names first, so their index is used, then the rows that point to them."""
     return lambda pattern: column.in_(keys.where(label.ilike(pattern, escape="\\")))
 
 
-def list_query(res: Resource, stmt: Select, q: Optional[str], filters: list[str], sort: Optional[str]) -> Select:
+def list_query(res: Resource, stmt: Select[Any], q: Optional[str], filters: list[str], sort: Optional[str]) -> Select[Any]:
     if q and q.strip() and res.search:
         stmt = stmt.where(or_(*(c(like(q.strip())) if inspect.isfunction(c) else c.ilike(like(q.strip()), escape="\\") for c in res.search)))
     for item in filters:
@@ -238,7 +238,7 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
     router = router or APIRouter(prefix=f"/{res.path}", tags=[res.label], route_class=IdempotentRoute)
     view = require_permission(res.module, "view")
 
-    @router.get("", summary=f"List {res.path} ({res.api})")
+    @router.get("", summary=f"List {res.path} ({res.api})", response_model=None)
     async def list_rows(
         q: Annotated[Optional[str], Query(max_length=255)] = None,
         filter: Annotated[list[str], Query(description="field:value, repeatable")] = [],  # noqa: A002, B006
@@ -247,7 +247,7 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
         page_size: Annotated[int, Query(ge=1, le=100)] = 50,
         user: CurrentUser = Depends(view),
         db: AsyncSession = Depends(get_db),
-    ):
+    ) -> ReadyJSON:
         stmt = select(res.model)
         for narrow in (res.scope, res.list_scope):
             if narrow:
@@ -264,12 +264,12 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
 
     if res.create:
 
-        @router.post("", status_code=201, summary=f"Create {res.path} ({res.api})")
+        @router.post("", status_code=201, summary=f"Create {res.path} ({res.api})", response_model=None)
         async def create_row(
             payload: res.create,  # type: ignore[name-defined]
             user: CurrentUser = Depends(require_permission(res.module, "create")),
             db: AsyncSession = Depends(get_db),
-        ):
+        ) -> dict[str, Any]:
             values = payload.model_dump()
             if res.before_create:
                 await res.before_create(db, user, values)
@@ -283,20 +283,20 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
             await commit(db, res.duplicate)
             return ok(await res.read_one(db, user, row))
 
-    @router.get("/{id}", summary=f"Get one of {res.path} ({res.api})")
-    async def get_row(id: uuid.UUID, user: CurrentUser = Depends(view), db: AsyncSession = Depends(get_db)):  # noqa: A002
+    @router.get("/{id}", summary=f"Get one of {res.path} ({res.api})", response_model=None)
+    async def get_row(id: uuid.UUID, user: CurrentUser = Depends(view), db: AsyncSession = Depends(get_db)) -> dict[str, Any]:  # noqa: A002
         return ok(await res.read_one(db, user, await res.fetch(db, user, id)))
 
     if res.update:
 
-        @router.patch("/{id}", summary=f"Update {res.path} ({res.api})")
+        @router.patch("/{id}", summary=f"Update {res.path} ({res.api})", response_model=None)
         async def update_row(
             id: uuid.UUID,  # noqa: A002
             payload: res.update,  # type: ignore[name-defined]
             if_match: Annotated[Optional[str], Header()] = None,
             user: CurrentUser = Depends(require_permission(res.module, "update")),
             db: AsyncSession = Depends(get_db),
-        ):
+        ) -> dict[str, Any]:
             row = await res.fetch(db, user, id, lock=True)
             expect_version(row, payload.row_version, if_match)
             changes = payload.model_dump(exclude_unset=True, exclude={"row_version"})
@@ -325,8 +325,8 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
 
     if res.versioned:
 
-        @router.get("/{id}/history", summary=f"Change history of {res.path} ({res.api})")
-        async def get_history(id: uuid.UUID, user: CurrentUser = Depends(view), db: AsyncSession = Depends(get_db)):  # noqa: A002
+        @router.get("/{id}/history", summary=f"Change history of {res.path} ({res.api})", response_model=None)
+        async def get_history(id: uuid.UUID, user: CurrentUser = Depends(view), db: AsyncSession = Depends(get_db)) -> dict[str, Any]:  # noqa: A002
             row = await res.fetch(db, user, id)
             return ok(await history(db, res.object_type, row.id))
 
@@ -334,4 +334,4 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
 
 
 # Update fields a client may set back to null.
-NULLABLE = {"notes", "endpoint_url"}
+NULLABLE = {"notes", "endpoint_url", "expected"}

@@ -19,7 +19,9 @@ JOBS = {"reminders": reminders.dispatch, "campaigns": campaigns.work, "support":
 async def run_frequent_jobs() -> None:
     async with AsyncSessionLocal() as db:
         tenants = (await db.execute(select(Tenant.id).where(Tenant.active))).scalars().all()
-    for tenant_id in tenants:
+    reached = [t for t in tenants if await jobs.reachable(t)]
+    metrics.DEDICATED_DOWN.set(len(tenants) - len(reached))
+    for tenant_id in reached:
         async with AsyncSessionLocal() as db:
             await set_tenant(db, tenant_id)
             failing, not_due = await jobs.waiting(db)
@@ -36,7 +38,7 @@ async def run_frequent_jobs() -> None:
                     continue
             if name in failing:
                 await jobs.recovered(tenant_id, name)
-    await measure_queues(list(tenants))
+    await measure_queues(reached)
 
 
 async def measure_queues(tenants: list[uuid.UUID]) -> None:

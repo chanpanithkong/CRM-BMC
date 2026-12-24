@@ -1,8 +1,18 @@
 """Email leaves through a real SMTP conversation with a small server on this computer."""
 import asyncio
+import smtplib
+import socket
+import ssl
+import threading
+from datetime import datetime, timedelta, timezone
 from email import message_from_bytes, policy
+from functools import partial
 
 import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import NameOID
 
 from app.core.config import get_settings
 from app.services import messaging
@@ -69,3 +79,54 @@ async def test_no_server_means_wait_and_other_media_are_not_carried(mailbox, mon
     monkeypatch.setattr(get_settings(), "SMTP_PORT", 1)
     with pytest.raises(messaging.Unavailable):
         await messaging.TRANSPORTS["smtp"](letter())
+
+
+def _certificate(folder):
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    day, now = timedelta(days=1), datetime.now(timezone.utc)
+    cert = (
+        x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key()).serial_number(1).not_valid_before(now - day).not_valid_after(now + day)
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False).sign(key, hashes.SHA256())
+    )
+    (folder / "cert.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    (folder / "key.pem").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return str(folder / "cert.pem"), str(folder / "key.pem")
+
+
+@pytest.mark.parametrize("trusted", [False, True])
+async def test_mail_server_with_an_unknown_certificate_gets_nothing(monkeypatch, tmp_path, trusted):
+    cert, key = _certificate(tmp_path)
+    heard: list[bytes] = []
+    listener = socket.create_server(("127.0.0.1", 0))
+    listener.settimeout(10)
+
+    def serve():
+        plain, _ = listener.accept()
+        plain.sendall(b"220 test\r\n")
+        plain.recv(1000)
+        plain.sendall(b"250-test\r\n250 STARTTLS\r\n")
+        plain.recv(1000)
+        plain.sendall(b"220 go\r\n")
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+        try:
+            with context.wrap_socket(plain, server_side=True) as safe:
+                while line := safe.recv(1000):
+                    heard.append(line)
+                    safe.sendall(b"421 closing\r\n")
+        except OSError:
+            pass  # the client refused the certificate
+
+    if trusted:
+        monkeypatch.setattr(messaging.ssl, "create_default_context", partial(ssl.create_default_context, cafile=cert))
+    for name, value in (("SMTP_HOST", "localhost"), ("SMTP_PORT", listener.getsockname()[1]), ("SMTP_FROM", "news@tonle.test"), ("SMTP_STARTTLS", True), ("SMTP_USER", "")):
+        monkeypatch.setattr(get_settings(), name, value)
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    with pytest.raises((messaging.Unavailable, smtplib.SMTPException)) as problem:
+        await messaging.TRANSPORTS["smtp"](letter())
+    thread.join(10)
+    listener.close()
+    assert bool(heard) is trusted
+    assert trusted or "SSLCertVerificationError" in str(problem.value)

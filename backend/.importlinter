@@ -24,9 +24,9 @@ type = layers
 containers = app.api.v1
 exhaustive = true
 layers =
-    dashboard | analytics | callbacks
-    quotes | renewals | support | campaigns | activities | preferences
+    dashboard | analytics | callbacks | timeline
+    quotes | invoices | renewals | support | campaigns | activities | preferences
     leads | pipeline
     _sales
     accounts
-    access | auth | governance | integration | notifications
+    access | auth | governance | integration | notifications | support_access

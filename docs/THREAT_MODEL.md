@@ -58,8 +58,9 @@
 | Stolen backups | Encrypted for a key that is kept elsewhere | Leaving the private key on the server |
 | Ransomware or a lost server | Copies in another place with object lock | Only when `BACKUP_REMOTE` is set |
 | Leaked `.env` | Not in the repository; keys can be replaced (RUNBOOK, Changing secrets) | `DATA_ENCRYPTION_KEY` cannot be replaced |
-| An operator reading customer data | Nothing in the software: an operator with the database password can read it | Limit who has access. Time-limited support access (SEC-33) is not built, because there is no operator screen |
-| Listening on the network | HTTPS only with `nginx/nginx.tls.conf` | Must be set up before go-live |
+| An operator reading customer data | Support access needs the approval of the customer's administrator, ends by itself and is audited (SEC-33) | An operator with the database password can still read the database. Limit who has it |
+| Listening on the network | HTTPS only with `nginx/nginx.tls.conf`; the certificate of the mail server is checked | Must be set up before go-live |
+| One large customer slowing or stopping the others | A database of its own (NFR-18); if it fails, only that customer waits | Its backups must be set up separately |
 
 ## Still to do before go-live
 - Review of this document by a person.

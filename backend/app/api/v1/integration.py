@@ -21,8 +21,8 @@ from app.models.base import utc_now
 from app.models.integration import Connector, Import, ImportRow, OutboxEvent, Receipt, StoredFile
 from app.models.platform import BackgroundJobRun, JobFailure
 from app.models.sales import Source
-from app.services import audit, connectors as exchange, imports as import_service, scan, security_alerts
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, ok, plain
+from app.services import audit, connectors as exchange, imports as import_service, migration, scan, security_alerts
+from app.services.crud import Body, Money, Resource, Text255, Versioned, build_router, commit, dump, expect_version, ok, plain
 from app.services.files import safe_cell, save_upload
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names
@@ -56,6 +56,10 @@ async def upload(file: UploadFile, user: CurrentUser = Depends(require_permissio
 Mapping = dict[Annotated[str, StringConstraints(max_length=40)], Text255]
 
 
+Kind = Literal["CONTACTS", "DEALS", "AGREEMENTS", "CONSENT"]
+Expected = dict[Literal["rows", "USD", "KHR"], Money]
+
+
 def _mapping(value: Optional[dict[str, str]]) -> Optional[dict[str, str]]:
     if value and (unknown := set(value) - set(import_service.COLUMNS)):
         raise ValueError(f"Unknown fields: {', '.join(sorted(unknown))}")
@@ -66,7 +70,9 @@ class ImportCreate(Body):
     file_key: Text255
     digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     source: Text255
+    kind: Kind = "CONTACTS"
     mapping: Mapping = Field(default_factory=dict)
+    expected: Optional[Expected] = None  # Appendix L: the rows and amounts the source system says should be accepted
     notes: Optional[str] = Field(default=None, max_length=2000)
     _check = field_validator("mapping")(_mapping)
 
@@ -74,11 +80,27 @@ class ImportCreate(Body):
 class ImportUpdate(Versioned):
     source: Optional[Text255] = None
     mapping: Optional[Mapping] = None
+    expected: Optional[Expected] = None
     notes: Optional[str] = Field(default=None, max_length=2000)
     _check = field_validator("mapping")(_mapping)
 
 
+def _expected(kind: str, values: dict[str, Any]) -> None:
+    given = values.get("expected")
+    if given and kind not in ("DEALS", "AGREEMENTS") and set(given) != {"rows"}:
+        raise field_error("expected", "This kind of file has no amounts to compare")
+    if given is not None:
+        values["expected"] = {k: migration.number(v) for k, v in given.items()} or None
+
+
+def _columns(kind: str, mapping: dict[str, str]) -> None:
+    if unknown := set(mapping) - {c for part in import_service.FIELDS[kind] for c in part}:
+        raise field_error("mapping", f"Unknown fields: {', '.join(sorted(unknown))}")
+
+
 async def _new_import(db, user, values):
+    _columns(values["kind"], values["mapping"])
+    _expected(values["kind"], values)
     stored = (await db.execute(select(StoredFile).where(StoredFile.file_key == values["file_key"]))).scalar_one_or_none()
     if stored is None:
         raise field_error("file_key", "Upload the file first", "INVALID_REFERENCE")
@@ -88,8 +110,11 @@ async def _new_import(db, user, values):
 
 
 async def _edit_import(db, user, row, changes):
-    if row.status != "STAGED":
+    # The expected totals may still be corrected after the check has shown the difference.
+    if row.status != "STAGED" and (row.status != "VALIDATED" or set(changes) - {"expected", "notes"}):
         raise conflict("INVALID_STATE", "Only a staged import can be edited")
+    _columns(row.kind, changes.get("mapping", {}))
+    _expected(row.kind, changes)
 
 
 async def _prior_batches(db, user, rows):
@@ -99,14 +124,14 @@ async def _prior_batches(db, user, rows):
     out = []
     for r in rows:
         prior = next((p for p in same if p.digest == r.digest and p.id != r.id and p.created_at < r.created_at), None)
-        out.append({"prior_batch": {"id": str(prior.id), "doc_no": prior.doc_no, "status": prior.status} if prior else None})
+        out.append({"prior_batch": {"id": str(prior.id), "doc_no": prior.doc_no, "status": prior.status} if prior else None, "differences": migration.differences(r) if r.status != "STAGED" else {}})
     return out
 
 
 imports = Resource(
     path="imports", model=Import, module="int", label="Import", api="API-INT-001–007",
-    fields=("doc_no", "doc_date", "status", "file_key", "digest", "source", "mapping", "notes", "total_rows", "valid_rows", "inserted_rows"),
-    search=(Import.doc_no, Import.source), filters={"status": Import.status, "source": Import.source, "digest": Import.digest},
+    fields=("doc_no", "doc_date", "status", "kind", "file_key", "digest", "source", "mapping", "expected", "totals", "notes", "total_rows", "valid_rows", "inserted_rows"),
+    search=(Import.doc_no, Import.source), filters={"status": Import.status, "kind": Import.kind, "source": Import.source, "digest": Import.digest},
     sorts=("doc_no", "doc_date", "status"), create=ImportCreate, update=ImportUpdate, before_create=_new_import, before_update=_edit_import,
     enrich=_prior_batches, duplicate=("DUPLICATE_FILE_KEY", "This upload already belongs to an import"),
 )
@@ -131,7 +156,7 @@ async def validate_import(
     await import_service.store_results(db, imp, checked)
     imp.status, imp.submitted_at, imp.submitted_by = "VALIDATED", utc_now(), user.id
     await db.flush()
-    await audit.record(db, user, "validate", "imports", imp.id, {"status": "STAGED"}, {"status": "VALIDATED", "total_rows": imp.total_rows, "valid_rows": imp.valid_rows})
+    await audit.record(db, user, "validate", "imports", imp.id, {"status": "STAGED"}, {"status": "VALIDATED", "total_rows": imp.total_rows, "valid_rows": imp.valid_rows, "totals": imp.totals})
     await commit(db)
     errors = [{"row_no": c.row_no, "error_code": c.code} for c in checked if c.code != import_service.OK]
     return ok({**(await imports.read_one(db, user, imp)), "errors": errors[:500]})
@@ -153,12 +178,15 @@ async def commit_import(
     checked = await import_service.check_rows(db, imp, rows)
     try:
         await import_service.store_results(db, imp, checked)
-        imp.inserted_rows = await import_service.insert_contacts(db, imp, checked)
+        if differs := migration.differences(imp):
+            raise conflict("CONTROL_TOTALS_DIFFER", "The file does not add up to the expected totals. Nothing was imported.", details=[
+                {"field": k, "message_en": f"Expected {d['expected']}, found {d['found']}"} for k, d in differs.items()])
+        imp.inserted_rows = await import_service.insert_rows(db, imp, checked, user.id)
         imp.status, imp.completed_at, imp.completed_by = "COMMITTED", utc_now(), user.id
         await db.flush()
     except IntegrityError:
         raise conflict("CONCURRENT_IMPORT", "Another import added some of these records at the same time. Nothing was saved; commit again.")
-    await audit.record(db, user, "commit", "imports", imp.id, {"status": "VALIDATED"}, {"status": "COMMITTED", "inserted_rows": imp.inserted_rows})
+    await audit.record(db, user, "commit", "imports", imp.id, {"status": "VALIDATED"}, {"status": "COMMITTED", "kind": imp.kind, "inserted_rows": imp.inserted_rows, "totals": imp.totals})
     await commit(db)
     return ok({**(await imports.read_one(db, user, imp)), "inserted_now": imp.inserted_rows})
 

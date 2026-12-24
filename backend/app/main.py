@@ -14,12 +14,12 @@ from starlette.exceptions import HTTPException
 
 from app import models  # noqa: F401
 from app.api.v1 import (
-    access, accounts, activities, analytics, auth, callbacks, campaigns, dashboard, governance, integration, leads, notifications, pipeline, preferences, quotes, renewals, support,
+    access, accounts, activities, analytics, auth, callbacks, campaigns, dashboard, governance, integration, leads, notifications, pipeline, preferences, quotes, renewals, support, timeline, invoices, support_access,
 )
 from app.core import logs, metrics
 from app.core.config import get_settings
 from app.core.context import RequestContext, correlation_id, request_context
-from app.core.database import AsyncSessionLocal, Base, engine
+from app.core.database import AsyncSessionLocal, Base, dedicated, engine
 from app.core.exceptions import AppException
 from app.services import security_alerts
 from app.services.housekeeping import run_daily_jobs
@@ -96,6 +96,7 @@ async def request_scope(request: Request, call_next):
         response = _error(500, "INTERNAL_ERROR", "Something went wrong. Quote the request ID when you contact support.", "មានបញ្ហាកើតឡើង។ សូមផ្តល់លេខសំណើនៅពេលទាក់ទងផ្នែកគាំទ្រ។")
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers.setdefault("Cache-Control", "no-store")  # customer data stays out of browser and proxy caches
     if request.url.path != "/docs":  # answers are data, never pages
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     # The path only: query strings can hold contact details (SEC-29).
@@ -143,7 +144,7 @@ async def health_live():
 
 @app.get("/metrics", include_in_schema=False)
 async def show_metrics():
-    body, media_type = metrics.render(engine)
+    body, media_type = metrics.render(engine, *dedicated.values())
     return Response(body, media_type=media_type)
 
 
@@ -160,7 +161,7 @@ async def health_ready():
 for router in [
     *auth.routers, dashboard.router, notifications.router,
     *access.routers, *accounts.routers, *leads.routers, *pipeline.routers, *activities.routers, *quotes.routers, *preferences.routers,
-    *campaigns.routers, *support.routers, *renewals.routers, *analytics.routers, *integration.routers, *callbacks.routers, *governance.routers,
+    *campaigns.routers, *support.routers, *renewals.routers, *analytics.routers, *integration.routers, *callbacks.routers, *governance.routers, timeline.router, *invoices.routers, *support_access.routers,
     # __MODULE_ROUTERS__
 ]:
     app.include_router(router, prefix=settings.API_V1_PREFIX)

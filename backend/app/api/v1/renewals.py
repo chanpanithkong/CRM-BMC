@@ -14,6 +14,7 @@ from app.core import rbac
 from app.core.database import get_db
 from app.core.deps import CurrentUser, require_permission
 from app.core.exceptions import conflict, field_error, unprocessable
+from app.models.access import User
 from app.models.accounts import Account
 from app.models.base import utc_now
 from app.models.renewals import Agreement, AgreementMilestone, Handoff, Renewal, Survey
@@ -143,7 +144,7 @@ agreements_router = APIRouter(prefix="/agreements", tags=["Agreement"], route_cl
 @agreements_router.get("/queues")
 async def onboarding_queues(user: CurrentUser = Depends(can_act), db: AsyncSession = Depends(get_db)):
     """Queues of this branch whose owner can take the onboarding. Sellers cannot open Support, so they choose here."""
-    able = support.agents(user.branch_id).with_only_columns(support.User.id)
+    able = support.agents(user.branch_id).with_only_columns(User.id)
     stmt = select(Queue).where(Queue.branch_id == user.branch_id, Queue.owner_id.in_(able)).order_by(Queue.label)
     rows = (await db.execute(stmt)).scalars().all()
     owners = await user_names(db, {q.owner_id for q in rows})

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building2, GitMerge, ScanSearch } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { RefPicker } from "@/components/ref-picker";
+import { Timeline } from "@/components/timeline";
 import { type ActionContext, ErrorNote, ResourcePage, useAction } from "@/components/resource-page";
 import { Badge, Button, Input } from "@/components/ui";
 import { post } from "@/lib/api";
@@ -111,7 +112,7 @@ export default function AccountsPage() {
           { name: "owner_id", label: "Owner", type: "ref", from: { path: "/accounts/owners", label: (r) => String(r.full_name), nameKey: "owner_name" } },
           { name: "province", label: "Province" },
         ],
-        detail: (ctx) => <Duplicates {...ctx} />,
+        detail: (ctx) => <><Timeline accountId={ctx.row.id} /><Duplicates {...ctx} /></>,
       }}
     />
   );

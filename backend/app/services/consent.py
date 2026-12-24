@@ -1,6 +1,6 @@
 """Who may be contacted, and for what (BR-CNS-01). Every sender asks here at the moment of sending."""
 import uuid
-from typing import Iterable
+from typing import Any, Iterable
 
 from sqlalchemy import Select, and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +16,7 @@ PURPOSES = ("MARKETING", "SURVEY", "SERVICE")
 WITHOUT_CONSENT = ("SERVICE",)
 
 
-def sendable(purpose: str) -> Select:
+def sendable(purpose: str) -> Select[Any]:
     """Channels that may receive this purpose now: verified, permitted with evidence, and not withdrawn since."""
     if purpose not in PURPOSES:
         raise ValueError(f"Unknown purpose {purpose}")
@@ -37,10 +37,11 @@ def sendable(purpose: str) -> Select:
     )
     granted = and_(Preference.decision == "GRANTED", Preference.effective <= now, ~withdrawn)
     allowed = or_(Preference.id.is_(None), granted) if purpose in WITHOUT_CONSENT else and_(granted, proven)
-    return (
+    out: Select[Any] = (
         promotable_channels().outerjoin(Preference, and_(Preference.channel_id == Channel.id, Preference.purpose == purpose))
         .where(Channel.redacted_at.is_(None), ~refused, allowed)
     )
+    return out
 
 
 async def allowed(db: AsyncSession, purpose: str, channel_ids: Iterable[uuid.UUID]) -> set[uuid.UUID]:

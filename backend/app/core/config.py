@@ -1,3 +1,5 @@
+import json
+import uuid
 from functools import lru_cache
 from typing import List
 
@@ -17,6 +19,8 @@ class Settings(BaseSettings):
 
     # SQLite for zero-config development and tests; PostgreSQL (with row-level security) elsewhere.
     DATABASE_URL: str = "sqlite+aiosqlite:///./crm_dev.db"
+    # Workspaces with a database of their own (NFR-18): {"<workspace id>": "postgresql+asyncpg://..."}. All others share DATABASE_URL.
+    TENANT_DATABASES: str = ""
 
     # Seed material for the Ed25519 signing key, the AES-256-GCM field key and the blind index key.
     JWT_SECRET_KEY: str = DEV_SECRET
@@ -38,6 +42,8 @@ class Settings(BaseSettings):
     REDIS_URL: str = ""
     # Signing in once more ends the oldest session. 0: no limit.
     MAX_SESSIONS_PER_USER: int = 5
+    # A password chosen by an administrator must be replaced by the person within this time.
+    TEMPORARY_PASSWORD_DAYS: int = 7
     # An export with at least this many rows alerts the administrators.
     EXPORT_ALERT_ROWS: int = 1000
     # Only enable behind a proxy that overwrites X-Real-IP; otherwise clients could spoof their address.
@@ -84,6 +90,10 @@ class Settings(BaseSettings):
     ENABLE_BACKGROUND_WORKER: bool = True
     HOUSEKEEPING_INTERVAL_SECONDS: int = 300
     REMINDER_INTERVAL_SECONDS: int = 30
+
+    @property
+    def tenant_databases(self) -> dict[uuid.UUID, str]:
+        return {uuid.UUID(k): v for k, v in json.loads(self.TENANT_DATABASES or "{}").items()}
 
     @property
     def is_production(self) -> bool:

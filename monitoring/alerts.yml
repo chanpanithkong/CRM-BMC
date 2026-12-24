@@ -22,3 +22,7 @@ groups:
       - alert: DeliveriesPilingUp
         expr: crm_queue_depth{queue="outbox"} > 100
         for: 30m
+      - alert: DedicatedDatabaseDown
+        expr: crm_dedicated_databases_down > 0
+        for: 2m
+        labels: { severity: critical }

@@ -98,3 +98,28 @@ class QuoteLink(Base, MasterMixin):
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
     revoked_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
     viewed_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)  # first opened
+
+
+class ExternalInvoice(Base, MasterMixin):
+    """What the billing system reported (Appendix F). Matched against the accepted revision; a mismatch waits for review."""
+
+    __tablename__ = "external_invoices"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "connector_id", "external_id", name="uq_external_invoices_id"),
+        CheckConstraint("status IN ('MATCHED', 'QUARANTINED', 'RESOLVED')", name="ck_external_invoices_status"),
+    )
+
+    connector_id: Mapped[uuid.UUID] = fk("connectors.id", nullable=False)
+    external_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    reference: Mapped[str] = mapped_column(String(255), nullable=False)  # the event key we sent, as billing repeated it
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    total: Mapped[Decimal] = mapped_column(Numeric(18, 4), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    problems: Mapped[list[Any]] = mapped_column(JSONType, default=list, nullable=False)
+    quote_id: Mapped[Optional[uuid.UUID]] = fk("quotes.id", nullable=True)
+    opportunity_id: Mapped[Optional[uuid.UUID]] = fk("opportunities.id", nullable=True)
+    branch_id: Mapped[Optional[uuid.UUID]] = fk("branches.id", nullable=True)
+    resolution: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    resolved_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+    resolved_by: Mapped[Optional[uuid.UUID]] = fk("users.id", nullable=True)

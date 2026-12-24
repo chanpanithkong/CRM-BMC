@@ -8,7 +8,7 @@ import {
   UserPlus, UsersRound,
   BadgeCheck, FileSignature, FileText, Gavel, ListOrdered, Package, ReceiptText, ShieldQuestion, ToggleRight, Undo2,
   AlarmClock, ArrowLeftRight, Camera, Cog, ChartColumn, ChartPie, FileCheck, Filter, Flag, Goal, Layers, LayoutTemplate, LifeBuoy, MailCheck, MailPlus,
-  MessagesSquare, MousePointerClick, RefreshCw, Rocket, Siren, Star,
+  Headset, MessagesSquare, MousePointerClick, RefreshCw, Rocket, Siren, Star,
 } from "lucide-react";
 
 export interface NavItem {
@@ -81,6 +81,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/quote-lines", label: "Quote lines", icon: ListOrdered, module: "qte" },
       { href: "/approvals", label: "Approvals", icon: BadgeCheck, module: "qte" },
       { href: "/acceptances", label: "Acceptances", icon: FileSignature, module: "qte" },
+      { href: "/invoices", label: "External invoices", icon: ReceiptText, module: "qte" },
     ],
   },
   {
@@ -147,6 +148,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/users", label: "Users", icon: Users, module: "iam" },
       { href: "/memberships", label: "Memberships", icon: IdCard, module: "iam" },
       { href: "/access-events", label: "Access events", icon: Activity, module: "iam" },
+      { href: "/support-grants", label: "Support access", icon: Headset, module: "iam" },
     ],
   },
   {

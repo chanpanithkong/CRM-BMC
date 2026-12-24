@@ -2,6 +2,8 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,7 +62,7 @@ async def seed_demo(db: AsyncSession) -> None:
         await db.flush()
         db.add(Membership(user_id=user.id, branch_id=branches[branch].id, role=role))
 
-    def account(legal_name: str, owner: str, province: str, street: str, people: list[tuple[str, str, str, bool]]):
+    def account(legal_name: str, owner: str, province: str, street: str, people: list[tuple[str, str, str, bool]]) -> Any:
         return legal_name, users[owner].id, province, street, people
 
     for legal_name, owner_id, province, street, people in (
@@ -105,24 +107,24 @@ async def _seed_sales(db: AsyncSession, users: dict[str, User], branches: dict[s
         RoutingRule(source_id=sources["event"].id, branch_id=branches["SR"].id, priority=1),
     ])
 
-    async def document(model, kind, branch, **values):
+    async def document(model: Any, kind: str, branch: Branch, **values: Any) -> Any:
         row = model(branch_id=branch.id, doc_no=await next_number(db, kind, branch), doc_date=local_today(), **values)
         db.add(row)
         await db.flush()
         return row
 
-    def reach(email):
+    def reach(email: str) -> Any:
         address = normalize("email", email)
         return {"channel_address": address, "original_input": email, "medium": "email", "address_hash": blind_index(index_form("email", address))}
 
-    async def person(name):
+    async def person(name: str) -> Any:
         return (await db.execute(select(Contact).where(Contact.full_name == name))).scalar_one()
 
     sok, lina, vuthy = await person("Sok Dara"), await person("Lina Sam"), await person("Vuthy Oum")
     web, close = sources["web"].id, local_today() + timedelta(days=30)
     lead = await document(Lead, "LEA", pp, status="CONVERTED", source_id=web, owner_id=seller.id, prospect_name="Sok Dara", score=80, completed_at=now, **reach("dara@example.test"))
     db.add(Qualification(lead_id=lead.id, need="Two training courses", budget=Decimal("900"), currency="USD"))
-    deal = await document(
+    deal: Opportunity = await document(
         Opportunity, "OPP", pp, status="OPEN", account_id=sok.account_id, contact_id=sok.id, owner_id=seller.id, stage_id=stages["Proposal"].id,
         amount=Decimal("900"), currency_code="USD", probability=60, close_date=close, source_id=web, notes="Two training courses",
     )
@@ -175,7 +177,7 @@ async def _seed_offer(db: AsyncSession, users: dict[str, User], deal: Opportunit
     await db.flush()
     await reprice(db, quote)
 
-    async def channel(name):
+    async def channel(name: str) -> Any:
         return (await db.execute(select(Channel).join(Contact, Contact.id == Channel.contact_id).where(Contact.full_name == name))).scalar_one()
 
     dara, lina = await channel("Sok Dara"), await channel("Lina Sam")
@@ -200,12 +202,12 @@ async def _seed_service(db: AsyncSession, users: dict[str, User], branches: dict
     seller, marketer, agent, analyst = (users[f"{k}@tonle.test"] for k in ("seller", "marketer", "agent", "analyst"))
     pp, now, today = branches["PP"], utc_now(), local_today()
 
-    async def add(row):
+    async def add(row: Any) -> Any:
         db.add(row)
         await db.flush()
         return row
 
-    async def number(kind):
+    async def number(kind: str) -> str:
         return await next_number(db, kind, pp)
 
     contacts = {c.full_name: c for c in (await db.execute(select(Contact))).scalars()}

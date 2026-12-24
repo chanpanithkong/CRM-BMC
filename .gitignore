@@ -83,3 +83,7 @@ backup-keys/*
 # test coverage data
 .coverage
 .coverage.*
+
+# frontend test coverage
+frontend/coverage/
+frontend/test-results/

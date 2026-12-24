@@ -45,6 +45,12 @@ Amounts are text, so that no digit is lost. No contact person, note or card data
 
 When the invoice exists, confirm it: `{"event_id": "<your id>", "type": "acknowledged", "reference": "<our event_id>"}`. The outbox then shows **Confirmed**.
 
+Better still, report the invoice itself. It confirms the event too:
+```json
+{"event_id": "<your id>", "type": "invoiced", "reference": "<our event_id>", "invoice": {"id": "INV-2026-0042", "revision": 2, "currency": "USD", "total": "1100.0000"}}
+```
+The CRM compares it with the revision the customer accepted. If the revision, currency or total differs, or a second invoice comes for the same quote, it waits under Quotations → External invoices, and the sales managers are told. A correction with the same `id` is compared again.
+
 The address must be public and use `https`. For a system inside your own network, add its host to `CONNECTOR_PRIVATE_HOSTS` in `.env`.
 
 ## Message service → CRM

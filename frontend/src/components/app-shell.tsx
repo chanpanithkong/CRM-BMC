@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { NAV_GROUPS, QUICK_ACTIONS, SEARCH_PREFIX_ROUTES, SEARCH_ROUTES } from "@/lib/nav";
 import { PUBLIC_PAGES, type BranchOption, useAuth } from "@/components/auth-provider";
-import { apiFetch, errorText, post } from "@/lib/api";
+import { apiFetch, errorText, formatDateTime, post } from "@/lib/api";
 import { cn, Modal, Tooltip } from "@/components/ui";
 import { roleLabel } from "@/lib/options";
 
@@ -572,6 +572,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     .sort((a, b) => b.href.length - a.href.length)
     .find((i) => (i.href === "/" ? pathname === "/" : pathname === i.href || pathname.startsWith(i.href + "/")));
   const filteredCmdItems = allAllowedItems.filter((i) => i.label.toLowerCase().includes(cmdQuery.toLowerCase()));
+  const quickActions = QUICK_ACTIONS.filter((a) => can(a.module, "create"));
   const initials = user.full_name
     .split(/\s+/)
     .map((p) => p[0])
@@ -739,7 +740,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="flex shrink-0 items-center gap-2">
               {/* Quick Create Pill */}
-              <div className="relative" ref={quickRef}>
+              {quickActions.length > 0 && <div className="relative" ref={quickRef}>
                 <Tooltip content={tr("Quick Create")} side="bottom">
                   <button
                     type="button"
@@ -762,7 +763,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       {tr("Quick Actions")}
                     </div>
                     <div className="p-1.5 space-y-0.5">
-                      {QUICK_ACTIONS.filter((a) => can(a.module, "create")).map((a) => (
+                      {quickActions.map((a) => (
                         <Link key={a.href} href={a.href} onClick={() => setQuickOpen(false)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent">
                           <Plus className="size-3.5 text-muted-foreground" />
                           <span className="khmer-safe">{tr(a.label)}</span>
@@ -771,7 +772,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                   </div>
                 )}
-              </div>
+              </div>}
 
               {user.branches.length > 1 && (
                 <BranchSwitcher
@@ -896,6 +897,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </header>
 
           <main className="scrollbar-thin flex-1 overflow-x-hidden px-4 py-6 lg:px-8">
+            {user.support && (
+              <p role="status" className="mb-4 rounded-lg bg-warning-soft px-3.5 py-2.5 text-sm text-warning khmer-safe">
+                {tr(user.support.may_change ? "Support access until {time}. Everything you do is recorded for the customer." : "Support access until {time}, for looking only. Everything you open is recorded for the customer.", { time: formatDateTime(user.support.expires_at) })}
+              </p>
+            )}
             {branchError && <p role="alert" className="mb-4 text-sm text-danger">{branchError}</p>}
             <div key={user.branch_id} className="mx-auto w-full max-w-[1500px]">{children}</div>
           </main>

@@ -3,17 +3,19 @@ import hashlib
 import json
 import uuid
 from types import SimpleNamespace
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import client_ip, correlation_id
 from app.core.crypto import mask_changes
-from app.core.deps import CurrentUser
 from app.core.tenancy import current_tenant
 from app.models.base import utc_now
 from app.models.governance import AuditEvent, AuditHead
+
+if TYPE_CHECKING:
+    from app.core.deps import CurrentUser
 
 
 def _digest(e: AuditEvent) -> str:
@@ -37,7 +39,7 @@ def outsider(db: AsyncSession, branch_id: Optional[uuid.UUID], role: str) -> Any
 
 async def record(
     db: AsyncSession,
-    user: CurrentUser,
+    user: "CurrentUser",
     action: str,
     object_type: str,
     object_id: uuid.UUID,

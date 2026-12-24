@@ -1,17 +1,22 @@
 """M01 acceptance: AC-001 to AC-012."""
 import re
 import time
+import uuid
+from datetime import datetime, timedelta
 
+import jwt
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
-from app.core import rbac
+from app.core import rbac, security
+from app.core.config import get_settings
 from app.core.security import generate_totp_code
-from app.models.access import AccessEvent, Branch, Membership, Tenant, User
+from app.models.access import AccessEvent, Branch, Membership, RefreshToken, Tenant, User
+from app.models.base import utc_now
 from app.services import seed
 from app.services.auth import COOKIE
 from app.services.lookup import routable_branches
-from app.services.tenants import ProvisioningError, provision
+from app.services.tenants import ProvisioningError, provision, reset_password
 from tests.conftest import API, IS_POSTGRES, PASSWORDS, SLUG, OwnerSession, code, count, new_http, new_member, raw_login, refresh, sign_in
 
 BAD = "00000000-0000-4000-8000-000000000000"
@@ -154,6 +159,102 @@ async def test_refresh_rotates_and_reuse_ends_the_session(people):
     thief = await new_http().post(url, headers={"Cookie": f"{COOKIE}={old}", "X-CSRF-Token": csrf})
     assert thief.status_code == 401
     assert (await c.get("/auth/me")).status_code == 401  # theft suspected, so the whole session ended
+
+
+async def test_known_and_personal_passwords_are_refused(people):
+    row, _ = await new_member(people, "sokha@tonle.test")
+    c = await sign_in("sokha@tonle.test", "Welcome2026")
+    for bad in ("Password123", "qwertyuiop", "aaaaaaaaaa11", "Sokha-20262026", "short"):
+        r = await c.post("/auth/change-password", {"current_password": "Welcome2026", "new_password": bad})
+        assert r.status_code == 422, bad
+    r = await c.post("/auth/change-password", {"current_password": "Welcome2026", "new_password": "three quiet rivers"})
+    assert r.status_code == 200, r.text
+    assert r.headers["cache-control"] == "no-store" and (await c.get("/auth/me")).headers["cache-control"] == "no-store"
+
+
+async def test_cookies_are_protected_by_their_name_over_https(people, monkeypatch):
+    monkeypatch.setattr(get_settings(), "COOKIE_SECURE", True)
+    row, _ = await new_member(people, "https@tonle.test")
+    http = new_http()
+    r = await raw_login(http, "https@tonle.test", "Welcome2026")
+    given = r.headers.get_list("set-cookie")
+    assert given[0].startswith("__Secure-crm_refresh=") and given[1].startswith("__Host-crm_csrf=")
+    assert all("secure" in c.lower() for c in given) and "Path=/;" in given[1] and "domain" not in given[1].lower()
+    url = f"{API}/users/{row['id']}"
+    pairs = dict(c.split(";")[0].split("=", 1) for c in given)
+    cookie = "; ".join(f"{k}={v}" for k, v in pairs.items())
+    r = await new_http().post(f"{url}/refresh", headers={"Cookie": cookie, "X-CSRF-Token": pairs["__Host-crm_csrf"]})
+    assert r.status_code == 200, r.text
+    r = await new_http().post(f"{url}/logout", headers={"Authorization": f"Bearer {r.json()['data']['access_token']}"})
+    assert all("secure" in c.lower() and "max-age=0" in c.lower() for c in r.headers.get_list("set-cookie"))
+
+
+async def test_a_token_for_something_else_is_refused():
+    key, kid = security._signing_key(get_settings().JWT_SECRET_KEY)
+    claims = {"sub": "x", "tid": "y", "type": "access", "exp": 4102444800}
+    for extra in ({}, {"aud": "another-service"}):
+        with pytest.raises(jwt.InvalidTokenError):
+            security.decode_token(jwt.encode({**claims, **extra}, key, algorithm="EdDSA", headers={"kid": kid}), "access")
+
+
+async def test_own_sessions_are_listed_and_ended_with_the_password(people, db):
+    await new_member(people, "devices@tonle.test")
+    first, second, third = [await sign_in("devices@tonle.test", "Welcome2026") for _ in range(3)]
+    rows = await first.data("/auth/sessions")
+    assert len(rows) == 3 and [r["current"] for r in rows].count(True) == 1 and "token" not in str(rows)
+    mine = next(r["id"] for r in rows if r["current"])
+    other = next(r["id"] for r in await second.data("/auth/sessions") if r["current"])
+    body = {"current_password": "Welcome2026", "session_id": other}
+    assert code(await first.post("/auth/sessions/end", {**body, "current_password": "wrong"})) == "INVALID_CREDENTIALS"
+    assert (await second.get("/auth/me")).status_code == 200
+    # Neither somebody else's session nor one's own can be ended here.
+    assert (await people.seller.post("/auth/sessions/end", {"current_password": PASSWORDS["seller@tonle.test"], "session_id": other})).status_code == 404
+    assert (await first.post("/auth/sessions/end", {**body, "session_id": mine})).status_code == 404
+    assert (await first.post("/auth/sessions/end", body)).json()["data"] == {"ended": 1}
+    assert (await second.get("/auth/me")).status_code == 401 and (await refresh(second.http, second.user_id)).status_code == 401
+    assert (await third.get("/auth/me")).status_code == 200
+    assert (await first.post("/auth/sessions/end", {"current_password": "Welcome2026"})).json()["data"] == {"ended": 1}
+    assert (await third.get("/auth/me")).status_code == 401
+    assert [r["id"] for r in await first.data("/auth/sessions")] == [mine]
+    # One that was idle for too long is over as well.
+    await db.execute(update(RefreshToken).where(RefreshToken.session_id == uuid.UUID(mine)).values(expires_at=utc_now()), execution_options={"synchronize_session": False})
+    await db.commit()
+    assert await first.data("/auth/sessions") == []
+
+
+async def test_temporary_password_ends(people, http, db):
+    row, _ = await new_member(people, "late@tonle.test")
+    seen = await people.admin.data(f"/users/{row['id']}")
+    assert timedelta(days=6) < datetime.fromisoformat(seen["temporary_until"]) - utc_now() <= timedelta(days=7)
+
+    async def let_it_end():
+        await db.execute(update(User).where(User.login_email == "late@tonle.test").values(temporary_until=utc_now()), execution_options={"synchronize_session": False})
+        await db.commit()
+
+    await let_it_end()
+    assert code(await raw_login(http, "late@tonle.test", "Welcome2026")) == "TEMPORARY_PASSWORD_ENDED"
+    assert code(await raw_login(http, "late@tonle.test", "Wrong2026xx")) != "TEMPORARY_PASSWORD_ENDED"  # only for somebody who knows it
+    r = await people.admin.patch(f"/users/{row['id']}", {"row_version": (await people.admin.data(f"/users/{row['id']}"))["row_version"], "password": "Another2026"})
+    assert r.status_code == 200, r.text
+    c = await sign_in("late@tonle.test", "Another2026")
+    assert (await c.post("/auth/change-password", {"current_password": "Another2026", "new_password": "Changed2026x"})).status_code == 200
+    assert (await people.admin.data(f"/users/{row['id']}"))["temporary_until"] is None
+    assert (await raw_login(http, "late@tonle.test", "Changed2026x")).status_code == 200
+
+
+async def test_operator_can_rescue_a_locked_out_administrator(people, http):
+    await new_member(people, "rescue@tonle.test")
+    before = await sign_in("rescue@tonle.test", "Welcome2026")
+    async with OwnerSession() as own:
+        with pytest.raises(ProvisioningError):
+            await reset_password(own, SLUG, "nobody@tonle.test", "Rescued2026")
+    async with OwnerSession() as own:
+        await reset_password(own, SLUG, "Rescue@tonle.test", "Rescued2026")
+    assert (await before.get("/auth/me")).status_code == 401
+    assert (await raw_login(http, "rescue@tonle.test", "Welcome2026")).status_code == 401
+    c = await sign_in("rescue@tonle.test", "Rescued2026")
+    assert code(await c.get("/accounts")) == "PASSWORD_CHANGE_REQUIRED"
+    assert "PASSWORD_RESET_BY_OPERATOR" in {e["outcome"] for e in await people.admin.data("/access-events")}
 
 
 async def test_refresh_refuses_foreign_origins(people):

@@ -3,13 +3,13 @@ import logging
 import uuid
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.core import metrics, rbac
-from app.core.database import AsyncSessionLocal
+from app.core.database import AsyncSessionLocal, dedicated
 from app.core.tenancy import set_tenant
 from app.models.base import utc_now
 from app.models.platform import JobFailure
@@ -25,6 +25,19 @@ async def waiting(db: AsyncSession) -> tuple[set[str], set[str]]:
     """Jobs that failed last time, and those of them whose next attempt is not due yet."""
     rows = (await db.execute(select(JobFailure))).scalars().all()
     return {r.job_name for r in rows}, {r.job_name for r in rows if r.next_attempt_at > utc_now()}
+
+
+async def reachable(tenant_id: uuid.UUID) -> bool:
+    """The own database of one workspace (NFR-18) may be down. The work of all others goes on."""
+    if (own := dedicated.get(tenant_id)) is None:
+        return True
+    try:
+        async with own.connect() as conn:
+            await conn.execute(text("SELECT 1"))
+        return True
+    except Exception:  # noqa: BLE001
+        log.exception("The database of workspace %s cannot be reached", tenant_id)
+        return False
 
 
 async def failed(tenant_id: uuid.UUID, name: str, error: Exception) -> None:

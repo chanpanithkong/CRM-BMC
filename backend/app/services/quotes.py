@@ -75,12 +75,12 @@ async def reprice(db: AsyncSession, quote: Quote) -> bool:
     return bool(moved)
 
 
-def limit_of():
+def limit_of() -> Any:
     """The discount limit of the quote's branch, as a correlated column."""
     return select(Branch.discount_limit_pct).where(Branch.id == Quote.branch_id).correlate(Quote).scalar_subquery()
 
 
-def is_current():
+def is_current() -> Any:
     """Quotes that can still move: the deal is open and no newer revision was issued."""
     newer = aliased(Quote)
     replaced = select(newer.id).where(newer.opportunity_id == Quote.opportunity_id, newer.revision > Quote.revision, newer.submitted_at.is_not(None))
@@ -127,4 +127,4 @@ async def expire(db: AsyncSession) -> int:
         update(Quote).where(Quote.status == "ISSUED", Quote.expires < local_today())
         .values(status="EXPIRED", updated_at=utc_now(), row_version=Quote.row_version + 1)
     )
-    return (await db.execute(stmt, execution_options={"synchronize_session": False})).rowcount  # type: ignore[attr-defined]
+    return int((await db.execute(stmt, execution_options={"synchronize_session": False})).rowcount)  # type: ignore[attr-defined]

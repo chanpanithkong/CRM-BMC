@@ -11,11 +11,12 @@ CROSSINGS = Counter("crm_workspace_crossings_total", "Writes stopped because the
 QUEUE = Gauge("crm_queue_depth", "Work waiting in all workspaces", ("queue",), multiprocess_mode="mostrecent")
 POOL = Gauge("crm_db_connections_in_use", "Database connections in use", multiprocess_mode="livesum")
 
+DEDICATED_DOWN = Gauge("crm_dedicated_databases_down", "Workspaces whose own database cannot be reached", multiprocess_mode="mostrecent")
 
-def render(engine: Any) -> tuple[bytes, str]:
+
+def render(*engines: Any) -> tuple[bytes, str]:
     """All API processes together when PROMETHEUS_MULTIPROC_DIR is set, as in the Docker stack."""
-    if hasattr(engine.pool, "checkedout"):
-        POOL.set(engine.pool.checkedout())
+    POOL.set(sum(e.pool.checkedout() for e in engines if hasattr(e.pool, "checkedout")))
     if os.environ.get("PROMETHEUS_MULTIPROC_DIR"):
         registry = CollectorRegistry()
         multiprocess.MultiProcessCollector(registry)

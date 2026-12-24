@@ -12,7 +12,8 @@ from app.models.accounts import Contact, Merge
 from app.models.base import utc_now
 from app.models.integration import Connector, OutboxEvent
 from app.models.platform import JobFailure
-from app.models.quotes import QuoteLink
+from app.models.quotes import ExternalInvoice, QuoteLink
+from app.services import support_access
 from app.services.numbering import local_today
 from app.services.outbox import enqueue, record_receipt
 from tests.conftest import tenant_session
@@ -21,7 +22,7 @@ from tests.test_integration import act, rows_csv, staged
 
 RESOURCES = [
     "branches", "users", "memberships", "access-events", "accounts", "sites", "contacts", "channels", "merges", "imports", "import-rows",
-    "connectors", "outbox", "receipts", "audit-events", "exports", "rate-cards", "tax-codes", "retention-rules",
+    "connectors", "outbox", "receipts", "audit-events", "exports", "support-grants", "rate-cards", "tax-codes", "retention-rules",
 ]
 SALES = [
     "leads", "sources", "routing-rules", "qualifications", "conversions", "opportunities", "stages", "stage-events", "losses", "stakeholders",
@@ -30,7 +31,7 @@ SALES = [
 PRIVACY = ["preferences", "proofs", "withdrawals", "holds", "privacy-requests"]
 SERVICE = {
     "marketer": ["campaigns", "segments", "templates", "recipients", "responses"], "agent": ["cases", "queues", "targets", "replies", "escalations"],
-    "manager": ["agreements", "milestones", "renewals", "surveys", "handoffs"],
+    "manager": ["invoices", "agreements", "milestones", "renewals", "surveys", "handoffs"],
     "analyst": ["reports", "subscriptions", "snapshots", "targets-sales", "attributions"],
 }
 WHO = {path: who for who, paths in SERVICE.items() for path in paths}
@@ -48,7 +49,9 @@ async def examples(people):
         connector = (await db.execute(select(Connector.id).limit(1))).scalar_one()
         enqueue(db, connector, f"iso-{uuid.uuid4()}", "ref")
         await record_receipt(db, connector, f"iso-{uuid.uuid4()}", utc_now())
+        db.add(ExternalInvoice(connector_id=connector, external_id="ISO-INVOICE", reference="iso-ref", revision=1, currency="USD", total=5, status="QUARANTINED"))
         await db.commit()
+    await support_access.request("tonle", "iso@operator.test", "Isolation check of the screen")
     from tests.test_governance import grant
     await grant(people)
     from tests.sales import SIGNED, issued, new_deal, new_quote, quote_act
@@ -96,7 +99,7 @@ async def test_other_workspace_is_invisible(people, examples, outsiders, path):
     assert {**missing, "request_id": 0} == {**error, "request_id": 0}
     theirs = {x["id"] for x in await outsider.data(f"/{path}?page_size=100")}
     assert row["id"] not in theirs
-    if "row_version" in row and path not in ("import-rows", "outbox", "recipients", "renewals", "handoffs"):
+    if "row_version" in row and path not in ("import-rows", "outbox", "recipients", "renewals", "handoffs", "invoices", "support-grants"):
         assert (await outsider.patch(f"/{path}/{row['id']}", {"row_version": row["row_version"]})).status_code == 404
 
 

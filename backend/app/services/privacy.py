@@ -88,7 +88,7 @@ async def person_file(db: AsyncSession, contact_id: uuid.UUID) -> dict[str, Any]
     """Everything held about the person. Internal notes stay inside (FR-060)."""
     ids = await whole_person(db, contact_id)
 
-    async def rows(model: Any, *fields: str, where: Any = None):
+    async def rows(model: Any, *fields: str, where: Any = None) -> list[Any]:
         stmt = select(model).where(model.contact_id.in_(ids) if where is None else where).order_by(model.created_at)
         return [dump(r, *fields) for r in (await db.execute(stmt)).scalars()]
 

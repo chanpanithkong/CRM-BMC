@@ -237,8 +237,13 @@ Added after phase 5. Tests are in `test_exchange.py`, `test_operations.py` and `
 | Billing hand-off | One signed event per won deal, retried, confirmed by event number; card data refused | INT-03, SEC-31 |
 | Provider callbacks | Signature and time checked before a receipt is recorded | INT-05 |
 | Customer accepts online | Random link that expires, limited per address, time and address logged | SEC-30 |
-| Sign-in | Ten recovery codes, session limit, second check on refresh; the signing key can be replaced without signing anyone out | SEC-02, 03, 04, 12 |
+| Sign-in | Ten recovery codes, session limit, list of one's own sessions, temporary passwords that end after 7 days, second check on refresh; the signing key can be replaced without signing anyone out | SEC-02, 03, 04, 12 |
 | Browser | Content policy with one-time codes, no framing, no server names | SEC-13, 14 |
+| Moving from another system | Contacts, deals, agreements and consent with control totals; all or nothing. `test_migration.py` | FR-121, Appendix L |
+| Invoices of the billing system | Compared with the accepted revision; differences wait for a manager. `test_invoices.py` | Appendix F |
+| Account timeline | Everything about a customer in one list, limited to what the role may see. `test_timeline.py` | SRS scope, account page |
+| Support access | Asked by an operator, approved by the customer, at most 24 hours, audited. `test_support_access.py` | SEC-33 |
+| Own database for a large customer | Copy with comparison, separate health. `test_dedicated.py` | NFR-18 |
 | Files | ClamAV scan before use; refused while the scanner is down | SEC-22 |
 | Alerts to administrators | Repeated failed sign-ins, role changes, authenticator resets, large exports, broken audit chain, a stopped write into another workspace | SEC-23, 24 |
 | Field keys | Can be replaced without stopping (`python -m app.cli reencrypt`) | SEC-16 |
@@ -248,10 +253,17 @@ Added after phase 5. Tests are in `test_exchange.py`, `test_operations.py` and `
 | Logs | API: 90 days as daily files, then one year encrypted with the backups. Other services: the last 500 MB only | SEC-29 (partly) |
 | Maintenance notice | `python -m app.cli announce-maintenance`, at least 72 hours ahead unless marked urgent | NFR-11 |
 | Keyboard shortcuts | List under Ctrl + / and in the account menu | NFR-25 |
+| Security checklist | [Self-check](SECURITY_CHECKLIST.md) against ASVS 5.0 level 2 and the Top 10:2025 | SEC-27 (partly) |
 | Threat analysis | [Draft](THREAT_MODEL.md), to be reviewed by a person | SEC-26 (partly) |
-| Monitoring | JSON logs with request number, Prometheus figures and alert rules, health checks | NFR-38, 39, 45 |
+| Monitoring | JSON logs with request number, Prometheus figures, alert rules, Grafana dashboard, health checks | NFR-38, 39, 45 |
 | Containers | Pinned versions, normal users, read-only where possible | NFR-42, SEC-28 |
-| Build checks (CI) | Tests on SQLite and PostgreSQL, ruff, mypy, ESLint, Vitest, vulnerability and secret scans, module boundaries, saved API description, start of a brand-new install | NFR-19, 20, 22, SEC-25, 26 |
+| Build checks (CI) | Tests on SQLite and PostgreSQL, ruff, mypy, ESLint, Vitest, vulnerability scans of packages and of all three images, secret scan, page tests with at least 70% coverage, pictures of Khmer text, module boundaries, saved API description, start of a brand-new install | NFR-19, 20, 22, SEC-25, 26 |
+
+### Acceptance checks under another name
+| Checks | Test |
+|---|---|
+| AC-011, 023, 071, 093, 095, 107, 119, 125, 129, 131, 135 | `test_isolation.py`: a record of another workspace answers 404 without values |
+| AC-044, 046, 089, 103, 114, 118, 126, 128, 138, 152, 154 | Tested together with their neighbour, for example `test_ac_043_044_...` |
 
 ## Speed
 Lists stop counting at 10,000 and show "10,000+"; older records are reached with a search or filter.
@@ -265,6 +277,7 @@ Measured on a shared 4-core laptop with everything in Docker, against 100,000 co
 | Exact email search within 300 ms (NFR-03) | 95% within 226 ms | met |
 | 20 activity writes per second (NFR-05) | held for 20 seconds, no failures; the 15 minutes were not run | partly checked |
 | Reports within 5 s (NFR-08) | slowest 0.4 s | met |
+| Pages: first view 1.5 s, ready 2.5 s, next page 1 s (NFR-02) | 0.18 s, 1.05 s and 0.37 s at most, with demo data and no network delay | met on this laptop |
 | Export 100,000 rows within 2 minutes (NFR-08) | 23 s | met |
 | Choose 10,000 campaign recipients within 5 minutes (NFR-09) | 4.5 s | met |
 
@@ -283,5 +296,7 @@ Automatic WCAG 2.2 AA checks (axe) of every page of eight roles found no problem
 - A real mail provider and a real billing system: neither is chosen (OD-06). The connectors were tested against a test receiver.
 - Support deadlines in business hours; they count elapsed time.
 - Safari, Firefox and real phones; the full 30-minute load run on server hardware.
-- An automatic scan (OWASP ZAP) of a test server before release (SEC-26), and time-limited access for operators (SEC-33): there is no operator screen.
+- An automatic scan (OWASP ZAP) of a test server before release (SEC-26).
+- The three open points of the security checklist: they need the real server.
+- An undo for a finished import.
 - Penetration test, native Khmer review, user acceptance and legal advice need people outside development.

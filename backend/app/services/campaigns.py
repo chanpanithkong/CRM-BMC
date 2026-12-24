@@ -35,7 +35,7 @@ FOOTER = {
 
 
 # ------------------------------------------------------------------ audience
-def _deal(value: str):
+def _deal(value: str) -> Any:
     return select(Opportunity.contact_id).where(Opportunity.status == value)
 
 
@@ -48,7 +48,7 @@ FIELDS: dict[str, Any] = {
 }
 
 
-def _condition(rule: dict[str, Any]):
+def _condition(rule: dict[str, Any]) -> Any:
     make, value = FIELDS[rule["field"]], rule["value"]
     if rule["op"] == "in":
         first, *rest = [make(v) for v in value]
@@ -58,11 +58,11 @@ def _condition(rule: dict[str, Any]):
     return ~make(value) if rule["op"] == "ne" else make(value)
 
 
-def _matching(stmt, filter_json: dict[str, Any]):
+def _matching(stmt: Any, filter_json: dict[str, Any]) -> Any:
     return stmt.where(*(_condition(r) for r in filter_json["rules"]))
 
 
-def _bounced():
+def _bounced() -> Any:
     """The address was refused for good since the channel was last corrected."""
     return select(Recipient.id).where(
         Recipient.address_hash == Channel.address_hash, Recipient.delivery_state == "BOUNCED", Recipient.sent_at > Channel.updated_at
@@ -175,7 +175,7 @@ async def dispatch(db: AsyncSession, campaign_id: uuid.UUID, limit: int = PER_PA
     waiting = select(Recipient.id).where(Recipient.campaign_id == campaign_id, Recipient.delivery_state == "PENDING").order_by(Recipient.id).limit(limit)
     sent = 0
 
-    async def prepare(row: Recipient):
+    async def prepare(row: Recipient) -> Any:
         campaign = (await db.execute(select(Campaign).where(Campaign.id == row.campaign_id).execution_options(populate_existing=True))).scalar_one()
         if campaign.status != "RUNNING" or not is_due(campaign):
             return "STOPPED"

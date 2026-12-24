@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional
 
-from sqlalchemy import Integer, String, UniqueConstraint
+from sqlalchemy import Integer, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.crypto import EncryptedString
@@ -33,7 +33,11 @@ class Import(Base, DocMixin):
     file_key: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     digest: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     source: Mapped[str] = mapped_column(String(255), nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), default="CONTACTS", server_default="CONTACTS", nullable=False)  # CONTACTS, DEALS, AGREEMENTS, CONSENT
     mapping: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict, nullable=False)
+    # Control totals (Appendix L): what the source system says, and what the valid rows add up to. Keys: rows, USD, KHR.
+    expected: Mapped[Optional[dict[str, Any]]] = mapped_column(JSONType, nullable=True)
+    totals: Mapped[Optional[dict[str, Any]]] = mapped_column(JSONType, nullable=True)
     total_rows: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     valid_rows: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     inserted_rows: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
@@ -47,6 +51,19 @@ class ImportRow(Base, MasterMixin):
     row_no: Mapped[int] = mapped_column(Integer, nullable=False)  # 1 = first row under the header
     error_code: Mapped[str] = mapped_column(String(255), nullable=False)  # "OK" when valid
     raw_ref: Mapped[str] = mapped_column(String(255), nullable=False)  # pointer; never the row's personal data
+
+
+class ImportedRecord(Base, MasterMixin):
+    """The source system's own key of an imported deal, agreement or consent. It makes a file safe to load twice. Contacts carry theirs."""
+
+    __tablename__ = "imported_records"
+    __table_args__ = (UniqueConstraint("tenant_id", "kind", "source", "source_key", name="uq_imported_records_key"),)
+
+    import_id: Mapped[Optional[uuid.UUID]] = fk("imports.id", nullable=True, ondelete="SET NULL")
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    source: Mapped[str] = mapped_column(String(255), nullable=False)
+    source_key: Mapped[str] = mapped_column(String(255), nullable=False)
+    record_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)  # null: consent the source did not know
 
 
 class Connector(Base, MasterMixin):

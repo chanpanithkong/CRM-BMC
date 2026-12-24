@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from sqlalchemy import select, update
+from sqlalchemy import Select, select, update
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -45,11 +45,11 @@ def unseal(key: Optional[str], value: str) -> str:
 
 
 # ------------------------------------------------------------------ routing
-def agents(branch_id: uuid.UUID):
+def agents(branch_id: uuid.UUID) -> Select[Any]:
     """Support agents who can take work in this branch now."""
     active = select(Membership.user_id).join(Branch, Branch.id == Membership.branch_id).where(
         Membership.role == rbac.AGENT, Membership.active, Branch.active, Branch.id == branch_id)
-    return select(User).where(User.active, User.id.in_(active))
+    return select(User).where(User.active, User.support_grant_id.is_(None), User.id.in_(active))
 
 
 async def available_owner(db: AsyncSession, queue: Queue) -> Optional[uuid.UUID]:

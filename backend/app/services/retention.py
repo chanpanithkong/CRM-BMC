@@ -20,9 +20,9 @@ CATEGORIES = ("exports", "imports", "notifications", "contacts")
 _MODELS: dict[str, Any] = {"exports": Export, "imports": Import, "notifications": Notification, "contacts": Contact}
 
 
-def _dormant(cutoff: datetime) -> Select:
+def _dormant(cutoff: datetime) -> Select[Any]:
     """Contacts untouched since the cutoff, with no later activity and no deal at all. Merged ones follow their survivor."""
-    def busy(model: Any, *extra: Any):
+    def busy(model: Any, *extra: Any) -> Any:
         return select(func.coalesce(Contact.merged_into_id, Contact.id)).join(model, model.contact_id == Contact.id).where(*extra)
 
     stmt = select(Contact).where(Contact.merged_into_id.is_(None), Contact.redacted_at.is_(None), Contact.updated_at < cutoff)
@@ -33,14 +33,14 @@ def _dormant(cutoff: datetime) -> Select:
     )
 
 
-def expired(category: str, days: int) -> Select:
+def expired(category: str, days: int) -> Select[Any]:
     model = _MODELS[category]
     if category == "contacts":
         return _dormant(utc_now() - timedelta(days=days))
     return select(model).where(model.created_at < utc_now() - timedelta(days=days))
 
 
-def eligible(category: str, days: int) -> Select:
+def eligible(category: str, days: int) -> Select[Any]:
     """Imports are held while any contact they created is held: the file is that contact's source evidence."""
     stmt = expired(category, days)
     if category == "imports":
@@ -53,7 +53,7 @@ def eligible(category: str, days: int) -> Select:
 
 
 async def preview(db: AsyncSession, rule: RetentionRule) -> dict[str, int]:
-    async def count(stmt: Select) -> int:
+    async def count(stmt: Select[Any]) -> int:
         return (await db.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
 
     total, removable = await count(expired(rule.category, rule.days)), await count(eligible(rule.category, rule.days))
