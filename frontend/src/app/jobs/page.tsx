@@ -34,14 +34,16 @@ export default function JobsPage() {
               ))}
             </ul>
           </Card>
-          <Card className="overflow-x-auto p-5">
+          <Card className="p-5">
             <h2 className="mb-3 text-sm font-semibold khmer-safe">{tr("Daily work of the last 7 days")}</h2>
-            <table className="w-full text-sm">
-              <thead><tr className="border-b border-border text-left text-xs text-muted-foreground khmer-safe"><th className="py-2 pr-3 font-medium">{tr("Date")}</th><th className="px-3 font-medium">{tr("Work")}</th><th className="px-3 font-medium">{tr("Status")}</th><th className="px-3 font-medium">{tr("Result")}</th></tr></thead>
-              <tbody className="divide-y divide-border">
-                {data.runs.map((r) => <tr key={r.id}><td className="py-2 pr-3 whitespace-nowrap">{formatDate(r.run_on)}</td><td className="px-3 khmer-safe">{name(r)}</td><td className="px-3"><Badge tone={statusTone(r.status)} dot>{ts(r.status)}</Badge></td><td className="px-3">{r.summary}</td></tr>)}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={tr("Daily work of the last 7 days")}>
+              <table className="w-full text-sm">
+                <thead><tr className="border-b border-border text-left text-xs text-muted-foreground khmer-safe"><th className="py-2 pr-3 font-medium">{tr("Date")}</th><th className="px-3 font-medium">{tr("Work")}</th><th className="px-3 font-medium">{tr("Status")}</th><th className="px-3 font-medium">{tr("Result")}</th></tr></thead>
+                <tbody className="divide-y divide-border">
+                  {data.runs.map((r) => <tr key={r.id}><td className="py-2 pr-3 whitespace-nowrap">{formatDate(r.run_on)}</td><td className="px-3 khmer-safe">{name(r)}</td><td className="px-3"><Badge tone={statusTone(r.status)} dot>{ts(r.status)}</Badge></td><td className="px-3">{r.summary}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
             {data.runs.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground khmer-safe">{tr("Nothing has run yet.")}</p>}
           </Card>
         </>

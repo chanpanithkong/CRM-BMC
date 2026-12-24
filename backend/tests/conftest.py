@@ -107,18 +107,26 @@ async def sign_in(email: str, password: str, workspace: str = SLUG) -> Caller:
 
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
-async def database():
-    if not IS_POSTGRES:  # PostgreSQL was migrated by Alembic before the run
+async def cleanup():
+    yield
+    await engine.dispose()
+    await owner_engine.dispose()
+    shutil.rmtree(_tmp, ignore_errors=True)
+
+
+@pytest_asyncio.fixture(scope="module", autouse=True)
+async def database(cleanup):
+    """Every test file starts from the demo data alone. PostgreSQL is migrated by Alembic before the run: one database per file."""
+    if not IS_POSTGRES:
+        await engine.dispose()
+        for old in _tmp.glob("test.db*"):
+            old.unlink()
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
     async with OwnerSession() as db:
         await seed_demo(db)
     async with OwnerSession() as db:
         await provision(db, OTHER, "Mekong Trading", "BB", "Battambang", OTHER_ADMIN[0], "Other Admin", OTHER_ADMIN[1], must_change=False)
-    yield
-    await engine.dispose()
-    await owner_engine.dispose()
-    shutil.rmtree(_tmp, ignore_errors=True)
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -126,7 +134,7 @@ async def fresh_limits():
     ratelimit.reset()
 
 
-@pytest_asyncio.fixture(scope="session")
+@pytest_asyncio.fixture(scope="module")
 async def people(database):
     """One signed-in caller per demo role, plus the Siem Reap seller and the other workspace's administrator."""
     names = {"admin": "admin", "steward": "steward", "seller": "seller", "manager": "manager", "marketer": "marketer",

@@ -79,3 +79,7 @@ desktop.ini
 logs/
 backup-keys/*
 !backup-keys/.gitkeep
+
+# test coverage data
+.coverage
+.coverage.*

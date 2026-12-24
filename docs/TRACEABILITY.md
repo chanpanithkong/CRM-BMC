@@ -251,7 +251,23 @@ Added after phase 5. Tests are in `test_exchange.py` and `test_operations.py` un
 
 ## Speed
 Lists stop counting at 10,000 and show "10,000+"; older records are reached with a search or filter.
-@@SPEED@@
+
+Measured on a shared 4-core laptop with everything in Docker, against 100,000 contacts, 500,000 leads and 5 million activities spread over 50 sellers. 50 people worked at the same time for one minute.
+
+| Target | Result | |
+|---|---|---|
+| Writes within 1 s (NFR-01) | 95% within 0.7 s | met |
+| Reads within 300 ms (NFR-01) | 95% within 0.23 to 0.66 s, depending on the page; half within 0.07 to 0.31 s | **not met on this laptop** |
+| Exact email search within 300 ms (NFR-03) | 95% within 226 ms | met |
+| 20 activity writes per second (NFR-05) | held for 20 seconds, no failures; the 15 minutes were not run | partly checked |
+| Reports within 5 s (NFR-08) | slowest 0.4 s | met |
+| Export 100,000 rows within 2 minutes (NFR-08) | 23 s | met |
+| Choose 10,000 campaign recipients within 5 minutes (NFR-09) | 4.5 s | met |
+
+The slowest pages are the list of calls and searches by part of a name. Repeat the test on the real server before go-live (AC-NFR-01 asks for 30 minutes).
+
+## Accessibility
+Automatic WCAG 2.2 AA checks (axe) of every page of eight roles found no problems left. Phone, tablet and desktop widths, light and dark, English and Khmer were covered between them, not every combination for every role. A manual check with a keyboard and a screen reader is still to do (NFR-26).
 
 ## Choices and limits
 - Backups stay on the same server until `BACKUP_REMOTE` points to storage elsewhere. The two-person approval for a restore (SEC-18) is a written procedure, not enforced by the software.

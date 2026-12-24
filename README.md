@@ -53,7 +53,7 @@ npm run lint; npm run typecheck; npm test
 ```
 SQLite is used by default. To include the row-level security tests, migrate an empty PostgreSQL database with
 `MIGRATION_DATABASE_URL`, give the `crm_app` role a password, then set `TEST_DATABASE_URL` (as `crm_app`) and
-`TEST_OWNER_DATABASE_URL` (as the owner). Use one database per test file.
+`TEST_OWNER_DATABASE_URL` (as the owner). Use a new database for each test file, as `.github/workflows/ci.yml` does.
 
 ## Deploy with Docker Compose
 1. Copy `.env.example` to `.env` and fill in every secret.
