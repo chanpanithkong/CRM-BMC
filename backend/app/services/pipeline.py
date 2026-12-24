@@ -29,7 +29,7 @@ async def totals(db: AsyncSession, visible) -> list[dict[str, Any]]:
     )
     out: dict[str, dict[str, Any]] = {}
     for currency, probability, deals, amount in (await db.execute(stmt)).all():
-        t = out.setdefault(currency, {"currency_code": currency, "deals": 0, "amount": Decimal(0), "weighted_amount": Decimal(0)})
+        t = out.setdefault(currency, {"currency_code": currency, "deals": 0, "amount": Decimal(0), "weighted_amount": Decimal(0)})  # type: ignore[arg-type]
         t["deals"] += deals
         t["amount"] += Decimal(amount)
         t["weighted_amount"] += share(amount, probability)

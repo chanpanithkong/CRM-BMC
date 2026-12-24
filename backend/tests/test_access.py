@@ -12,7 +12,7 @@ from app.services import seed
 from app.services.auth import COOKIE
 from app.services.lookup import routable_branches
 from app.services.tenants import ProvisioningError, provision
-from tests.conftest import API, IS_POSTGRES, PASSWORDS, SLUG, OwnerSession, code, count, new_http, new_member, raw_login, sign_in
+from tests.conftest import API, IS_POSTGRES, PASSWORDS, SLUG, OwnerSession, code, count, new_http, new_member, raw_login, refresh, sign_in
 
 BAD = "00000000-0000-4000-8000-000000000000"
 
@@ -47,7 +47,7 @@ async def test_ac_002_disabling_a_member_ends_both_sessions(people):
     r = await people.admin.post("/tenants/disable", {"user_id": user["id"], "reason": "Left the company", "row_version": user["row_version"]})
     assert r.status_code == 200 and r.json()["data"]["sessions_revoked"] == 2
     assert (await one.get("/auth/me")).status_code == (await two.get("/auth/me")).status_code == 401
-    assert (await one.http.post(f"{API}/users/{user['id']}/refresh")).status_code == 401
+    assert (await refresh(one.http, user["id"])).status_code == 401
     assert (await raw_login(new_http(), "leaver@tonle.test", "Welcome2026")).status_code == 401
 
 
@@ -143,13 +143,15 @@ async def test_refresh_rotates_and_reuse_ends_the_session(people):
     await new_member(people, "rotate@tonle.test")
     c = await sign_in("rotate@tonle.test", "Welcome2026")
     old, url = c.http.cookies[COOKIE], f"{API}/users/{c.user_id}/refresh"
-    r = await c.http.post(url)
+    csrf = c.http.cookies["crm_csrf"]
+    assert code(await c.http.post(url)) == "CSRF_FAILED" and code(await refresh(c.http, c.user_id, **{"X-CSRF-Token": "0" * 64})) == "CSRF_FAILED"
+    r = await refresh(c.http, c.user_id)
     assert r.status_code == 200 and "refresh" not in r.text and c.http.cookies[COOKIE] != old
     cookie = r.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=strict" in cookie and "path=/api/v1/users" in cookie
     c.token = r.json()["data"]["access_token"]
     assert (await c.get("/auth/me")).status_code == 200
-    thief = await new_http().post(url, headers={"Cookie": f"{COOKIE}={old}"})
+    thief = await new_http().post(url, headers={"Cookie": f"{COOKIE}={old}", "X-CSRF-Token": csrf})
     assert thief.status_code == 401
     assert (await c.get("/auth/me")).status_code == 401  # theft suspected, so the whole session ended
 

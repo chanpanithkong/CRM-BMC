@@ -614,7 +614,7 @@ export function Select({
         id={id}
         type="button"
         disabled={disabled}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel && (displayLabel.startsWith(ariaLabel) ? displayLabel : `${ariaLabel}: ${displayLabel}`)}
         aria-haspopup="listbox"
         aria-expanded={open}
         data-slot="select"
@@ -692,10 +692,10 @@ export function Badge({
 
 export function statusTone(status: string): "slate" | "blue" | "emerald" | "amber" | "rose" | "indigo" {
   const s = status.toUpperCase();
-  if (["PAID", "DELIVERED", "APPROVED", "COMPLETED", "RECEIVED", "READY_FOR_PICKUP", "PASS", "POSTED", "COMMITTED", "VERIFIED", "ACTIVE", "READY", "OK", "LOGIN_SUCCEEDED", "WON", "ACCEPTED", "GRANTED"].includes(s)) return "emerald";
-  if (["IN_PROGRESS", "CONFIRMED", "CHECKED_IN", "SENT", "CONVERTED", "VALIDATED", "OPEN", "QUALIFIED", "EXTERNAL", "ISSUED"].includes(s)) return "blue";
-  if (["PENDING", "WAITING_FOR_PARTS", "PENDING_APPROVAL", "PARTIAL", "PARTIAL_RECEIVED", "ON_HOLD", "QUALITY_INSPECTION", "ATTENTION", "PENDING_SUPERVISOR_APPROVAL", "DEFERRED"].includes(s)) return "amber";
-  if (["CANCELLED", "REJECTED", "OVERDUE", "UNPAID", "NO_SHOW", "FAIL", "EXPIRED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "MFA_FAILED", "REFRESH_REUSED", "BRANCH_DENIED", "LOGIN_BLOCKED", "LOST", "DISQUALIFIED", "DECLINED", "DENIED", "WITHDRAWN"].includes(s)) return "rose";
+  if (["PAID", "DELIVERED", "APPROVED", "COMPLETED", "RECEIVED", "READY_FOR_PICKUP", "PASS", "POSTED", "COMMITTED", "VERIFIED", "ACTIVE", "READY", "OK", "LOGIN_SUCCEEDED", "WON", "ACCEPTED", "GRANTED", "RESOLVED", "CLICKED", "OPENED"].includes(s)) return "emerald";
+  if (["IN_PROGRESS", "CONFIRMED", "CHECKED_IN", "SENT", "CONVERTED", "VALIDATED", "OPEN", "QUALIFIED", "EXTERNAL", "ISSUED", "RUNNING", "SCHEDULED", "PUBLIC"].includes(s)) return "blue";
+  if (["PENDING", "WAITING_FOR_PARTS", "PENDING_APPROVAL", "PARTIAL", "PARTIAL_RECEIVED", "ON_HOLD", "QUALITY_INSPECTION", "ATTENTION", "PENDING_SUPERVISOR_APPROVAL", "DEFERRED", "SENDING", "HIGH", "PRIVATE"].includes(s)) return "amber";
+  if (["CANCELLED", "REJECTED", "OVERDUE", "UNPAID", "NO_SHOW", "FAIL", "EXPIRED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "MFA_FAILED", "REFRESH_REUSED", "BRANCH_DENIED", "LOGIN_BLOCKED", "LOST", "DISQUALIFIED", "DECLINED", "DENIED", "WITHDRAWN", "BOUNCED", "FAILED", "URGENT"].includes(s)) return "rose";
   return "slate";
 }
 
@@ -917,6 +917,7 @@ export function PaginationBar({
   page,
   totalPages,
   totalItems,
+  more = false,
   pageSize,
   onPageChange,
   onPageSizeChange,
@@ -924,6 +925,7 @@ export function PaginationBar({
   page: number;
   totalPages: number;
   totalItems: number;
+  more?: boolean;
   pageSize: number;
   onPageChange: (p: number) => void;
   onPageSizeChange?: (s: number) => void;
@@ -936,7 +938,7 @@ export function PaginationBar({
     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
       <span className="tabular-nums khmer-safe">
         <b className="font-semibold text-foreground">{start}–{end}</b> {tr("of")}{" "}
-        <b className="font-semibold text-foreground">{totalItems}</b> {tr("records")}
+        <b className="font-semibold text-foreground">{totalItems.toLocaleString("en-US")}{more && "+"}</b> {tr("records")}
       </span>
       <div className="flex items-center gap-2">
         {onPageSizeChange && (

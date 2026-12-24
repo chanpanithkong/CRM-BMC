@@ -19,16 +19,12 @@ Inside a phase build master-data modules before transactional ones.
 - [x] **M07 Preferences** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M07-*.md`
 
 ## Phase 4
-- [ ] **M08 Campaigns** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M08-*.md` (also finishes FR-073 and FR-080: call `consent.allowed` before each send)
-- [ ] **M09 Support** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M09-*.md`
-- [ ] **M10 Renewals** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M10-*.md`
+- [x] **M08 Campaigns** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M08-*.md`
+- [x] **M09 Support** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M09-*.md`
+- [x] **M10 Renewals** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M10-*.md`
 
 ## Phase 5
-- [ ] **M13 Analytics** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M13-*.md`
+- [x] **M13 Analytics** — depends on: Identity and branch scope; type: Core; brief: `docs/srs/modules/M13-*.md`
 
-## SRS delivery phases (reference)
-- **1**:  — 
-- **2**:  — 
-- **3**:  — 
-- **4**:  — 
-- **5**:  — 
+## After phase 5
+- [x] **Security, integration and operations** — see the table in `docs/TRACEABILITY.md`

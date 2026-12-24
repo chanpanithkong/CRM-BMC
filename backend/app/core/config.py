@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     JWT_PREVIOUS_SECRET_KEY: str = ""
     # Kept apart from the signing secret: changing it makes encrypted columns unreadable.
     DATA_ENCRYPTION_KEY: str = DEV_SECRET
+    FIELD_KEYS: str = ""  # comma-separated, newest first; see docs/RUNBOOK.md
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     SESSION_IDLE_MINUTES: int = 30
@@ -32,6 +33,13 @@ class Settings(BaseSettings):
     LOGIN_LOCK_MINUTES: int = 15
     AUTH_RATE_PER_MINUTE: int = 30
     EXPORT_RATE_PER_MINUTE: int = 10
+    USER_RATE_PER_MINUTE: int = 300
+    # Shared counters for several API processes. Empty: counted in this process only.
+    REDIS_URL: str = ""
+    # Signing in once more ends the oldest session. 0: no limit.
+    MAX_SESSIONS_PER_USER: int = 5
+    # An export with at least this many rows alerts the administrators.
+    EXPORT_ALERT_ROWS: int = 1000
     # Only enable behind a proxy that overwrites X-Real-IP; otherwise clients could spoof their address.
     TRUST_PROXY_HEADERS: bool = False
     # Must be true wherever the app is served over HTTPS (every production deployment).
@@ -52,6 +60,24 @@ class Settings(BaseSettings):
     MINIO_ENDPOINT: str = ""
     MINIO_ACCESS_KEY: str = ""
     MINIO_SECRET_KEY: str = ""
+    # Virus scanner (clamd) that checks every upload. When set, nothing is accepted unscanned.
+    CLAMAV_HOST: str = ""
+    CLAMAV_PORT: int = 3310
+
+    # Hosts inside your own network that connectors may call, also over plain http. All others must be public and use https.
+    CONNECTOR_PRIVATE_HOSTS: List[str] = []
+    QUOTE_LINK_DAYS: int = 7
+
+    # Where customers open the links in messages: the address of the website.
+    PUBLIC_URL: str = "http://localhost:3100"
+    # off: messages wait | simulate: nothing leaves this computer | smtp: any mail service. Empty: simulate in development, else off.
+    MESSAGE_TRANSPORT: str = ""
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    SMTP_STARTTLS: bool = True
 
     SEED_DEMO_DATA: bool = True
     ENABLE_BACKGROUND_WORKER: bool = True
@@ -63,7 +89,11 @@ class Settings(BaseSettings):
         return self.ENVIRONMENT == "production"
 
     def assert_safe(self) -> None:
-        """Refuse to start production with the published development secrets or demo accounts."""
+        """Refuse to start production with the published development secrets, demo accounts or pretended delivery."""
+        if self.MESSAGE_TRANSPORT not in ("", "off", "simulate", "smtp"):
+            raise RuntimeError("MESSAGE_TRANSPORT must be off, simulate or smtp")
+        if self.MESSAGE_TRANSPORT == "smtp" and not (self.SMTP_HOST and self.SMTP_FROM):
+            raise RuntimeError("SMTP_HOST and SMTP_FROM must be set to send email")
         if not self.is_production:
             return
         for name in ("JWT_SECRET_KEY", "DATA_ENCRYPTION_KEY"):
@@ -72,6 +102,8 @@ class Settings(BaseSettings):
                 raise RuntimeError(f"{name} must be set to a private value of at least 32 characters")
         if self.SEED_DEMO_DATA:
             raise RuntimeError("SEED_DEMO_DATA must be false in production")
+        if self.MESSAGE_TRANSPORT == "simulate":
+            raise RuntimeError("MESSAGE_TRANSPORT=simulate only pretends to send; use smtp or off in production")
 
 
 @lru_cache

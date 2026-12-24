@@ -1,8 +1,8 @@
 # Customer Relationship Management (CRM)
 
-Built from the CRM SRS in `docs/`. **Phases 1 to 3 are done**: M01 Access, M02 Accounts, M03 Leads, M04 Pipeline, M05 Activities, M06 Quotations, M07 Preferences, M11 Integration, M12 Governance.
-No messages are sent to customers yet: campaigns arrive with M08 in Phase 4.
-See `docs/TRACEABILITY.md` for requirement → test, and `docs/BUILD_PLAN.md` for the remaining phases.
+Built from the CRM SRS in `docs/`. **All five phases are done**: M01 Access, M02 Accounts, M03 Leads, M04 Pipeline, M05 Activities, M06 Quotations, M07 Preferences, M08 Campaigns, M09 Support, M10 Renewals, M11 Integration, M12 Governance, M13 Analytics.
+On a development computer, messages to customers are only recorded: nothing is really sent.
+See `docs/TRACEABILITY.md` for requirement → test, the choices made, and what is not built.
 
 - **Frontend** (`frontend/`): Next.js 15, TypeScript, Tailwind, English and Khmer.
 - **Backend** (`backend/`): FastAPI, async SQLAlchemy 2, Alembic, Argon2id, short-lived access tokens with rotating refresh cookies, authenticator codes, one role per branch, chained audit trail.
@@ -15,7 +15,7 @@ Backend:
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\python -m uvicorn app.main:app --port 8100
 ```
 Frontend:
@@ -41,12 +41,15 @@ Open http://localhost:3100. A SQLite file `crm_dev.db` with fictional data is cr
 | Business analyst | analyst@tonle.test | Analyst@2026! | |
 
 Roles marked "yes" scan a QR code with an authenticator app at their first sign-in.
-Campaign, support ticket and analytics screens arrive with their modules in later phases.
 
 ## Tests
 ```powershell
 cd backend
 .venv\Scripts\python -m pytest -q
+```
+```powershell
+cd frontend
+npm run lint; npm run typecheck; npm test
 ```
 SQLite is used by default. To include the row-level security tests, migrate an empty PostgreSQL database with
 `MIGRATION_DATABASE_URL`, give the `crm_app` role a password, then set `TEST_DATABASE_URL` (as `crm_app`) and
@@ -54,10 +57,19 @@ SQLite is used by default. To include the row-level security tests, migrate an e
 
 ## Deploy with Docker Compose
 1. Copy `.env.example` to `.env` and fill in every secret.
-2. `docker compose up --build -d`, then open http://localhost:8090 (set `COOKIE_SECURE=false` to try it without HTTPS).
-3. Create the first workspace. It asks for the administrator's temporary password:
+2. Create the backup key: `docker compose run --rm backup-key`. Move the private key off this computer as described in `docs/RUNBOOK.md`.
+3. `docker compose up --build -d`, then open http://localhost:8090 (set `COOKIE_SECURE=false` to try it without HTTPS).
+4. Create the first workspace. It asks for the administrator's temporary password:
 ```powershell
 docker compose run --rm migrate python -m app.cli create-tenant --slug myco --name "My Company" --city "Phnom Penh" --admin-email admin@example.com
 ```
+### Sending email
+Messages wait until a service is set. For email, set `MESSAGE_TRANSPORT=smtp` and the `SMTP_` values in `.env`, and make sure
+`PUBLIC_ORIGIN` is the real address: it is used in the link that stops promotions. Other media (phone, Telegram) are not sent yet.
+
+### Running it
+- `docs/RUNBOOK.md`: backups, restore, monitoring, virus scanner, updates and changing secrets.
+- `docs/CONNECTORS.md`: website form, billing system and message provider.
+
 Before going live, switch to `nginx/nginx.tls.conf` with real certificates and store `DATA_ENCRYPTION_KEY` apart from
 the database backups: without it, contact addresses cannot be read.

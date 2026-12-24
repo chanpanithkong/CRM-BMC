@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Building2, Contact, FileUp, Loader2, LockKeyhole, ScrollText, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { RecoveryCodes } from "@/components/recovery-codes";
 import { ErrorNote, useAction } from "@/components/resource-page";
 import { Button, Input } from "@/components/ui";
 import { post } from "@/lib/api";
@@ -45,6 +46,8 @@ export default function LoginPage() {
   const [code, setCode] = useState("");
   const [mfaRequired, setMfaRequired] = useState(false);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
+  const [recovery, setRecovery] = useState(false);
+  const [kept, setKept] = useState<{ codes: string[]; enter: () => Promise<void> } | null>(null);
   const { busy, error, run } = useAction();
 
   useEffect(() => {
@@ -55,13 +58,15 @@ export default function LoginPage() {
     setMfaRequired(false);
     setEnrollment(null);
     setCode("");
+    setRecovery(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     run(async () => {
-      if (enrollment) return confirmEnrollment(enrollment.token, code);
-      const next = await login({ workspace, login_email: email, password, ...(mfaRequired ? { totp_code: code } : {}) });
+      if (kept) return kept.enter();
+      if (enrollment) return setKept(await confirmEnrollment(enrollment.token, code));
+      const next = await login({ workspace, login_email: email, password, ...(mfaRequired ? (recovery ? { recovery_code: code } : { totp_code: code }) : {}) });
       localStorage.setItem("crm.workspace", workspace);
       if (next?.mfa_required) setMfaRequired(true);
       if (next?.enrollment_token) {
@@ -156,7 +161,8 @@ export default function LoginPage() {
                 <p className="text-xs text-muted-foreground khmer-safe">{tr("Forgot your password? Ask your workspace administrator to set a temporary one.")}</p>
               </>
             )}
-            {enrollment && (
+            {kept && <RecoveryCodes codes={kept.codes} />}
+            {enrollment && !kept && (
               <div className="space-y-3 text-sm">
                 <p className="khmer-safe">{tr("Your role needs a second step. Scan this code with an authenticator app, then enter the 6 digits it shows.")}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -164,17 +170,24 @@ export default function LoginPage() {
                 <p className="text-xs text-muted-foreground khmer-safe">{tr("Cannot scan? Enter this key:")} <code className="font-mono break-all text-foreground select-all">{enrollment.secret}</code></p>
               </div>
             )}
-            {(mfaRequired || enrollment) && (
+            {(mfaRequired || enrollment) && !kept && !recovery && (
               <label className="grid gap-1.5 text-sm font-medium khmer-safe">
                 {tr("Authenticator Code (6 digits)")}
                 <Input className="h-10 font-mono tracking-widest" autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required />
               </label>
             )}
+            {recovery && (
+              <label className="grid gap-1.5 text-sm font-medium khmer-safe">
+                {tr("Recovery code")}
+                <Input className="h-10 font-mono" autoFocus autoComplete="off" minLength={16} maxLength={32} value={code} onChange={(e) => setCode(e.target.value)} required />
+              </label>
+            )}
             <Button type="submit" className="h-10 w-full khmer-safe" disabled={busy}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />}
-              {tr("Sign in")}
+              {tr(kept ? "I have kept them, continue" : "Sign in")}
             </Button>
-            {(mfaRequired || enrollment) && <Button type="button" variant="ghost" className="w-full khmer-safe" onClick={restart}>{tr("Start again")}</Button>}
+            {mfaRequired && <Button type="button" variant="ghost" className="w-full khmer-safe" onClick={() => (setCode(""), setRecovery(!recovery))}>{tr(recovery ? "Use the authenticator instead" : "Use a recovery code instead")}</Button>}
+            {(mfaRequired || enrollment) && !kept && <Button type="button" variant="ghost" className="w-full khmer-safe" onClick={restart}>{tr("Start again")}</Button>}
           </form>
 
           {DEMO_ACCOUNTS.length > 0 && !enrollment && !mfaRequired && (

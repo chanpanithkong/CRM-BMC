@@ -16,7 +16,7 @@ from app.core.deps import CurrentUser, authenticated, require_permission
 from app.core.exceptions import field_error, forbidden, not_found
 from app.core.security import hash_password, validate_password_strength
 from app.models.access import AccessEvent, Branch, Membership, Tenant, User, UserSession
-from app.services import audit, auth
+from app.services import audit, auth, security_alerts
 from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
@@ -30,13 +30,14 @@ class LoginRequest(Body):
     login_email: str = Field(min_length=3, max_length=255)
     password: str = Field(min_length=1, max_length=128)
     totp_code: Optional[str] = Field(default=None, pattern=r"^\d{6}$")
+    recovery_code: Optional[str] = Field(default=None, min_length=16, max_length=32)
 
 
 @tenants_router.post("/login")
 async def login(payload: LoginRequest, response: Response, user_agent: Annotated[str, Header()] = "", db: AsyncSession = Depends(get_db)):
     """API-IAM-003, public. BR-IAM-01: a missing second factor yields no tokens."""
-    ratelimit.check(f"auth:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE)
-    result = await auth.login(db, payload.workspace, payload.login_email, payload.password, payload.totp_code, user_agent)
+    await ratelimit.check(f"auth:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE)
+    result = await auth.login(db, payload.workspace, payload.login_email, payload.password, payload.totp_code, user_agent, payload.recovery_code)
     return ok(auth.deliver(response, result))
 
 
@@ -84,6 +85,7 @@ async def get_tenant(id: uuid.UUID, user: CurrentUser = Depends(require_permissi
 
 # ------------------------------------------------------------------ branches (API-IAM-005 to 009)
 LimitPct = Annotated[Decimal, Field(ge=0, le=100, decimal_places=4)]
+NoticeDays = Annotated[int, Field(ge=1, le=365)]
 
 
 class BranchCreate(Body):
@@ -91,12 +93,14 @@ class BranchCreate(Body):
     city: Text255
     active: bool = True
     discount_limit_pct: LimitPct = Decimal(5)
+    renewal_notice_days: NoticeDays = 30
 
 
 class BranchUpdate(Versioned):
     city: Optional[Text255] = None
     active: Optional[bool] = None
     discount_limit_pct: Optional[LimitPct] = None
+    renewal_notice_days: Optional[NoticeDays] = None
 
 
 async def _guard_branch(db: AsyncSession, user: CurrentUser, row: Branch, changes: dict[str, Any]) -> None:
@@ -105,7 +109,7 @@ async def _guard_branch(db: AsyncSession, user: CurrentUser, row: Branch, change
 
 
 branches = Resource(
-    path="branches", model=Branch, module="iam", label="Branch", api="API-IAM-005–009", fields=("branch_code", "city", "active", "discount_limit_pct"),
+    path="branches", model=Branch, module="iam", label="Branch", api="API-IAM-005–009", fields=("branch_code", "city", "active", "discount_limit_pct", "renewal_notice_days"),
     search=(Branch.branch_code, Branch.city), filters={"active": Branch.active, "city": Branch.city}, sorts=("branch_code", "city"),
     default_sort="branch_code", create=BranchCreate, update=BranchUpdate, before_update=_guard_branch,
     duplicate=("DUPLICATE_BRANCH_CODE", "This branch code is already in use"),
@@ -185,12 +189,14 @@ async def refresh(
     response: Response,
     crm_refresh: Annotated[Optional[str], Cookie()] = None,
     origin: Annotated[Optional[str], Header()] = None,
+    x_csrf_token: Annotated[Optional[str], Header()] = None,
     db: AsyncSession = Depends(get_db),
 ):
     """API-IAM-014, public: exchanges the rotating refresh cookie for a new access token."""
-    ratelimit.check(f"refresh:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE * 4)
+    await ratelimit.check(f"refresh:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE * 4)
     if origin is not None and origin not in get_settings().CORS_ORIGINS:  # SEC-12
         raise forbidden("Request origin is not allowed", "ORIGIN_DENIED")
+    auth.require_csrf(crm_refresh, x_csrf_token)
     return ok(auth.deliver(response, await auth.rotate(db, id, crm_refresh)))
 
 
@@ -203,6 +209,7 @@ async def logout(id: uuid.UUID, response: Response, user: CurrentUser = Depends(
     auth.log_event(db, "LOGOUT", user.id, branch_id=user.branch_id)
     await db.commit()
     response.delete_cookie(auth.COOKIE, path=auth.COOKIE_PATH)
+    response.delete_cookie(auth.CSRF_COOKIE, path="/")
     return ok({"logged_out": True})
 
 
@@ -221,7 +228,9 @@ async def reset_mfa(
     expect_version(row, payload.row_version, None)
     row.mfa_enabled, row.mfa_secret, row.mfa_last_step = False, None, None
     await auth.revoke(db, UserSession.user_id == row.id)
+    await auth.forget_recovery_codes(db, row.id)
     auth.log_event(db, "MFA_RESET", row.id)
+    await security_alerts.alert(db, "mfa_reset", "Authenticator reset", f"{row.login_email} · {user.user.full_name}", f"/users?open={row.id}")
     await audit.record(db, user, "reset_mfa", "users", row.id, reason=payload.reason)
     await commit(db)
     return ok(await users.read_one(db, user, row))
@@ -258,11 +267,20 @@ async def _new_membership(db: AsyncSession, user: CurrentUser, values: dict[str,
         raise field_error("branch_id", "Branch not found in this workspace", "INVALID_REFERENCE")
     if not branch.active:  # FR-006
         raise field_error("branch_id", "This branch is inactive and cannot receive assignments", "INACTIVE_BRANCH")
+    await _tell_about_role(db, user, values["user_id"], None, values["role"])
+
+
+async def _tell_about_role(db: AsyncSession, user: CurrentUser, member_id: uuid.UUID, before: Optional[str], after: str) -> None:
+    """SEC-24. Role codes, so that both languages read the same."""
+    who = (await db.execute(select(User.login_email).where(User.id == member_id))).scalar_one()
+    await security_alerts.alert(db, "role_change", "Role given or changed", f"{who}: {before or '-'} → {after} · {user.user.full_name}", "/memberships")
 
 
 async def _edit_membership(db: AsyncSession, user: CurrentUser, row: Membership, changes: dict[str, Any]) -> None:
     if row.user_id == user.id:
         raise forbidden("Another administrator must change your own access", "SELF_CHANGE")
+    if changes.get("role", row.role) != row.role:
+        await _tell_about_role(db, user, row.user_id, row.role, changes["role"])
     if changes.get("active") and not row.active:
         branch = (await db.execute(select(Branch).where(Branch.id == row.branch_id))).scalar_one()
         if not branch.active:

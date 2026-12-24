@@ -21,7 +21,7 @@ from app.core.exceptions import conflict, field_error, forbidden, not_found
 from app.models.access import Membership, User
 from app.models.base import utc_now
 from app.models.governance import AuditEvent, Export, RateCard, RetentionRule, TaxCode
-from app.services import audit, retention
+from app.services import audit, retention, security_alerts
 from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, ok
 from app.services.files import new_key, safe_cell
 from app.services.idempotency import IdempotentRoute
@@ -33,7 +33,7 @@ from app.services.storage_service import load_object, store_object
 # ------------------------------------------------------------------ audit events (API-AUD-001 to 004)
 async def _actors(db, user, rows):
     people = await user_names(db, {r.actor_id for r in rows})
-    return [{"actor_name": people.get(r.actor_id)} for r in rows]
+    return [{"actor_name": people.get(r.actor_id, "System")} for r in rows]
 
 
 async def _event_detail(db, user, row, data):
@@ -80,7 +80,7 @@ async def extract_evidence(
     id: uuid.UUID, payload: ExtractRequest, user: CurrentUser = Depends(require_permission("aud", "export")), db: AsyncSession = Depends(get_db)  # noqa: A002
 ):
     """API-AUD-004, BR-AUD-02: write the approved time window to a file. The event anchors the request."""
-    ratelimit.check(f"export:{user.id}", get_settings().EXPORT_RATE_PER_MINUTE)
+    await ratelimit.check(f"export:{user.id}", get_settings().EXPORT_RATE_PER_MINUTE)
     event = await audit_events.fetch(db, user, id)
     grant = await _own_export(db, user, payload.export_id, lock=True)
     if not grant.window_from <= event.created_at < grant.window_to:
@@ -95,7 +95,7 @@ async def extract_evidence(
         for e in events:
             changes = [json.dumps(v, ensure_ascii=False, sort_keys=True) if v else "" for v in (e.before, e.after)]
             out.writerow([safe_cell(c) for c in (
-                e.seq, e.created_at.isoformat(), people.get(e.actor_id), e.role_code, e.action, e.object_ref, e.correlation_id, e.ip_address or "",
+                e.seq, e.created_at.isoformat(), people.get(e.actor_id, "System"), e.role_code, e.action, e.object_ref, e.correlation_id, e.ip_address or "",
                 e.reason or "", *changes, e.row_hash,
             )])
         key = new_key(db, "exports")
@@ -103,6 +103,7 @@ async def extract_evidence(
         grant.file_key, grant.row_count = key, len(events)
         await db.flush()
         await audit.record(db, user, "export", "exports", grant.id, after={"rows": len(events)}, reason=grant.purpose)
+        await security_alerts.exported(db, user.user.full_name, "audit events", len(events))
         await commit(db)
     return ok({**(await audit_events.read_one(db, user, event)), "export_id": str(grant.id), "row_count": grant.row_count})
 

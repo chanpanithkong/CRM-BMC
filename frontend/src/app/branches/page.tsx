@@ -14,6 +14,7 @@ export default function BranchesPage() {
           { key: "branch_code", label: "Branch code", kind: "code", sort: true },
           { key: "city", label: "City", sort: true },
           { key: "discount_limit_pct", label: "Discount limit (%)", kind: "number" },
+          { key: "renewal_notice_days", label: "Days before an agreement ends to prepare its renewal", kind: "number", detail: true },
           { key: "active", label: "Active", kind: "bool" },
           { key: "updated_at", label: "Updated", kind: "datetime", sort: true },
         ],
@@ -22,6 +23,7 @@ export default function BranchesPage() {
           { name: "branch_code", label: "Branch code", only: "create", help: "Up to 10 capital letters or digits. It appears in document numbers and cannot change." },
           { name: "city", label: "City" },
           { name: "discount_limit_pct", label: "Discount limit (%)", type: "decimal", initial: "5", help: "Quotes with a larger discount need approval from a manager who did not work on them." },
+          { name: "renewal_notice_days", label: "Days before an agreement ends to prepare its renewal", type: "number", initial: "30", help: "Between 1 and 365." },
           { name: "active", label: "Active", type: "bool", initial: true },
         ],
       }}

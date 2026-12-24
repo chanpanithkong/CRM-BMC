@@ -1,18 +1,19 @@
 """Quote arithmetic, revisions and expiry (BR-QTE-01, BR-QTE-02, SRS rounding rules)."""
 import uuid
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Iterable, Optional
+from typing import Any, Iterable, Optional
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.core.exceptions import field_error
+from app.core.exceptions import conflict, field_error
 from app.models.access import Branch
 from app.models.base import utc_now
 from app.models.governance import TaxCode
-from app.models.quotes import Quote, QuoteLine
+from app.models.quotes import Acceptance, Quote, QuoteLine
 from app.models.sales import Opportunity
+from app.services import audit
 from app.services.numbering import local_today
 
 SCALE = {"USD": Decimal("0.01"), "KHR": Decimal("1")}
@@ -97,6 +98,25 @@ async def current_revision(db: AsyncSession, opportunity_id: uuid.UUID) -> Optio
     return (await db.execute(stmt)).scalar_one_or_none()
 
 
+async def require_acceptable(db: AsyncSession, quote: Quote) -> None:
+    if quote.status == "EXPIRED" or (quote.status == "ISSUED" and quote.expires < local_today()):
+        raise conflict("QUOTE_EXPIRED", "This quote has expired. Issue a new revision.")
+    if quote.status != "ISSUED":
+        raise conflict("INVALID_STATE", "Only an issued quote can be accepted")
+    current = await current_revision(db, quote.opportunity_id)
+    if current is None or current.id != quote.id:
+        raise conflict("STALE_REVISION", "A newer revision was issued. Only that one can be accepted.")
+
+
+async def accept(db: AsyncSession, actor: Any, quote: Quote, signer: str, evidence_ref: str) -> None:
+    """FR-064, FR-072: the customer's signature against exactly this revision. Caller holds the deal and quote locks, and commits."""
+    await require_acceptable(db, quote)
+    db.add(Acceptance(quote_id=quote.id, signer=signer, evidence_ref=evidence_ref, branch_id=quote.branch_id))
+    quote.status, quote.completed_at, quote.completed_by = "ACCEPTED", utc_now(), actor.id
+    await db.flush()
+    await audit.record(db, actor, "accept", "quotes", quote.id, {"status": "ISSUED"}, {"status": "ACCEPTED", "revision": quote.revision, "evidence_ref": evidence_ref})
+
+
 async def last_revision(db: AsyncSession, opportunity_id: uuid.UUID) -> int:
     return (await db.execute(select(func.max(Quote.revision)).where(Quote.opportunity_id == opportunity_id))).scalar_one() or 0
 
@@ -107,4 +127,4 @@ async def expire(db: AsyncSession) -> int:
         update(Quote).where(Quote.status == "ISSUED", Quote.expires < local_today())
         .values(status="EXPIRED", updated_at=utc_now(), row_version=Quote.row_version + 1)
     )
-    return (await db.execute(stmt, execution_options={"synchronize_session": False})).rowcount
+    return (await db.execute(stmt, execution_options={"synchronize_session": False})).rowcount  # type: ignore[attr-defined]

@@ -1,5 +1,4 @@
 """Daily jobs, once per tenant and local day: retention, audit chain verification, expired technical rows."""
-import logging
 from datetime import timedelta
 
 from sqlalchemy import delete, func, select
@@ -12,11 +11,10 @@ from app.models.access import RefreshToken, Tenant
 from app.models.base import utc_now
 from app.models.platform import BackgroundJobRun, IdempotencyKey
 from app.models.accounts import Hold
-from app.services import audit, quotes, retention
+from app.services import audit, jobs, quotes, renewals, reports, retention
 from app.services.notify import notify_role
 from app.services.numbering import local_today
 
-log = logging.getLogger("crm.jobs")
 BULK = {"synchronize_session": False}
 
 
@@ -47,14 +45,36 @@ async def _review_holds(db) -> str:
     return f"{due} due"
 
 
-JOBS = {"quote_expiry": _expire_quotes, "hold_review": _review_holds, "retention": _retention, "audit_verification": _verify}
+async def _renewals(db) -> str:
+    made, expired = await renewals.daily(db)
+    return f"{made} deals created, {expired} agreements expired"
+
+
+async def _milestones(db) -> str:
+    return f"{await renewals.announce_milestones(db)} announced"
+
+
+async def _reports(db) -> str:
+    sent, withheld = await reports.deliver(db)
+    return f"{sent} sent, {withheld} withheld"
+
+
+JOBS = {
+    "quote_expiry": _expire_quotes, "hold_review": _review_holds, "renewals": _renewals, "milestones": _milestones, "report_delivery": _reports,
+    "retention": _retention, "audit_verification": _verify,
+}
 
 
 async def run_daily_jobs() -> None:
     async with AsyncSessionLocal() as db:
         tenants = (await db.execute(select(Tenant.id).where(Tenant.active))).scalars().all()
     for tenant_id in tenants:
+        async with AsyncSessionLocal() as db:
+            await set_tenant(db, tenant_id)
+            failing, not_due = await jobs.waiting(db)
         for name, job in JOBS.items():
+            if name in not_due:
+                continue
             async with AsyncSessionLocal() as db:
                 await set_tenant(db, tenant_id)
                 run = BackgroundJobRun(job_name=name, run_on=local_today(), status="RUNNING")
@@ -67,6 +87,9 @@ async def run_daily_jobs() -> None:
                     run.summary = await job(db)
                     run.status = "SUCCESS"
                     await db.commit()
-                except Exception:  # noqa: BLE001  rolled back, so the next pass retries it
-                    log.exception("Daily job %s failed", name)
+                except Exception as exc:  # noqa: BLE001  rolled back, so a later pass retries it
                     await db.rollback()
+                    await jobs.failed(tenant_id, name, exc)
+                    continue
+            if name in failing:
+                await jobs.recovered(tenant_id, name)

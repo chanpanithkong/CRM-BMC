@@ -7,10 +7,13 @@ from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
 from app.core.tenancy import TenantContextError
-from app.models.access import User
+from app.models.access import RecoveryCode, User
 from app.models.accounts import Contact, Merge
 from app.models.base import utc_now
 from app.models.integration import Connector, OutboxEvent
+from app.models.platform import JobFailure
+from app.models.quotes import QuoteLink
+from app.services.numbering import local_today
 from app.services.outbox import enqueue, record_receipt
 from tests.conftest import tenant_session
 from tests.test_accounts import merge, new_account, new_contact
@@ -25,6 +28,12 @@ SALES = [
     "tasks", "calls", "meetings", "reminders", "notes", "quotes", "products", "quote-lines", "approvals", "acceptances",
 ]
 PRIVACY = ["preferences", "proofs", "withdrawals", "holds", "privacy-requests"]
+SERVICE = {
+    "marketer": ["campaigns", "segments", "templates", "recipients", "responses"], "agent": ["cases", "queues", "targets", "replies", "escalations"],
+    "manager": ["agreements", "milestones", "renewals", "surveys", "handoffs"],
+    "analyst": ["reports", "subscriptions", "snapshots", "targets-sales", "attributions"],
+}
+WHO = {path: who for who, paths in SERVICE.items() for path in paths}
 
 
 @pytest_asyncio.fixture(scope="module")
@@ -45,7 +54,13 @@ async def examples(people):
     from tests.sales import SIGNED, issued, new_deal, new_quote, quote_act
     await quote_act(people.manager, await new_quote(people, await new_deal(people, "Iso Quote"), "10"), "approve")
     await quote_act(people.seller, await issued(people, await new_deal(people, "Iso Sign")), "accept", **SIGNED)
-    await people.steward.make("/holds", contact_id=a["id"], reason="Isolation", review_on=utc_now().date().isoformat())
+    from tests.test_renewals import active, make_renewal
+    from tests.test_support import late_case
+    await make_renewal(people, (await active(people, "Iso Renew"))["id"])
+    await late_case(people, "Iso Case")
+    report = (await people.analyst.data("/reports"))[0]
+    await people.analyst.make(f"/reports/{report['id']}/snapshot", 200)
+    await people.steward.make("/holds", contact_id=a["id"], reason="Isolation", review_on=local_today().isoformat())
 
 
 # The outsider administers another workspace; the steward there is needed for the M02 screens.
@@ -55,7 +70,9 @@ async def outsiders(people):
     from tests.conftest import OTHER, sign_in
     branch = (await people.outsider.data("/branches"))[0]
     out = {"admin": people.outsider}
-    for key, role in (("steward", rbac.STEWARD), ("seller", rbac.SELLER)):
+    for key, role in (
+        ("steward", rbac.STEWARD), ("seller", rbac.SELLER), ("marketer", rbac.MARKETER), ("agent", rbac.AGENT), ("analyst", rbac.ANALYST), ("manager", rbac.MANAGER),
+    ):
         user = await people.outsider.make("/users", login_email=f"{key}@mekong.test", active=True, full_name=key, password="Welcome2026")
         await people.outsider.make("/memberships", user_id=user["id"], branch_id=branch["id"], role=role)
         c = await sign_in(f"{key}@mekong.test", "Welcome2026", OTHER)
@@ -64,9 +81,9 @@ async def outsiders(people):
     return out
 
 
-@pytest.mark.parametrize("path", RESOURCES + SALES + PRIVACY)
+@pytest.mark.parametrize("path", RESOURCES + SALES + PRIVACY + list(WHO))
 async def test_other_workspace_is_invisible(people, examples, outsiders, path):
-    who = "steward" if path in ("accounts", "sites", "contacts", "channels", "merges", *PRIVACY) else "seller" if path in SALES else "admin"
+    who = WHO.get(path) or ("steward" if path in ("accounts", "sites", "contacts", "channels", "merges", *PRIVACY) else "seller" if path in SALES else "admin")
     insider, outsider = getattr(people, who), outsiders[who]
     row = (await insider.data(f"/{path}?page_size=1"))[0]
     assert (await insider.get(f"/{path}/{row['id']}")).status_code == 200
@@ -79,7 +96,7 @@ async def test_other_workspace_is_invisible(people, examples, outsiders, path):
     assert {**missing, "request_id": 0} == {**error, "request_id": 0}
     theirs = {x["id"] for x in await outsider.data(f"/{path}?page_size=100")}
     assert row["id"] not in theirs
-    if "row_version" in row and path not in ("import-rows", "outbox"):
+    if "row_version" in row and path not in ("import-rows", "outbox", "recipients", "renewals", "handoffs"):
         assert (await outsider.patch(f"/{path}/{row['id']}", {"row_version": row["row_version"]})).status_code == 404
 
 
@@ -114,3 +131,22 @@ async def test_joins_and_subqueries_are_filtered_too(db, people):
         assert not ids & set((await other.execute(stmt)).scalars())
         assert (await other.execute(select(Merge.id))).first() is None
         assert (await other.execute(select(OutboxEvent.id).join(Connector, Connector.id == OutboxEvent.connector_id))).first() is None
+
+
+@pytest.mark.parametrize("model", [QuoteLink, RecoveryCode, JobFailure])
+async def test_records_without_a_screen_are_kept_apart_too(db, people, model):
+    values = {
+        QuoteLink: lambda: {"quote_id": uuid.uuid4(), "token_hash": uuid.uuid4().hex, "expires_at": utc_now()},
+        RecoveryCode: lambda: {"user_id": uuid.UUID(people.seller.user_id), "code_hash": uuid.uuid4().hex},
+        JobFailure: lambda: {"job_name": "isolation", "failures": 1, "last_error": "x", "last_failed_at": utc_now(), "next_attempt_at": utc_now()},
+    }[model]()
+    if model is QuoteLink:
+        values["quote_id"] = uuid.UUID((await people.seller.data("/quotes?page_size=1"))[0]["id"])
+    row = model(**values)
+    db.add(row)
+    await db.flush()
+    assert (await db.execute(select(model.id).where(model.id == row.id))).scalar_one()
+    await db.commit()
+    async with AsyncSessionLocal() as s:
+        other = await tenant_session(s, "mekong")
+        assert (await other.execute(select(model.id).where(model.id == row.id))).first() is None

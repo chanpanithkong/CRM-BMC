@@ -2,7 +2,7 @@
 import uuid
 from typing import Any, Sequence
 
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.accounts import visible_accounts
@@ -33,7 +33,13 @@ def visible_people(user: CurrentUser):
 
 
 def by_contact(model: Any):
-    return lambda stmt, user: stmt.where(model.contact_id.in_(visible_people(user)))
+    """The same people as visible_people, as two plain lists: PostgreSQL can then follow the index of each (NFR-06)."""
+
+    def scope(stmt, user: CurrentUser):
+        mine = select(Contact.id).where(Contact.account_id.in_(visible_accounts(user)))
+        return stmt.where(model.contact_id.in_(union_all(mine, select(Contact.id).where(Contact.merged_into_id.in_(mine)))))
+
+    return scope
 
 
 def as_uuid(name: str, raw: str) -> uuid.UUID:

@@ -7,9 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.accounts import Account, Call, Channel, Contact, Hold
 from app.models.base import utc_now
+from app.models.campaigns import Recipient
 from app.models.platform import Notification
 from app.models.privacy import Preference, PrivacyRequest, Proof, Withdrawal
 from app.models.sales import Conversion, Lead, Meeting, Note, Opportunity, Task
+from app.models.support import Case
+from app.services import support
 from app.services.contacts import lineage
 from app.services.crud import dump
 from app.services.reminders import external_notes
@@ -71,6 +74,8 @@ async def erase_contact(db: AsyncSession, contact_id: uuid.UUID) -> str:
         await db.execute(
             update(Notification).where(Notification.href == f"/tasks?open={task.id}").values(message=task.doc_no), execution_options={"synchronize_session": False}
         )
+    for case in (await db.execute(select(Case).where(Case.contact_id.in_(ids)))).scalars():
+        case.subject, case.notes, case.text_key = ERASED, None, None  # without its key the reply text is unreadable
     converted = select(Conversion.lead_id).where(Conversion.contact_id.in_(ids))
     for lead in (await db.execute(select(Lead).where(or_(Lead.id.in_(converted), Lead.address_hash.in_(hashes))))).scalars():
         lead.prospect_name = lead.channel_address = lead.original_input = ERASED
@@ -87,6 +92,10 @@ async def person_file(db: AsyncSession, contact_id: uuid.UUID) -> dict[str, Any]
         stmt = select(model).where(model.contact_id.in_(ids) if where is None else where).order_by(model.created_at)
         return [dump(r, *fields) for r in (await db.execute(stmt)).scalars()]
 
+    cases = []
+    for case in (await db.execute(select(Case).where(Case.contact_id.in_(ids)).order_by(Case.created_at))).scalars().all():
+        replies = [{"message": support.unseal(case.text_key, r.message), "sent": r.created_at.isoformat()} for r in await support.public_replies(db, case)]
+        cases.append({**dump(case, "doc_no", "subject", "status", "created_at", "resolution_code"), "replies": replies})
     mine = select(Preference.id).join(Channel, Channel.id == Preference.channel_id).where(Channel.contact_id.in_(ids))
     company = select(Contact.account_id).where(Contact.id.in_(ids))
     return {
@@ -101,5 +110,9 @@ async def person_file(db: AsyncSession, contact_id: uuid.UUID) -> dict[str, Any]
         "meetings": await rows(Meeting, "starts", "ends"),
         "tasks": await rows(Task, "doc_no", "subject", "due", "status"),
         "notes": [dump(n, "body", "created_at") for n in await external_notes(db, ids)],
+        "cases": cases,
+        "promotions": await rows(
+            Recipient, "created_at", "sent_at", "delivery_state", where=Recipient.channel_id.in_(select(Channel.id).where(Channel.contact_id.in_(ids)))
+        ),
         "privacy_requests": await rows(PrivacyRequest, "doc_no", "request_type", "status", "doc_date"),
     }

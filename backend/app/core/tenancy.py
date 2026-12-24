@@ -12,6 +12,8 @@ from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import ORMExecuteState, Session, with_loader_criteria
 
+from app.core.context import SYSTEM, request_context
+
 KEY = "tenant_id"
 
 
@@ -25,6 +27,8 @@ class LedgerImmutableError(RuntimeError):
 
 async def set_tenant(db: AsyncSession, tenant_id: Optional[uuid.UUID]) -> None:
     db.info[KEY] = tenant_id
+    if tenant_id is not None and (ctx := request_context.get()) is not SYSTEM:
+        ctx.facts[KEY] = str(tenant_id)
     if tenant_id is not None and db.in_transaction() and db.get_bind().dialect.name == "postgresql":
         await db.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant_id)})
 
@@ -51,7 +55,7 @@ def install(session_cls: type[Session]) -> None:
         if state.is_update or state.is_delete:
             for m in mappers:
                 if issubclass(m.class_, LedgerMixin):
-                    raise LedgerImmutableError(f"{m.class_.__tablename__} is append-only")
+                    raise LedgerImmutableError(f"{m.class_.__tablename__} is append-only")  # type: ignore[attr-defined]
         elif not state.is_select:
             return
         if state.is_column_load or state.is_relationship_load:

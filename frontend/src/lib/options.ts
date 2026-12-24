@@ -108,6 +108,120 @@ export const REQUEST_STATUSES = [
 ];
 export const CONNECTOR_PURPOSES = [
   { value: "BILLING", label: "Billing: receives won deals" },
+  { value: "ENQUIRIES", label: "Website form: sends new leads" },
+  { value: "MESSAGES", label: "Message service: reports delivery" },
   { value: "OTHER", label: "Other" },
 ];
+export const CAMPAIGN_STATUSES = [
+  { value: "DRAFT", label: "Draft" },
+  { value: "SCHEDULED", label: "Scheduled" },
+  { value: "RUNNING", label: "Running" },
+  { value: "COMPLETED", label: "Completed" },
+];
+export const DELIVERY_STATES = [
+  { value: "PENDING", label: "Pending" },
+  { value: "SENT", label: "Sent" },
+  { value: "DELIVERED", label: "Delivered" },
+  { value: "BOUNCED", label: "Bounced" },
+  { value: "FAILED", label: "Failed" },
+  { value: "SUPPRESSED", label: "Suppressed" },
+  { value: "STOPPED", label: "Stopped" },
+];
+export const RESPONSE_OUTCOMES = [
+  { value: "DELIVERED", label: "Delivered" },
+  { value: "BOUNCED", label: "Bounced" },
+  { value: "OPENED", label: "Opened" },
+  { value: "CLICKED", label: "Clicked" },
+];
+export const HELD_BACK = [
+  { value: "NO_PERMISSION", label: "No permission any more" },
+  { value: "ADDRESS_NOT_USABLE", label: "The address changed or was refused" },
+  { value: "STOPPED", label: "The campaign was stopped" },
+  { value: "UNSUPPORTED_MEDIUM", label: "The message service does not carry this medium" },
+  { value: "UNCERTAIN", label: "Sending was interrupted, so it was not repeated" },
+  { value: "NO_ADDRESS", label: "No verified address that accepts service messages" },
+  { value: "TOO_LATE", label: "The message waited too long" },
+  { value: "REOPENED", label: "The case was reopened first" },
+];
+export const SEGMENT_FIELDS = [
+  { value: "province", label: "Province" },
+  { value: "account_id", label: "Account" },
+  { value: "preferred_language", label: "Preferred language" },
+  { value: "medium", label: "Medium" },
+  { value: "deal_status", label: "Has a deal that is" },
+];
+export const PRIORITIES = [
+  { value: "LOW", label: "Low" },
+  { value: "NORMAL", label: "Normal" },
+  { value: "HIGH", label: "High" },
+  { value: "URGENT", label: "Urgent" },
+];
+export const CASE_STATUSES = [
+  { value: "OPEN", label: "Open" },
+  { value: "RESOLVED", label: "Resolved" },
+  { value: "CLOSED", label: "Closed" },
+];
+export const RESOLUTIONS = [
+  { value: "SOLVED", label: "Solved" },
+  { value: "WORKAROUND", label: "Solved another way" },
+  { value: "DUPLICATE", label: "Handled in another case" },
+  { value: "NO_FAULT", label: "No fault found" },
+  { value: "WITHDRAWN", label: "Withdrawn by the customer" },
+];
+export const REPLY_VISIBILITIES = [
+  { value: "PUBLIC", label: "Public" },
+  { value: "PRIVATE", label: "Private" },
+];
+export const AGREEMENT_STATUSES = [
+  { value: "DRAFT", label: "Draft" },
+  { value: "ACTIVE", label: "Active" },
+  { value: "EXPIRED", label: "Expired" },
+];
+export const RATINGS = [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: "★".repeat(n) + "☆".repeat(5 - n) }));
+export const METRICS = [
+  { value: "LEAD_CONVERSION", label: "Lead conversion" },
+  { value: "ROUTING_BACKLOG", label: "Routing backlog" },
+  { value: "OPEN_PIPELINE", label: "Open pipeline" },
+  { value: "WEIGHTED_PIPELINE", label: "Weighted pipeline" },
+  { value: "WIN_RATE", label: "Win rate" },
+  { value: "LOST_OPPORTUNITIES", label: "Lost opportunities" },
+  { value: "OVERDUE_WORK", label: "Overdue work" },
+  { value: "QUOTE_EXPOSURE", label: "Quote exposure" },
+  { value: "SUPPRESSION", label: "Suppression" },
+  { value: "CAMPAIGN_DELIVERY", label: "Campaign delivery" },
+  { value: "CASE_RESPONSE", label: "Case response" },
+  { value: "ESCALATION_LOAD", label: "Escalation load" },
+  { value: "RENEWAL_EXPOSURE", label: "Renewal exposure" },
+  { value: "SURVEY_SCORE", label: "Survey score" },
+  { value: "IMPORT_ERRORS", label: "Import errors" },
+  { value: "PRIVILEGED_CHANGES", label: "Privileged changes" },
+  { value: "QUOTA_ATTAINMENT", label: "Quota attainment" },
+];
+export const PERIODS = [
+  { value: "ALL", label: "All time" },
+  { value: "THIS_MONTH", label: "This month" },
+  { value: "LAST_MONTH", label: "Last month" },
+  { value: "THIS_QUARTER", label: "This quarter" },
+  { value: "THIS_YEAR", label: "This year" },
+  { value: "LAST_30_DAYS", label: "Last 30 days" },
+  { value: "CUSTOM", label: "Chosen dates" },
+];
+export const CADENCES = [
+  { value: "DAILY", label: "Every day" },
+  { value: "WEEKLY", label: "Every week" },
+  { value: "MONTHLY", label: "Every month" },
+];
 export const labelIn = (list: { value: string; label: string }[], value: string) => list.find((o) => o.value === value)?.label ?? value;
+export const JOB_NAMES = [
+  { value: "reminders", label: "Reminders" },
+  { value: "campaigns", label: "Campaigns" },
+  { value: "support", label: "Support deadlines and replies" },
+  { value: "connectors", label: "Deliveries to connectors" },
+  { value: "quote_expiry", label: "Expired quotes" },
+  { value: "hold_review", label: "Legal holds to review" },
+  { value: "renewals", label: "Renewals" },
+  { value: "milestones", label: "Milestones" },
+  { value: "report_delivery", label: "Report subscriptions" },
+  { value: "retention", label: "Retention rules" },
+  { value: "audit_verification", label: "Audit trail check" },
+];

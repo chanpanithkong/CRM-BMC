@@ -77,54 +77,54 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 | FR-070 | M | M06 | Approvals controls | API-QTE-020 | UI-QTE-04 | AC-070 AT-070 | done | `test_quote_revisions.py`. |
 | FR-071 | M | M06 | Acceptances integrity | API-QTE-023 | UI-QTE-05 | AC-071 AT-071 ; TS-042 | done | `test_quote_revisions.py`. |
 | FR-072 | M | M06 | Acceptances controls | API-QTE-022 | UI-QTE-05 | AC-072 AT-072 | done | `test_quote_revisions.py`. |
-| FR-073 | M | M07 | Preferences • withdraw | API-CNS-005 | UI-CNS-01 | AC-073 AT-073 ; TS-043 | partial | `test_preferences.py`. `services/consent.allowed` decides per address and purpose, and is tested directly. The sending queue that must call it before each message arrives with M08 (Phase 4). |
+| FR-073 | M | M07 | Preferences • withdraw | API-CNS-005 | UI-CNS-01 | AC-073 AT-073 ; TS-043 | done | `test_preferences.py`, `test_campaigns.py`. The sending queue asks `services/consent.allowed` right before each message. |
 | FR-074 | M | M07 | Preferences • redact | API-CNS-006 | UI-CNS-01 | AC-074 AT-074 ; TS-044 | done | `test_preferences.py`. |
 | FR-075 | M | M07 | Preferences integrity | API-CNS-002 | UI-CNS-01 | AC-075 AT-075 | done | `test_preferences.py`. |
 | FR-076 | M | M07 | Preferences controls | API-CNS-001 | UI-CNS-01 | AC-076 AT-076 | done | `test_preferences.py`. |
 | FR-077 | M | M07 | Proofs integrity | API-CNS-009 | UI-CNS-02 | AC-077 AT-077 | done | `test_preferences.py`. |
 | FR-078 | M | M07 | Proofs controls | API-CNS-008 | UI-CNS-02 | AC-078 AT-078 | done | `test_preferences.py`. |
 | FR-079 | M | M07 | Withdrawals integrity | API-CNS-012 | UI-CNS-03 | AC-079 AT-079 ; TS-047 | done | `test_preferences.py`. |
-| FR-080 | M | M07 | Withdrawals controls | API-CNS-011 | UI-CNS-03 | AC-080 AT-080 | partial | `test_preferences.py`. `services/consent.allowed` decides per address and purpose, and is tested directly. The sending queue that must call it before each message arrives with M08 (Phase 4). |
+| FR-080 | M | M07 | Withdrawals controls | API-CNS-011 | UI-CNS-03 | AC-080 AT-080 | done | `test_preferences.py`, `test_campaigns.py`. The sending queue asks `services/consent.allowed` right before each message. |
 | FR-081 | M | M07 | Holds integrity | API-CNS-014 | UI-CNS-04 | AC-081 AT-081 | done | `test_preferences.py`. |
 | FR-082 | M | M07 | Holds controls | API-CNS-013 | UI-CNS-04 | AC-082 AT-082 | done | `test_preferences.py`. |
 | FR-083 | M | M07 | Privacy requests integrity | API-CNS-019 | UI-CNS-05 | AC-083 AT-083 | done | `test_preferences.py`. |
 | FR-084 | M | M07 | Privacy requests controls | API-CNS-018 | UI-CNS-05 | AC-084 AT-084 | done | `test_preferences.py`. |
-| FR-085 | M | M08 | Campaigns • launch | API-MKT-005 | UI-MKT-01 | AC-085 AT-085 ; TS-050 | todo | |
-| FR-086 | M | M08 | Campaigns • schedule | API-MKT-006 | UI-MKT-01 | AC-086 AT-086 ; TS-051 | todo | |
-| FR-087 | M | M08 | Campaigns integrity | API-MKT-002 | UI-MKT-01 | AC-087 AT-087 | todo | |
-| FR-088 | M | M08 | Campaigns controls | API-MKT-001 | UI-MKT-01 | AC-088 AT-088 | todo | |
-| FR-089 | M | M08 | Segments integrity | API-MKT-010 | UI-MKT-02 | AC-089 AT-089 | todo | |
-| FR-090 | M | M08 | Segments controls | API-MKT-009 | UI-MKT-02 | AC-090 AT-090 | todo | |
-| FR-091 | M | M08 | Templates integrity | API-MKT-015 | UI-MKT-03 | AC-091 AT-091 | todo | |
-| FR-092 | M | M08 | Templates controls | API-MKT-014 | UI-MKT-03 | AC-092 AT-092 | todo | |
-| FR-093 | M | M08 | Recipients integrity | API-MKT-020 | UI-MKT-04 | AC-093 AT-093 ; TS-055 | todo | |
-| FR-094 | M | M08 | Recipients controls | API-MKT-019 | UI-MKT-04 | AC-094 AT-094 | todo | |
-| FR-095 | M | M08 | Responses integrity | API-MKT-023 | UI-MKT-05 | AC-095 AT-095 ; TS-056 | todo | |
-| FR-096 | M | M08 | Responses controls | API-MKT-022 | UI-MKT-05 | AC-096 AT-096 | todo | |
-| FR-097 | M | M09 | Support • escalate | API-SUP-005 | UI-SUP-01 | AC-097 AT-097 ; TS-057 | todo | |
-| FR-098 | M | M09 | Support • resolve | API-SUP-006 | UI-SUP-01 | AC-098 AT-098 ; TS-058 | todo | |
-| FR-099 | M | M09 | Cases integrity | API-SUP-002 | UI-SUP-01 | AC-099 AT-099 | todo | |
-| FR-100 | M | M09 | Cases controls | API-SUP-001 | UI-SUP-01 | AC-100 AT-100 | todo | |
-| FR-101 | M | M09 | Queues integrity | API-SUP-011 | UI-SUP-02 | AC-101 AT-101 | todo | |
-| FR-102 | M | M09 | Queues controls | API-SUP-010 | UI-SUP-02 | AC-102 AT-102 | todo | |
-| FR-103 | M | M09 | Targets integrity | API-SUP-016 | UI-SUP-03 | AC-103 AT-103 | todo | |
-| FR-104 | M | M09 | Targets controls | API-SUP-015 | UI-SUP-03 | AC-104 AT-104 | todo | |
-| FR-105 | M | M09 | Replies integrity | API-SUP-021 | UI-SUP-04 | AC-105 AT-105 | todo | |
-| FR-106 | M | M09 | Replies controls | API-SUP-020 | UI-SUP-04 | AC-106 AT-106 | todo | |
-| FR-107 | M | M09 | Escalations integrity | API-SUP-024 | UI-SUP-05 | AC-107 AT-107 ; TS-063 | todo | |
-| FR-108 | M | M09 | Escalations controls | API-SUP-023 | UI-SUP-05 | AC-108 AT-108 | todo | |
-| FR-109 | M | M10 | Renewals • renew | API-REN-005 | UI-REN-01 | AC-109 AT-109 ; TS-064 | todo | |
-| FR-110 | M | M10 | Renewals • activate | API-REN-006 | UI-REN-01 | AC-110 AT-110 ; TS-065 | todo | |
-| FR-111 | M | M10 | Agreements integrity | API-REN-002 | UI-REN-01 | AC-111 AT-111 | todo | |
-| FR-112 | M | M10 | Agreements controls | API-REN-001 | UI-REN-01 | AC-112 AT-112 | todo | |
-| FR-113 | M | M10 | Milestones integrity | API-REN-009 | UI-REN-02 | AC-113 AT-113 | todo | |
-| FR-114 | M | M10 | Milestones controls | API-REN-008 | UI-REN-02 | AC-114 AT-114 | todo | |
-| FR-115 | M | M10 | Renewals integrity | API-REN-014 | UI-REN-03 | AC-115 AT-115 ; TS-068 | todo | |
-| FR-116 | M | M10 | Renewals controls | API-REN-013 | UI-REN-03 | AC-116 AT-116 | todo | |
-| FR-117 | M | M10 | Surveys integrity | API-REN-017 | UI-REN-04 | AC-117 AT-117 | todo | |
-| FR-118 | M | M10 | Surveys controls | API-REN-016 | UI-REN-04 | AC-118 AT-118 | todo | |
-| FR-119 | M | M10 | Handoffs integrity | API-REN-022 | UI-REN-05 | AC-119 AT-119 ; TS-070 | todo | |
-| FR-120 | M | M10 | Handoffs controls | API-REN-021 | UI-REN-05 | AC-120 AT-120 | todo | |
+| FR-085 | M | M08 | Campaigns • launch | API-MKT-005 | UI-MKT-01 | AC-085 AT-085 ; TS-050 | done | `test_campaigns.py`. Permission is checked again for each message just before it is sent. |
+| FR-086 | M | M08 | Campaigns • schedule | API-MKT-006 | UI-MKT-01 | AC-086 AT-086 ; TS-051 | done | `test_campaigns.py`. One message per address; the scheduling answer lists duplicates and people without permission. |
+| FR-087 | M | M08 | Campaigns integrity | API-MKT-002 | UI-MKT-01 | AC-087 AT-087 | done | `test_campaigns.py`. |
+| FR-088 | M | M08 | Campaigns controls | API-MKT-001 | UI-MKT-01 | AC-088 AT-088 | done | `test_campaigns.py`. Nothing leaves before the launch time. |
+| FR-089 | M | M08 | Segments integrity | API-MKT-010 | UI-MKT-02 | AC-089 AT-089 | done | `test_campaigns.py`. |
+| FR-090 | M | M08 | Segments controls | API-MKT-009 | UI-MKT-02 | AC-090 AT-090 | done | `test_campaigns.py`. Fields: province, account, language, medium, deal status. |
+| FR-091 | M | M08 | Templates integrity | API-MKT-015 | UI-MKT-03 | AC-091 AT-091 | done | `test_campaigns.py`. |
+| FR-092 | M | M08 | Templates controls | API-MKT-014 | UI-MKT-03 | AC-092 AT-092 | done | `test_campaigns.py`. Checked when saving and again when scheduling. |
+| FR-093 | M | M08 | Recipients integrity | API-MKT-020 | UI-MKT-04 | AC-093 AT-093 ; TS-055 | done | `test_campaigns.py`. `test_isolation.py`. |
+| FR-094 | M | M08 | Recipients controls | API-MKT-019 | UI-MKT-04 | AC-094 AT-094 | done | `test_campaigns.py`. |
+| FR-095 | M | M08 | Responses integrity | API-MKT-023 | UI-MKT-05 | AC-095 AT-095 ; TS-056 | done | `test_campaigns.py`. `test_isolation.py`. |
+| FR-096 | M | M08 | Responses controls | API-MKT-022 | UI-MKT-05 | AC-096 AT-096 | done | `test_campaigns.py`. Unique event key per recipient. |
+| FR-097 | M | M09 | Support • escalate | API-SUP-005 | UI-SUP-01 | AC-097 AT-097 ; TS-057 | done | `test_support.py`. A private note does not stop the clock. |
+| FR-098 | M | M09 | Support • resolve | API-SUP-006 | UI-SUP-01 | AC-098 AT-098 ; TS-058 | done | `test_support.py`. A retry sends no second message. |
+| FR-099 | M | M09 | Cases integrity | API-SUP-002 | UI-SUP-01 | AC-099 AT-099 | done | `test_support.py`. |
+| FR-100 | M | M09 | Cases controls | API-SUP-001 | UI-SUP-01 | AC-100 AT-100 | done | `test_support.py`. |
+| FR-101 | M | M09 | Queues integrity | API-SUP-011 | UI-SUP-02 | AC-101 AT-101 | done | `test_support.py`. |
+| FR-102 | M | M09 | Queues controls | API-SUP-010 | UI-SUP-02 | AC-102 AT-102 | done | `test_support.py`. The case stays visible as unassigned and managers are told. |
+| FR-103 | M | M09 | Targets integrity | API-SUP-016 | UI-SUP-03 | AC-103 AT-103 | done | `test_support.py`. |
+| FR-104 | M | M09 | Targets controls | API-SUP-015 | UI-SUP-03 | AC-104 AT-104 | done | `test_support.py`. Minutes run day and night. |
+| FR-105 | M | M09 | Replies integrity | API-SUP-021 | UI-SUP-04 | AC-105 AT-105 | done | `test_support.py`. |
+| FR-106 | M | M09 | Replies controls | API-SUP-020 | UI-SUP-04 | AC-106 AT-106 | done | `test_support.py`. Private notes are never queued. |
+| FR-107 | M | M09 | Escalations integrity | API-SUP-024 | UI-SUP-05 | AC-107 AT-107 ; TS-063 | done | `test_support.py`. `test_isolation.py`. |
+| FR-108 | M | M09 | Escalations controls | API-SUP-023 | UI-SUP-05 | AC-108 AT-108 | done | `test_support.py`. One record per case and level, at most 3 levels. |
+| FR-109 | M | M10 | Renewals • renew | API-REN-005 | UI-REN-01 | AC-109 AT-109 ; TS-064 | done | `test_renewals.py`. A daily job and the button share one path, so a cycle has one deal. |
+| FR-110 | M | M10 | Renewals • activate | API-REN-006 | UI-REN-01 | AC-110 AT-110 ; TS-065 | done | `test_renewals.py`. Also opens the onboarding case. |
+| FR-111 | M | M10 | Agreements integrity | API-REN-002 | UI-REN-01 | AC-111 AT-111 | done | `test_renewals.py`. |
+| FR-112 | M | M10 | Agreements controls | API-REN-001 | UI-REN-01 | AC-112 AT-112 | done | `test_renewals.py`. The amount is entered, not taken from the forecast. |
+| FR-113 | M | M10 | Milestones integrity | API-REN-009 | UI-REN-02 | AC-113 AT-113 | done | `test_renewals.py`. |
+| FR-114 | M | M10 | Milestones controls | API-REN-008 | UI-REN-02 | AC-114 AT-114 | done | `test_renewals.py`. The owner is told once per date. |
+| FR-115 | M | M10 | Renewals integrity | API-REN-014 | UI-REN-03 | AC-115 AT-115 ; TS-068 | done | `test_renewals.py`. Also `test_isolation.py`. |
+| FR-116 | M | M10 | Renewals controls | API-REN-013 | UI-REN-03 | AC-116 AT-116 | done | `test_renewals.py`. |
+| FR-117 | M | M10 | Surveys integrity | API-REN-017 | UI-REN-04 | AC-117 AT-117 | done | `test_renewals.py`. |
+| FR-118 | M | M10 | Surveys controls | API-REN-016 | UI-REN-04 | AC-118 AT-118 | done | `test_renewals.py`. |
+| FR-119 | M | M10 | Handoffs integrity | API-REN-022 | UI-REN-05 | AC-119 AT-119 ; TS-070 | done | `test_renewals.py`. Also `test_isolation.py`. |
+| FR-120 | M | M10 | Handoffs controls | API-REN-021 | UI-REN-05 | AC-120 AT-120 | done | `test_renewals.py`. Acknowledged on the onboarding case. |
 | FR-121 | M | M11 | Integration • commit | API-INT-005 | UI-INT-01 | AC-121 AT-121 ; TS-071 | done | `test_integration.py`. CSV only. Files are uploaded first through an added `/files` endpoint. |
 | FR-122 | M | M11 | Integration • validate | API-INT-006 | UI-INT-01 | AC-122 AT-122 ; TS-072 | done | `test_integration.py`. |
 | FR-123 | M | M11 | Imports integrity | API-INT-002 | UI-INT-01 | AC-123 AT-123 | done | `test_integration.py`. |
@@ -133,9 +133,9 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 | FR-126 | M | M11 | Import rows controls | API-INT-008 | UI-INT-02 | AC-126 AT-126 | done | `test_integration.py`. |
 | FR-127 | M | M11 | Connectors integrity | API-INT-012 | UI-INT-03 | AC-127 AT-127 | done | `test_integration.py`. |
 | FR-128 | M | M11 | Connectors controls | API-INT-011 | UI-INT-03 | AC-128 AT-128 | done | `test_integration.py`. |
-| FR-129 | M | M11 | Outbox integrity | API-INT-017 | UI-INT-04 | AC-129 AT-129 ; TS-076 | done | `test_integration.py`. The outbox records and retries; no provider transport is connected yet (open decision OD-06). |
+| FR-129 | M | M11 | Outbox integrity | API-INT-017 | UI-INT-04 | AC-129 AT-129 ; TS-076 | done | `test_integration.py`. Also `test_exchange.py`: won deals are delivered to a billing connector, signed and retried. |
 | FR-130 | M | M11 | Outbox controls | API-INT-016 | UI-INT-04 | AC-130 AT-130 | done | `test_integration.py`. |
-| FR-131 | M | M11 | Receipts integrity | API-INT-020 | UI-INT-05 | AC-131 AT-131 ; TS-077 | done | `test_integration.py`. Recorded by a service function; no public callback endpoint until a provider is chosen (OD-06). |
+| FR-131 | M | M11 | Receipts integrity | API-INT-020 | UI-INT-05 | AC-131 AT-131 ; TS-077 | done | `test_integration.py`. Also `test_exchange.py`: signed public callback endpoint. |
 | FR-132 | M | M11 | Receipts controls | API-INT-019 | UI-INT-05 | AC-132 AT-132 | done | `test_integration.py`. |
 | FR-133 | M | M12 | Governance • inspect | API-AUD-003 | UI-AUD-01 | AC-133 AT-133 ; TS-078 | done | `test_governance.py`. |
 | FR-134 | M | M12 | Governance • export | API-AUD-004 | UI-AUD-01 | AC-134 AT-134 ; TS-079 | done | `test_governance.py`. Needs an approval by an administrator for a named auditor and time window. |
@@ -149,25 +149,24 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 | FR-142 | M | M12 | Tax codes controls | API-AUD-015 | UI-AUD-04 | AC-142 AT-142 | done | `test_governance.py`. |
 | FR-143 | M | M12 | Retention rules integrity | API-AUD-021 | UI-AUD-05 | AC-143 AT-143 | done | `test_governance.py`. Daily job inside the API process; `calls` and `holds` tables exist early for this and for merges. |
 | FR-144 | M | M12 | Retention rules controls | API-AUD-020 | UI-AUD-05 | AC-144 AT-144 | done | `test_governance.py`. |
-| FR-145 | M | M13 | Analytics • run | API-RPT-005 | UI-RPT-01 | AC-145 AT-145 ; TS-085 | todo | |
-| FR-146 | M | M13 | Analytics • snapshot | API-RPT-006 | UI-RPT-01 | AC-146 AT-146 ; TS-086 | todo | |
-| FR-147 | M | M13 | Reports integrity | API-RPT-002 | UI-RPT-01 | AC-147 AT-147 | todo | |
-| FR-148 | M | M13 | Reports controls | API-RPT-001 | UI-RPT-01 | AC-148 AT-148 | todo | |
-| FR-149 | M | M13 | Subscriptions integrity | API-RPT-009 | UI-RPT-02 | AC-149 AT-149 | todo | |
-| FR-150 | M | M13 | Subscriptions controls | API-RPT-008 | UI-RPT-02 | AC-150 AT-150 | todo | |
-| FR-151 | M | M13 | Snapshots integrity | API-RPT-014 | UI-RPT-03 | AC-151 AT-151 ; TS-089 | todo | |
-| FR-152 | M | M13 | Snapshots controls | API-RPT-013 | UI-RPT-03 | AC-152 AT-152 | todo | |
-| FR-153 | M | M13 | Targets sales integrity | API-RPT-016 | UI-RPT-04 | AC-153 AT-153 | todo | |
-| FR-154 | M | M13 | Targets sales controls | API-RPT-015 | UI-RPT-04 | AC-154 AT-154 | todo | |
-| FR-155 | M | M13 | Attributions integrity | API-RPT-021 | UI-RPT-05 | AC-155 AT-155 | todo | |
-| FR-156 | M | M13 | Attributions controls | API-RPT-020 | UI-RPT-05 | AC-156 AT-156 | todo | |
+| FR-145 | M | M13 | Analytics • run | API-RPT-005 | UI-RPT-01 | AC-145 AT-145 ; TS-085 | done | `test_analytics.py`. 17 measures; totals per currency. |
+| FR-146 | M | M13 | Analytics • snapshot | API-RPT-006 | UI-RPT-01 | AC-146 AT-146 ; TS-086 | done | `test_analytics.py`. Figures are stored, not recalculated. |
+| FR-147 | M | M13 | Reports integrity | API-RPT-002 | UI-RPT-01 | AC-147 AT-147 | done | `test_analytics.py`. |
+| FR-148 | M | M13 | Reports controls | API-RPT-001 | UI-RPT-01 | AC-148 AT-148 | done | `test_analytics.py`. Figures and the records behind them use the same scope. |
+| FR-149 | M | M13 | Subscriptions integrity | API-RPT-009 | UI-RPT-02 | AC-149 AT-149 | done | `test_analytics.py`. |
+| FR-150 | M | M13 | Subscriptions controls | API-RPT-008 | UI-RPT-02 | AC-150 AT-150 | done | `test_analytics.py`. Lost access stops the delivery. |
+| FR-151 | M | M13 | Snapshots integrity | API-RPT-014 | UI-RPT-03 | AC-151 AT-151 ; TS-089 | done | `test_analytics.py`. |
+| FR-152 | M | M13 | Snapshots controls | API-RPT-013 | UI-RPT-03 | AC-152 AT-152 | done | `test_analytics.py`. |
+| FR-153 | M | M13 | Targets sales integrity | API-RPT-016 | UI-RPT-04 | AC-153 AT-153 | done | `test_analytics.py`. |
+| FR-154 | M | M13 | Targets sales controls | API-RPT-015 | UI-RPT-04 | AC-154 AT-154 | done | `test_analytics.py`. One quota per seller, currency and month. |
+| FR-155 | M | M13 | Attributions integrity | API-RPT-021 | UI-RPT-05 | AC-155 AT-155 | done | `test_analytics.py`. |
+| FR-156 | M | M13 | Attributions controls | API-RPT-020 | UI-RPT-05 | AC-156 AT-156 | done | `test_analytics.py`. Total credit per deal is at most 100%. |
 
 ## Phase 1 notes (choices made where the SRS left room)
 - **Tenant isolation** is enforced twice: an ORM filter that refuses queries without a tenant, and forced PostgreSQL row-level security for the API's own database role. `tenants` itself has no row security; the API role can only read it.
 - **Lists** use `page` / `page_size` (at most 100) rather than cursors.
 - **Added endpoints**: file upload, channel lookup and reveal, contact CSV export, rejected-rows CSV, authenticator reset, dashboard and notifications.
-- **Sign-in and API rate limits** are counted in memory, so the API runs as one worker. Move them to a shared store before adding workers.
-- **Not in this phase**: provider delivery and callbacks (OD-06), authenticator recovery codes, and every requirement still marked `todo`.
+- **Sign-in and API rate limits** are shared through Redis when `REDIS_URL` is set (Docker sets it), and counted in memory otherwise.
 
 ## Phase 2 notes (choices made where the SRS left room)
 - **Scope**: sellers see leads, deals and tasks assigned to them, and activity of their accounts' contacts; managers see their branch. Sellers assign work only to themselves.
@@ -200,4 +199,68 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 
 **Added endpoints**: tax choices, new revision and customer copy for quotes; removing a quote line; releasing a hold; downloading a data file.
 
-**Not in this phase**: signed public links for customers to accept online (SEC-30). Staff record the acceptance with its evidence.
+## Phase 4 notes (choices made where the SRS left room)
+**Sending**
+- **Message service (OD-06)** is a setting: `simulate` in development (recorded as sent, nothing leaves the computer), `off` in production until one is chosen, or `smtp` for email. Simulating is refused in production.
+- **At most once**: a message is claimed before it is sent. If a send is interrupted and may have gone out, it is recorded as failed and not repeated.
+- **Delivered** is only recorded when the service reports it. Plain SMTP reports refusals, not arrival, and has no opens or clicks; those need a provider with callbacks.
+
+**Campaigns**
+- One recipient per address, even when contacts share it. The subject, text and recipients are fixed when scheduling; only the launch time and notes can change after that.
+- A campaign missed by more than 24 hours waits for someone to launch it by hand.
+- Every promotion names its sender and carries a link to stop. The link opens a public page and changes nothing until the button is pressed, because mail scanners open links too.
+
+**Support**
+- Deadlines count elapsed time, day and night. Each missed interval adds a level, up to 3.
+- Case messages that waited more than 24 hours are not sent.
+- Reply text is encrypted with a key per case. Erasing the contact destroys the key.
+- Managers can read cases but not open them (section 16.4).
+
+**Renewals**
+- The notice period is set per branch, 30 days by default. The renewal deal is created once per agreement and end date.
+- If no active seller or contact is left, managers are told instead.
+
+## Phase 5 notes (choices made where the SRS left room)
+- **Running** a report needs view permission only; saving, changing and snapshots need update. A seller's figures cover their own work.
+- **Currencies** are never added together. The exchange rate is shown for information.
+- **Privileged changes** can be read by the administrator, audit reviewer, sales manager and business analyst.
+- **Analysts** see deal and campaign numbers when giving credit, not customer names.
+- **Scheduled jobs** appear in the audit trail as "System".
+- **Subscriptions** deliver a snapshot and a notification inside the app, not an email attachment.
+
+## Security, integration and operations
+Added after phase 5. Tests are in `test_exchange.py` and `test_operations.py` unless named.
+
+| Area | Built | Requirements |
+|---|---|---|
+| Website enquiries become leads | Signed, checked for source and external key, no duplicates | INT-01 |
+| Billing hand-off | One signed event per won deal, retried, confirmed by event number; card data refused | INT-03, SEC-31 |
+| Provider callbacks | Signature and time checked before a receipt is recorded | INT-05 |
+| Customer accepts online | Random link that expires, limited per address, time and address logged | SEC-30 |
+| Sign-in | Ten recovery codes, session limit, second check on refresh | SEC-02, 04, 12 |
+| Browser | Content policy with one-time codes, no framing, no server names | SEC-13, 14 |
+| Files | ClamAV scan before use; refused while the scanner is down | SEC-22 |
+| Alerts to administrators | Repeated failed sign-ins, role changes, authenticator resets, large exports, broken audit chain | SEC-23, 24 |
+| Field keys | Can be replaced without stopping (`python -m app.cli reencrypt`) | SEC-16 |
+| Limits | Shared between API processes through Redis | SEC-19 |
+| Jobs | Three tries with growing waits, then an alert; shown on the Jobs page | NFR-16 |
+| Backups | Encrypted daily copy, continuous log copy, 35 daily and 12 monthly, automatic restore test | NFR-12, 13, 40, 41, SEC-18 |
+| Monitoring | JSON logs with request number, Prometheus figures and alert rules, health checks | NFR-38, 39, 45 |
+| Containers | Pinned versions, normal users, read-only where possible | NFR-42, SEC-28 |
+| Build checks (CI) | Tests on SQLite and PostgreSQL, ruff, mypy, ESLint, Vitest, vulnerability and secret scans | NFR-20, SEC-25, 26 |
+
+## Speed
+Lists stop counting at 10,000 and show "10,000+"; older records are reached with a search or filter.
+@@SPEED@@
+
+## Choices and limits
+- Backups stay on the same server until `BACKUP_REMOTE` points to storage elsewhere. The two-person approval for a restore (SEC-18) is a written procedure, not enforced by the software.
+- The audit trail is copied into the encrypted backups. It is write-once only if object lock is turned on at that storage (SEC-23).
+- Prometheus evaluates the alert rules, but sending them by email or chat needs an Alertmanager.
+- The search indexes need `ILIKE` marked as leakproof, because of row-level security. Migrations do this when the database owner is allowed to; otherwise searches still work, but slowly.
+
+## Not built or not checked
+- A real mail provider and a real billing system: neither is chosen (OD-06). The connectors were tested against a test receiver.
+- Support deadlines in business hours; they count elapsed time.
+- Safari, Firefox and real phones; the full 30-minute load run on server hardware.
+- Penetration test, native Khmer review, user acceptance and legal advice need people outside development.

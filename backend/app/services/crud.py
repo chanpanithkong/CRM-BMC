@@ -4,6 +4,7 @@ A module describes a resource and supplies its rules as hooks; this file owns pa
 scoping, optimistic locking, duplicate handling, auditing and masking.
 """
 import inspect
+import json
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -11,6 +12,8 @@ from decimal import Decimal
 from typing import Annotated, Any, Awaitable, Callable, Optional, Sequence
 
 from fastapi import APIRouter, Depends, Header, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import Boolean, Select, Uuid, func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -47,8 +50,18 @@ def _aware(v: datetime) -> datetime:
 UtcDatetime = Annotated[datetime, AfterValidator(_aware)]
 
 
+MAX_COUNTED = 10_000
+
+
 def ok(data: Any, **meta: int) -> dict[str, Any]:
     return {"success": True, "data": data, **({"meta": meta} if meta else {})}
+
+
+class ReadyJSON(JSONResponse):
+    """For lists: the rows are JSON-ready already, so FastAPI need not inspect every value again (a third of the work per request)."""
+
+    def render(self, content: Any) -> bytes:
+        return json.dumps(content, ensure_ascii=False, allow_nan=False, separators=(",", ":"), default=jsonable_encoder).encode()
 
 
 def plain(value: Any) -> Any:
@@ -170,9 +183,20 @@ def like(text: str) -> str:
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
+async def count_some(db: AsyncSession, stmt: Select) -> tuple[int, bool]:
+    """Counting stops early: an exact number over hundreds of thousands of rows costs more than showing a page (NFR-07)."""
+    found = (await db.execute(select(func.count()).select_from(stmt.limit(MAX_COUNTED + 1).subquery()))).scalar_one()
+    return min(found, MAX_COUNTED), found > MAX_COUNTED
+
+
+def linked(column: Any, keys: Select, label: Any) -> Callable[[str], Any]:
+    """Searches a linked record by name: finds the names first, so their index is used, then the rows that point to them."""
+    return lambda pattern: column.in_(keys.where(label.ilike(pattern, escape="\\")))
+
+
 def list_query(res: Resource, stmt: Select, q: Optional[str], filters: list[str], sort: Optional[str]) -> Select:
     if q and q.strip() and res.search:
-        stmt = stmt.where(or_(*(c.ilike(like(q.strip()), escape="\\") for c in res.search)))
+        stmt = stmt.where(or_(*(c(like(q.strip())) if inspect.isfunction(c) else c.ilike(like(q.strip()), escape="\\") for c in res.search)))
     for item in filters:
         name, sep, raw = item.partition(":")
         if not sep or name not in res.filters:
@@ -194,7 +218,7 @@ async def history(db: AsyncSession, object_type: str, id_: uuid.UUID) -> list[di
     events = (await db.execute(stmt)).scalars().all()
     names = await user_names(db, {e.actor_id for e in events})
     return [
-        {**dump(e, "id", "action", "reason", "created_at", "correlation_id"), "actor_name": names.get(e.actor_id), "before": e.before, "after": e.after}
+        {**dump(e, "id", "action", "reason", "created_at", "correlation_id"), "actor_name": names.get(e.actor_id, "System"), "before": e.before, "after": e.after}
         for e in events
     ]
 
@@ -219,9 +243,14 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
             if narrow:
                 stmt = narrow(stmt, user)
         stmt = list_query(res, stmt, q, filter, sort)
-        total = (await db.execute(select(func.count()).select_from(stmt.order_by(None).subquery()))).scalar_one()
-        rows = (await db.execute(stmt.offset((page - 1) * page_size).limit(page_size))).scalars().all()
-        return ok(await res.read(db, user, rows), page=page, page_size=page_size, total=total)
+        if page * page_size > MAX_COUNTED + 100:
+            raise field_error("page", "Use the search or a filter to reach older records", "TOO_FAR")
+        total, more = await count_some(db, stmt.order_by(None).with_only_columns(res.model.id))
+        # Sorted by id alone, which an index can answer; only the rows on the page are then read in full.
+        ids = (await db.execute(stmt.with_only_columns(res.model.id).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+        found = {r.id: r for r in (await db.execute(select(res.model).where(res.model.id.in_(ids)))).scalars()} if ids else {}
+        rows = [found[i] for i in ids if i in found]
+        return ReadyJSON(ok(await res.read(db, user, rows), page=page, page_size=page_size, total=total, more=int(more)))
 
     if res.create:
 
@@ -262,7 +291,7 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
             expect_version(row, payload.row_version, if_match)
             changes = payload.model_dump(exclude_unset=True, exclude={"row_version"})
             for name, value in changes.items():
-                if value is None and not payload.model_fields[name].is_required() and name not in NULLABLE:
+                if value is None and not type(payload).model_fields[name].is_required() and name not in NULLABLE:
                     raise field_error(name, "This field cannot be empty")
             before = dump(row, *res.fields)
             if res.before_update:
@@ -295,4 +324,4 @@ def build_router(res: Resource, router: Optional[APIRouter] = None) -> APIRouter
 
 
 # Update fields a client may set back to null.
-NULLABLE = {"notes"}
+NULLABLE = {"notes", "endpoint_url"}

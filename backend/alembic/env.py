@@ -44,10 +44,24 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+# PostgreSQL applies the row-level security rule before any function it does not know to be safe, and so ignores the search
+# indexes. The function behind ILIKE compares two texts and never reports what it read, so it may run first.
+# Kept here rather than in a migration because a restored backup does not carry it.
+SEARCH_UNDER_RLS = """DO $$ BEGIN
+  IF NOT (SELECT proleakproof FROM pg_proc WHERE oid = 'pg_catalog.texticlike(text,text)'::regprocedure) THEN
+    ALTER FUNCTION pg_catalog.texticlike(text, text) LEAKPROOF;
+  END IF;
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE WARNING 'Searches will be slow on large workspaces: the owner role may not mark ILIKE as leakproof';
+END $$"""
+
+
 def do_run_migrations(connection: Connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata, render_item=render_item, compare_type=False)
     with context.begin_transaction():
         context.run_migrations()
+        if connection.dialect.name == "postgresql":
+            connection.exec_driver_sql(SEARCH_UNDER_RLS)
 
 
 async def run_async_migrations() -> None:

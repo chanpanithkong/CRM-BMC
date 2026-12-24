@@ -5,3 +5,8 @@ uploads
 tests
 .env
 .pytest_cache
+tests
+requirements-dev.txt
+.mypy_cache
+.ruff_cache
+sbom*

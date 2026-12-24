@@ -1,5 +1,4 @@
 import asyncio
-import json
 import logging
 import re
 import time
@@ -9,28 +8,38 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
-import app.models  # noqa: F401
-from app.api.v1 import access, accounts, activities, auth, dashboard, governance, integration, leads, notifications, pipeline, preferences, quotes
+from app import models  # noqa: F401
+from app.api.v1 import (
+    access, accounts, activities, analytics, auth, callbacks, campaigns, dashboard, governance, integration, leads, notifications, pipeline, preferences, quotes, renewals, support,
+)
+from app.core import logs, metrics
 from app.core.config import get_settings
 from app.core.context import RequestContext, correlation_id, request_context
 from app.core.database import AsyncSessionLocal, Base, engine
 from app.core.exceptions import AppException
 from app.services.housekeeping import run_daily_jobs
-from app.services.reminders import dispatch_all
 from app.services.seed import seed_demo
+from app.services.worker import run_frequent_jobs
 
 settings = get_settings()
-logging.basicConfig(level=logging.INFO, format="%(message)s")
+logs.configure()
 log = logging.getLogger("crm.api")
+# Connector addresses stay out of the log
+SECRET_PATH = re.compile(r"(/(?:callbacks|enquiries)/).+")
 REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
+
+
+STUCK_AFTER = 30 * 60
+_alive: dict[str, float] = {}  # when each background loop last started a pass
 
 
 async def _repeat(job, seconds: int) -> None:
     while True:
+        _alive[job.__name__] = time.monotonic()
         try:
             await job()
         except Exception:  # noqa: BLE001  keep the loop alive
@@ -49,7 +58,7 @@ async def lifespan(app: FastAPI):
                 await seed_demo(db)
     workers = []
     if settings.ENABLE_BACKGROUND_WORKER and settings.ENVIRONMENT != "test":
-        jobs = ((run_daily_jobs, max(30, settings.HOUSEKEEPING_INTERVAL_SECONDS)), (dispatch_all, max(5, settings.REMINDER_INTERVAL_SECONDS)))
+        jobs = ((run_daily_jobs, max(30, settings.HOUSEKEEPING_INTERVAL_SECONDS)), (run_frequent_jobs, max(5, settings.REMINDER_INTERVAL_SECONDS)))
         workers = [asyncio.create_task(_repeat(job, seconds)) for job, seconds in jobs]
     yield
     for worker in workers:
@@ -85,21 +94,26 @@ async def request_scope(request: Request, call_next):
         response = _error(500, "INTERNAL_ERROR", "Something went wrong. Quote the request ID when you contact support.", "មានបញ្ហាកើតឡើង។ សូមផ្តល់លេខសំណើនៅពេលទាក់ទងផ្នែកគាំទ្រ។")
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
+    if request.url.path != "/docs":  # answers are data, never pages
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     # The path only: query strings can hold contact details (SEC-29).
-    log.info(json.dumps({"request_id": request_id, "method": request.method, "path": request.url.path, "status": response.status_code, "ms": round((time.perf_counter() - started) * 1000)}))
+    seconds = time.perf_counter() - started
+    log.info({"method": request.method, "path": SECRET_PATH.sub(r"\1", request.url.path), "status": response.status_code, "ms": round(seconds * 1000)})
+    if route := getattr(request.scope.get("route"), "path", None):
+        metrics.REQUESTS.labels(request.method, route, str(response.status_code)).observe(seconds)
     return response
 
 
 app.add_middleware(
     CORSMiddleware, allow_origins=settings.CORS_ORIGINS, allow_credentials=True, allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "If-Match", "X-Request-ID"], max_age=600,
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "If-Match", "X-Request-ID", "X-CSRF-Token"], max_age=600,
 )
 
 
 @app.exception_handler(AppException)
 async def app_exception(request: Request, exc: AppException):
-    e = exc.detail["error"]
-    return _error(exc.status_code, e["code"], e["message"], e["message_km"], e["details"], exc.headers)
+    e = exc.detail["error"]  # type: ignore[index]
+    return _error(exc.status_code, e["code"], e["message"], e["message_km"], e["details"], exc.headers)  # type: ignore[index]
 
 
 @app.exception_handler(HTTPException)
@@ -119,7 +133,16 @@ async def validation_exception(request: Request, exc: RequestValidationError):
 
 @app.get("/health/live")
 async def health_live():
+    """Unhealthy when a background loop has been stuck, so the container is started again (NFR-39)."""
+    if any(time.monotonic() - at > STUCK_AFTER + settings.HOUSEKEEPING_INTERVAL_SECONDS for at in _alive.values()):
+        return _error(503, "WORKER_STUCK", "Background work has stopped")
     return {"status": "live"}
+
+
+@app.get("/metrics", include_in_schema=False)
+async def show_metrics():
+    body, media_type = metrics.render(engine)
+    return Response(body, media_type=media_type)
 
 
 @app.get("/health/ready")
@@ -133,8 +156,9 @@ async def health_ready():
 
 
 for router in [
-    auth.router, dashboard.router, notifications.router,
-    *access.routers, *accounts.routers, *leads.routers, *pipeline.routers, *activities.routers, *quotes.routers, *preferences.routers, *integration.routers, *governance.routers,
+    *auth.routers, dashboard.router, notifications.router,
+    *access.routers, *accounts.routers, *leads.routers, *pipeline.routers, *activities.routers, *quotes.routers, *preferences.routers,
+    *campaigns.routers, *support.routers, *renewals.routers, *analytics.routers, *integration.routers, *callbacks.routers, *governance.routers,
     # __MODULE_ROUTERS__
 ]:
     app.include_router(router, prefix=settings.API_V1_PREFIX)

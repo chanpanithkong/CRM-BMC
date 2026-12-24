@@ -13,7 +13,8 @@ from app.services.files import safe_cell
 from tests.conftest import API, PRODUCTION_HASHER, code
 
 PUBLIC = {("GET", "/health/live"), ("GET", "/health/ready"), ("POST", f"{API}/tenants/login"), ("POST", f"{API}/users/{{id}}/refresh"),
-          ("POST", f"{API}/auth/mfa/enroll"), ("POST", f"{API}/auth/mfa/confirm")}
+          ("POST", f"{API}/auth/mfa/enroll"), ("POST", f"{API}/auth/mfa/confirm"), ("POST", f"{API}/unsubscribe"),
+          ("POST", f"{API}/quote-offers/view"), ("POST", f"{API}/quote-offers/accept"), ("POST", f"{API}/callbacks/{{key}}"), ("POST", f"{API}/enquiries/{{key}}")}
 
 
 def endpoints():
@@ -24,7 +25,7 @@ def endpoints():
 
 
 async def test_every_other_endpoint_demands_a_session(http):
-    assert len(endpoints()) > 235
+    assert len(endpoints()) > 345
     for method, path in endpoints():
         r = await http.request(method, path.replace("{id}", str(uuid.uuid4())), json={} if method != "GET" else None)
         if (method, path) in PUBLIC:
@@ -36,7 +37,8 @@ async def test_every_other_endpoint_demands_a_session(http):
 
 # One listing per module, against the SRS section 16 matrix.
 @pytest.mark.parametrize("module,path", [("iam", "/users"), ("acc", "/accounts"), ("int", "/imports"), ("aud", "/audit-events"),
-                                         ("lea", "/leads"), ("opp", "/opportunities"), ("act", "/tasks"), ("qte", "/quotes"), ("cns", "/preferences")])
+                                         ("lea", "/leads"), ("opp", "/opportunities"), ("act", "/tasks"), ("qte", "/quotes"), ("cns", "/preferences"),
+                                         ("mkt", "/campaigns"), ("sup", "/cases"), ("ren", "/agreements"), ("rpt", "/reports")])
 async def test_matrix_decides_who_may_list(people, module, path):
     for name in ("admin", "steward", "seller", "manager", "marketer", "agent", "auditor", "analyst"):
         caller = getattr(people, name)
@@ -113,19 +115,20 @@ async def test_dashboard_and_notifications_answer_every_role(people):
         assert set(await caller.data("/notifications")) == {"items", "unread"}
 
 
-def test_rate_limiter_counts_per_bucket():
+async def test_rate_limiter_counts_per_bucket():
     for _ in range(3):
-        ratelimit.check("t", 3)
+        await ratelimit.check("t", 3)
     with pytest.raises(AppException) as e:
-        ratelimit.check("t", 3)
+        await ratelimit.check("t", 3)
     assert e.value.status_code == 429 and int(e.value.headers["Retry-After"]) > 0
-    ratelimit.check("other", 3)
+    await ratelimit.check("other", 3)
 
 
 def test_production_refuses_published_secrets():
     strong = {"JWT_SECRET_KEY": "a" * 40, "DATA_ENCRYPTION_KEY": "b" * 40}
     Settings(ENVIRONMENT="production", SEED_DEMO_DATA=False, **strong).assert_safe()
-    for bad in ({"JWT_SECRET_KEY": DEV_SECRET}, {"DATA_ENCRYPTION_KEY": "short"}, {"SEED_DEMO_DATA": True}):
+    for bad in ({"JWT_SECRET_KEY": DEV_SECRET}, {"DATA_ENCRYPTION_KEY": "short"}, {"SEED_DEMO_DATA": True},
+                {"MESSAGE_TRANSPORT": "simulate"}, {"MESSAGE_TRANSPORT": "smtp"}, {"MESSAGE_TRANSPORT": "pigeon"}):
         with pytest.raises(RuntimeError):
             Settings(**{"ENVIRONMENT": "production", "SEED_DEMO_DATA": False, **strong, **bad}).assert_safe()
 

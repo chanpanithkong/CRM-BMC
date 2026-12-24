@@ -77,3 +77,5 @@ desktop.ini
 # Logs
 *.log
 logs/
+backup-keys/*
+!backup-keys/.gitkeep

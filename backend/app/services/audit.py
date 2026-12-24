@@ -2,6 +2,7 @@
 import hashlib
 import json
 import uuid
+from types import SimpleNamespace
 from typing import Any, Optional
 
 from sqlalchemy import select, update
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.context import client_ip, correlation_id
 from app.core.crypto import mask_changes
 from app.core.deps import CurrentUser
+from app.core.tenancy import current_tenant
 from app.models.base import utc_now
 from app.models.governance import AuditEvent, AuditHead
 
@@ -21,6 +23,16 @@ def _digest(e: AuditEvent) -> str:
         "before": e.before, "after": e.after, "at": e.created_at.isoformat(),
     }
     return hashlib.sha256((e.prev_hash + json.dumps(body, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()
+
+
+def system(db: AsyncSession, branch_id: Optional[uuid.UUID]) -> Any:
+    """The actor of scheduled work: no person, named SYSTEM in the trail."""
+    return outsider(db, branch_id, "SYSTEM")
+
+
+def outsider(db: AsyncSession, branch_id: Optional[uuid.UUID], role: str) -> Any:
+    """An actor without an account."""
+    return SimpleNamespace(id=None, tenant_id=current_tenant(db), branch_id=branch_id, role=role)
 
 
 async def record(

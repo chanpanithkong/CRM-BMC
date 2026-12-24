@@ -15,7 +15,7 @@ class AuditEvent(Base, LedgerMixin):
     __tablename__ = "audit_events"
     __table_args__ = (UniqueConstraint("tenant_id", "seq", name="uq_audit_events_seq"),)
 
-    actor_id: Mapped[uuid.UUID] = fk("users.id", nullable=False)
+    actor_id: Mapped[Optional[uuid.UUID]] = fk("users.id", nullable=True)  # null: scheduled work (role SYSTEM)
     action: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     object_ref: Mapped[str] = mapped_column(String(255), nullable=False, index=True)  # "<table>:<uuid>"
     correlation_id: Mapped[str] = mapped_column(String(255), nullable=False)

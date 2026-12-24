@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BadgeCheck, Calculator, Pencil, Printer, Send, Trash2 } from "lucide-react";
+import { BadgeCheck, Calculator, Copy, Link2, Pencil, Printer, Send, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { type ActionContext, ActionForms, ErrorNote, type Field, FieldsForm, RecordLink, type Row, useAction } from "@/components/resource-page";
 import { Badge, Button, statusTone } from "@/components/ui";
@@ -36,7 +36,7 @@ function Lines({ row, reload, editable }: ActionContext & { editable: boolean })
     <section className="space-y-3">
       <h4 className="text-sm font-semibold khmer-safe">{tr("Quote lines")}</h4>
       <ErrorNote>{error}</ErrorNote>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={tr("Quote lines")}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-xs text-muted-foreground khmer-safe">
@@ -83,6 +83,26 @@ function Lines({ row, reload, editable }: ActionContext & { editable: boolean })
         {row.khr && <div className="flex justify-between gap-4 text-xs text-muted-foreground"><dt className="khmer-safe">{tr("In riel")}</dt><dd className="tabular-nums">{formatMoney(row.khr, "KHR")}</dd></div>}
       </dl>
     </section>
+  );
+}
+
+/** SEC-30: the address is shown once; a new one replaces it. */
+function CustomerLink({ row }: { row: Row }) {
+  const { tr } = useAuth();
+  const { busy, error, run } = useAction();
+  const [link, setLink] = useState<{ url: string; expires_at: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-2">
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => run(async () => (setLink(await post(`/quotes/${row.id}/link`, { row_version: row.row_version })), setCopied(false)))}><Link2 className="size-4" /> {tr("Make a link for the customer")}</Button>
+      <ErrorNote>{error}</ErrorNote>
+      {link && (
+        <div className="space-y-2 rounded-lg border border-border p-3 text-sm">
+          <p className="khmer-safe">{tr("Send this link only to the customer: whoever has it can read and accept this quote until {until}. Earlier links stopped working.", { until: formatDateTime(link.expires_at) })}</p>
+          <p className="flex flex-wrap items-center gap-2"><code className="min-w-0 flex-1 font-mono text-xs break-all select-all">{link.url}</code><Button size="sm" variant="outline" onClick={() => navigator.clipboard?.writeText(link.url).then(() => setCopied(true))}><Copy className="size-4" /> {tr(copied ? "Copied" : "Copy")}</Button></p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -137,6 +157,7 @@ export function QuoteWork({ row, reload }: ActionContext) {
         )}
         {!["DRAFT", "APPROVED"].includes(row.status) && <a href={`/quotes/${row.id}/offer`} target="_blank" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-input px-3 text-xs font-medium hover:bg-accent khmer-safe"><Printer className="size-4" /> {tr("Print offer")}</a>}
       </div>
+      {row.is_current && row.status === "ISSUED" && mayWrite && <CustomerLink key={row.id} row={row} />}
       {forms.length > 0 && <ActionForms actions={forms} />}
       {(row.approvals as Row[]).map((a) => (
         <p key={a.id} className="flex flex-wrap items-center gap-2 text-sm khmer-safe">

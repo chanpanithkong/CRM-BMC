@@ -32,6 +32,8 @@ export interface Field {
   /** For type "ref": list endpoint, option label, and the row key holding the current name. */
   from?: { path: string; label: (r: Row) => string; nameKey: string };
   optional?: boolean;
+  /** An optional field that can be emptied again on an existing record. */
+  clearable?: boolean;
   only?: "create" | "edit";
   help?: string;
   /** Starting value of a new record; on an edit-only field it hides the current value. */
@@ -302,6 +304,7 @@ function Screen({ config }: { config: ResourceConfig }) {
           page={page}
           pageSize={pageSize}
           totalItems={meta.total}
+          more={Boolean(meta.more)}
           totalPages={Math.max(1, Math.ceil(meta.total / pageSize))}
           onPageChange={(p) => go({ page: String(p) })}
           onPageSizeChange={(s) => go({ page_size: String(s), page: null })}
@@ -453,7 +456,7 @@ export function FieldsForm({ fields, row, send, onDone, onCancel, submitLabel = 
     for (const f of fields) {
       const v = values[f.name];
       if (row ? v === initial[f.name] : v === "") continue;
-      if (v === "" && f.optional && f.name !== "notes") continue;
+      if (v === "" && f.optional && !(row && f.clearable) && f.name !== "notes") continue;
       body[f.name] = f.type === "number" ? Number(v) : f.type === "datetime" ? localToIso(v as string) : v === "" ? null : v;
     }
     setBusy(true);

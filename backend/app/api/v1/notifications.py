@@ -28,13 +28,13 @@ async def list_notifications(unread_only: bool = False, user: CurrentUser = Depe
 async def read_all(user: CurrentUser = Depends(authenticated), db: AsyncSession = Depends(get_db)):
     done = await db.execute(update(Notification).where(Notification.user_id == user.id, ~Notification.is_read).values(is_read=True), execution_options=BULK)
     await db.commit()
-    return ok({"updated": done.rowcount})
+    return ok({"updated": done.rowcount})  # type: ignore[attr-defined]
 
 
 @router.post("/{id}/read")
 async def read_one(id: uuid.UUID, user: CurrentUser = Depends(authenticated), db: AsyncSession = Depends(get_db)):  # noqa: A002
     done = await db.execute(update(Notification).where(Notification.id == id, Notification.user_id == user.id).values(is_read=True), execution_options=BULK)
-    if done.rowcount == 0:
+    if done.rowcount == 0:  # type: ignore[attr-defined]
         raise not_found("Notification")
     await db.commit()
     return ok({"id": str(id), "is_read": True})

@@ -82,7 +82,7 @@ export function RefPicker({
         className="pr-8"
       />
       {value && !disabled && (
-        <button type="button" aria-label={tr("Clear")} onClick={() => onChange("")} className="absolute top-2 right-2 cursor-pointer text-muted-foreground hover:text-foreground">
+        <button type="button" aria-label={tr("Clear")} onClick={() => onChange("")} className="absolute top-1.5 right-1.5 grid size-6 cursor-pointer place-items-center text-muted-foreground hover:text-foreground">
           <X className="size-4" />
         </button>
       )}

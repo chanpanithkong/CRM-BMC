@@ -1,7 +1,7 @@
 """Baseline: Phase 1 schema, tenant row-level security and append-only ledgers
 
 Revision ID: 0001
-Revises: 
+Revises:
 Create Date: 2026-12-23 09:54:45.682807
 """
 from typing import Sequence, Union

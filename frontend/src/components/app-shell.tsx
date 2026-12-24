@@ -22,7 +22,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { NAV_GROUPS, QUICK_ACTIONS, SEARCH_PREFIX_ROUTES, SEARCH_ROUTES } from "@/lib/nav";
-import { type BranchOption, useAuth } from "@/components/auth-provider";
+import { PUBLIC_PAGES, type BranchOption, useAuth } from "@/components/auth-provider";
 import { apiFetch, errorText, post } from "@/lib/api";
 import { cn, Modal, Tooltip } from "@/components/ui";
 import { roleLabel } from "@/lib/options";
@@ -275,7 +275,7 @@ function NotificationsDropdown({ tr }: { tr: (s: string) => string }) {
             setOpen(next);
             if (next) loadAlerts();
           }}
-          aria-label={tr("Notifications")}
+          aria-label={unreadCount > 0 ? `${unreadCount > 99 ? "99+" : unreadCount} ${tr("unread notifications")}` : tr("Notifications")}
           className={cn(
             CONTROL,
             "relative grid size-10 shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
@@ -515,7 +515,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  if (pathname === "/login") {
+  if (PUBLIC_PAGES.includes(pathname)) {
     return <>{children}</>;
   }
 
@@ -548,7 +548,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const visibleGroups = navGroups
     .map((g) => ({
       ...g,
-      items: g.items.filter((it) => it.module === "dashboard" || can(it.module)),
+      items: g.items.filter((it) => it.module === "dashboard" || can(it.module, it.action)),
     }))
     .filter((g) => g.items.length > 0);
 
@@ -592,6 +592,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Building2 className="size-4" />
               <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-sidebar bg-gold" aria-hidden />
             </span>
+            {collapsed && <span className="sr-only">{t.nav.dashboard}</span>}
             {!collapsed && (
               <span className="min-w-0 leading-tight">
                 <span className="block text-[15px] font-semibold tracking-tight text-foreground khmer-safe">CRM</span>
@@ -733,7 +734,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={cn(CONTROL, "flex cursor-pointer items-center gap-1.5 border-primary bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90")}
                   >
                     <Plus className="size-3.5" />
-                    <span className="hidden sm:inline khmer-safe">{t.quickCreate}</span>
+                    <span className="sr-only sm:not-sr-only khmer-safe">{t.quickCreate}</span>
                     <ChevronDown className={cn("size-3 opacity-85 transition-transform duration-150", quickOpen && "rotate-180")} />
                   </button>
                 </Tooltip>
@@ -812,7 +813,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                     className={cn(CONTROL, "flex shrink-0 cursor-pointer items-center gap-2.5 pl-1 pr-1 transition-colors xl:pr-3 hover:bg-accent/60 hover:border-primary/35", userMenuOpen && "border-primary/40 bg-accent/60")}
                   >
-                  <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-xs font-semibold text-primary-foreground">
+                  <span className="sr-only">{tr("Account menu")}</span>
+                  <span aria-hidden className="relative grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-xs font-semibold text-primary-foreground">
                     {initials}
                     <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-success ring-2 ring-card" />
                   </span>

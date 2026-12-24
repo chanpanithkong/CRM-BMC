@@ -1,25 +1,31 @@
 """Sign-in, sessions and refresh rotation (BR-IAM-01, BR-IAM-02, SEC-02 to SEC-05)."""
+import base64
+import hmac
 import re
+import secrets
 import uuid
 from datetime import timedelta
 from typing import Any, Optional
 
 from fastapi import Response
-from sqlalchemy import select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import rbac
 from app.core.config import get_settings
 from app.core.context import client_ip, correlation_id
-from app.core.crypto import mask_address
+from app.core.crypto import blind_index, mask_address
 from app.core.exceptions import AppException, forbidden, unauthorized
 from app.core.security import create_token, hash_refresh_token, match_totp, new_refresh_token, verify_password
 from app.core.tenancy import set_tenant
-from app.models.access import AccessEvent, Branch, Membership, RefreshToken, Tenant, User, UserSession
+from app.models.access import AccessEvent, Branch, Membership, RecoveryCode, RefreshToken, Tenant, User, UserSession
 from app.models.base import utc_now
+from app.models.platform import Notification
+from app.services import security_alerts
 
 COOKIE = "crm_refresh"
 COOKIE_PATH = "/api/v1/users"
+CSRF_COOKIE = "crm_csrf"
 EMAIL = re.compile(r"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$")
 BULK = {"synchronize_session": False}
 
@@ -40,7 +46,7 @@ def log_event(db: AsyncSession, outcome: str, user_id: Optional[uuid.UUID], logi
 
 def bad_credentials() -> AppException:
     exc = unauthorized("INVALID_CREDENTIALS", "Workspace, email or password is incorrect")
-    exc.detail["error"]["message_km"] = "កន្លែងការងារ អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ"
+    exc.detail["error"]["message_km"] = "កន្លែងការងារ អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ"  # type: ignore[index]
     return exc
 
 
@@ -51,7 +57,7 @@ async def open_memberships(db: AsyncSession, user_id: uuid.UUID) -> list[tuple[M
         .where(Membership.user_id == user_id, Membership.active, Branch.active)
         .order_by(Branch.branch_code)
     )
-    return [tuple(r) for r in (await db.execute(stmt)).all()]
+    return [tuple(r) for r in (await db.execute(stmt)).all()]  # type: ignore[misc]
 
 
 async def register_failure(db: AsyncSession, user: User, outcome: str) -> None:
@@ -60,6 +66,7 @@ async def register_failure(db: AsyncSession, user: User, outcome: str) -> None:
     if user.failed_logins + 1 >= s.LOGIN_MAX_FAILURES:
         values = {"failed_logins": 0, "locked_until": utc_now() + timedelta(minutes=s.LOGIN_LOCK_MINUTES)}
         outcome = "ACCOUNT_LOCKED"
+        await security_alerts.alert(db, "account_locked", "Account locked after wrong sign-ins", user.login_email, topic=f"locked:{user.id}")
     await db.execute(update(User).where(User.id == user.id).values(**values), execution_options=BULK)
     log_event(db, outcome, user.id, user.login_email)
     await db.commit()
@@ -75,13 +82,45 @@ async def check_second_factor(db: AsyncSession, user: User, code: str) -> None:
             .values(mfa_last_step=step),
             execution_options=BULK,
         )
-        if used.rowcount == 1:
+        if used.rowcount == 1:  # type: ignore[attr-defined]
             return
     await register_failure(db, user, "MFA_FAILED")
     raise unauthorized("INVALID_MFA", "The authenticator code is not valid. Wait for a new code and try again.")
 
 
-async def login(db: AsyncSession, workspace: str, email: str, password: str, code: Optional[str], user_agent: str) -> dict[str, Any]:
+def _recovery_hash(user_id: uuid.UUID, code: str) -> str:
+    return blind_index(f"recovery:{user_id}:{re.sub(r'[^A-Z2-7]', '', code.upper())}")
+
+
+async def new_recovery_codes(db: AsyncSession, user_id: uuid.UUID) -> list[str]:
+    """SEC-02: ten codes, shown once, each good for one sign-in without the authenticator. Earlier ones stop working. Caller commits."""
+    await forget_recovery_codes(db, user_id)
+    raw = [base64.b32encode(secrets.token_bytes(10)).decode() for _ in range(10)]
+    codes = ["-".join(c[i:i + 4] for i in range(0, 16, 4)) for c in raw]
+    db.add_all(RecoveryCode(user_id=user_id, code_hash=_recovery_hash(user_id, c)) for c in codes)
+    return codes
+
+
+async def forget_recovery_codes(db: AsyncSession, user_id: uuid.UUID) -> None:
+    await db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user_id), execution_options=BULK)
+
+
+async def recovery_codes_left(db: AsyncSession, user_id: uuid.UUID) -> int:
+    return (await db.execute(select(func.count(RecoveryCode.id)).where(RecoveryCode.user_id == user_id, RecoveryCode.used_at.is_(None)))).scalar_one()
+
+
+async def use_recovery_code(db: AsyncSession, user: User, code: str) -> None:
+    match = (RecoveryCode.user_id == user.id, RecoveryCode.code_hash == _recovery_hash(user.id, code), RecoveryCode.used_at.is_(None))
+    used = await db.execute(update(RecoveryCode).where(*match).values(used_at=utc_now()), execution_options=BULK)
+    if used.rowcount != 1:  # type: ignore[attr-defined]
+        await register_failure(db, user, "MFA_FAILED")
+        raise unauthorized("INVALID_MFA", "This recovery code is not valid or was already used.")
+    log_event(db, "RECOVERY_CODE_USED", user.id, user.login_email)
+    left = await recovery_codes_left(db, user.id)
+    db.add(Notification(user_id=user.id, severity="WARNING", title="A recovery code was used to sign in", message=f"{left} / 10", href="/account"))
+
+
+async def login(db: AsyncSession, workspace: str, email: str, password: str, code: Optional[str], user_agent: str, recovery_code: Optional[str] = None) -> dict[str, Any]:
     tenant = (await db.execute(select(Tenant).where(Tenant.slug == workspace.strip().lower(), Tenant.active))).scalar_one_or_none()
     user = None
     if tenant:
@@ -112,9 +151,12 @@ async def login(db: AsyncSession, workspace: str, email: str, password: str, cod
         raise forbidden("You have no active branch in this workspace. Ask your administrator for access.", "NO_BRANCH_ACCESS")
 
     if user.mfa_enabled:
-        if not code:
+        if recovery_code:
+            await use_recovery_code(db, user, recovery_code)
+        elif code:
+            await check_second_factor(db, user, code)
+        else:
             return {"mfa_required": True}
-        await check_second_factor(db, user, code)
     elif any(m.role in rbac.MFA_ROLES for m, _ in memberships):
         token = create_token("mfa_enroll", tenant.id, user.id, timedelta(minutes=10))
         return {"mfa_enrollment_required": True, "enrollment_token": token}
@@ -130,6 +172,11 @@ async def start_session(db: AsyncSession, user: User, membership: Membership, us
     db.add(session)
     await db.flush()
     refresh = await _issue_refresh(db, session)
+    if limit := get_settings().MAX_SESSIONS_PER_USER:  # SEC-04
+        mine = (UserSession.user_id == user.id, UserSession.revoked_at.is_(None), UserSession.expires_at > now)
+        keep = (await db.execute(select(UserSession.id).where(*mine).order_by(UserSession.created_at.desc()).limit(limit))).scalars().all()
+        if await revoke(db, *mine, UserSession.id.not_in([*keep, session.id])):
+            log_event(db, "SESSION_LIMIT", user.id)
     await db.execute(
         update(User).where(User.id == user.id).values(failed_logins=0, locked_until=None, last_login_at=now), execution_options=BULK
     )
@@ -174,7 +221,7 @@ async def rotate(db: AsyncSession, user_id: uuid.UUID, raw: Optional[str]) -> di
     claimed = await db.execute(
         update(RefreshToken).where(RefreshToken.id == token.id, RefreshToken.used_at.is_(None)).values(used_at=now), execution_options=BULK
     )
-    if claimed.rowcount != 1:  # a rotated token came back: assume theft and end the session
+    if claimed.rowcount != 1:  # type: ignore[attr-defined]  # a rotated token came back: assume theft and end the session
         await revoke(db, UserSession.id == session.id)
         log_event(db, "REFRESH_REUSED", user.id)
         await db.commit()
@@ -186,7 +233,17 @@ async def rotate(db: AsyncSession, user_id: uuid.UUID, raw: Optional[str]) -> di
 
 async def revoke(db: AsyncSession, *where: Any) -> int:
     stmt = update(UserSession).where(UserSession.revoked_at.is_(None), *where).values(revoked_at=utc_now())
-    return (await db.execute(stmt, execution_options=BULK)).rowcount
+    return (await db.execute(stmt, execution_options=BULK)).rowcount  # type: ignore[attr-defined]
+
+
+def csrf_token(refresh_token: str) -> str:
+    """SEC-12: only a page of this site can read it, and only this server can compute it for a given refresh token."""
+    return blind_index(f"csrf:{refresh_token}")
+
+
+def require_csrf(refresh_token: Optional[str], given: Optional[str]) -> None:
+    if refresh_token and not hmac.compare_digest(csrf_token(refresh_token).encode(), (given or "").encode()):
+        raise forbidden("This request did not come from the application", "CSRF_FAILED")
 
 
 def deliver(response: Response, result: dict[str, Any]) -> dict[str, Any]:
@@ -198,4 +255,5 @@ def deliver(response: Response, result: dict[str, Any]) -> dict[str, Any]:
         response.set_cookie(
             COOKIE, raw, httponly=True, secure=s.COOKIE_SECURE, samesite="strict", path=COOKIE_PATH, max_age=s.SESSION_ABSOLUTE_HOURS * 3600
         )
+        response.set_cookie(CSRF_COOKIE, csrf_token(raw), secure=s.COOKIE_SECURE, samesite="strict", path="/", max_age=s.SESSION_ABSOLUTE_HOURS * 3600)
     return result

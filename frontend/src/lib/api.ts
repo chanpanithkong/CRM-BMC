@@ -49,6 +49,11 @@ export function endSession() {
   localStorage.removeItem(USER_KEY);
 }
 
+/** Proves to the server that the request comes from this site: other sites cannot read the cookie. */
+function csrfToken(): string {
+  return /(?:^|; )crm_csrf=([^;]+)/.exec(document.cookie)?.[1] ?? "";
+}
+
 const PENDING_KEY = "crm.refreshing";
 let refreshing: Promise<boolean> | null = null;
 
@@ -62,7 +67,7 @@ function refresh(): Promise<boolean> {
       const wait = Number(localStorage.getItem(PENDING_KEY)) + 1500 - Date.now();
       if (wait > 0) await new Promise((done) => setTimeout(done, Math.min(wait, 1500)));
       localStorage.setItem(PENDING_KEY, String(Date.now()));
-      const res = await fetch(`${API_BASE}/users/${uid}/refresh`, { method: "POST", keepalive: true }).finally(() => localStorage.removeItem(PENDING_KEY));
+      const res = await fetch(`${API_BASE}/users/${uid}/refresh`, { method: "POST", keepalive: true, headers: { "X-CSRF-Token": csrfToken() } }).finally(() => localStorage.removeItem(PENDING_KEY));
       if (res.status === 401 || res.status === 403) return false;
       if (!res.ok) throw new ApiError(res.status, "ERR_API", "The server is not reachable. Try again in a moment.");
       startSession((await res.json()).data.access_token, uid);
@@ -121,6 +126,8 @@ export interface PageMeta {
   page: number;
   page_size: number;
   total: number;
+  /** 1 when there are more than `total`: counting stops at 10,000. */
+  more?: number;
 }
 
 export async function apiFetchPage<T = unknown>(path: string): Promise<{ data: T[]; meta: PageMeta }> {

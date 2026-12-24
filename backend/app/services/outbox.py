@@ -1,7 +1,7 @@
 """Reliable delivery to connectors: write events before commit, deliver after commit (SRS 12.4)."""
 import uuid
 from datetime import datetime, timedelta
-from typing import Awaitable, Callable
+from typing import Any, Awaitable, Callable, Optional
 
 from sqlalchemy import select
 from sqlalchemy.dialects import postgresql, sqlite
@@ -22,28 +22,39 @@ def enqueue(db: AsyncSession, connector_id: uuid.UUID, event_key: str, payload_r
     return row
 
 
-async def dispatch(db: AsyncSession, transport: Transport, limit: int = 100) -> tuple[int, int]:
-    """Try due events. An unacknowledged event stays pending with a longer wait (FR-130)."""
-    stmt = (
-        select(OutboxEvent)
-        .where(OutboxEvent.delivered_at.is_(None), OutboxEvent.next_attempt_at <= utc_now())
-        .order_by(OutboxEvent.created_at)
-        .limit(limit)
-        .with_for_update(skip_locked=True)
-    )
+class DeliveryError(Exception):
+    """Not acknowledged, with a short reason that is safe to show."""
+
+
+async def dispatch(
+    db: AsyncSession, transport: Transport, limit: int = 100, only: Any = None, on_failure: Optional[Transport] = None
+) -> tuple[int, int]:
+    """Try due events, saving after each one. An unacknowledged event stays pending with a longer wait (FR-130).
+
+    A crash between delivery and saving repeats the event, so receivers must honour its key.
+    """
     delivered = failed = 0
-    for event in (await db.execute(stmt)).scalars().all():
+    for _ in range(limit):
+        stmt = select(OutboxEvent).where(OutboxEvent.delivered_at.is_(None), OutboxEvent.next_attempt_at <= utc_now())
+        if only is not None:
+            stmt = stmt.where(only)
+        stmt = stmt.order_by(OutboxEvent.created_at, OutboxEvent.id).limit(1).with_for_update(skip_locked=True).execution_options(populate_existing=True)
+        event = (await db.execute(stmt)).scalar_one_or_none()
+        if event is None:
+            break
         event.attempts += 1
         try:
             await transport(event)
         except Exception as exc:  # noqa: BLE001  any failure means "not acknowledged"
-            event.last_error = type(exc).__name__
+            event.last_error = str(exc) if isinstance(exc, DeliveryError) else type(exc).__name__
             event.next_attempt_at = utc_now() + timedelta(minutes=min(2**event.attempts, 24 * 60))
             failed += 1
+            if on_failure:
+                await on_failure(event)
         else:
             event.delivered_at, event.last_error = utc_now(), None
             delivered += 1
-    await db.commit()
+        await db.commit()
     return delivered, failed
 
 

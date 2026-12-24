@@ -11,11 +11,11 @@ import { Card, PageHeader, StatCard } from "@/components/ui";
 interface Figure {
   label: string;
   href: string;
-  value: number;
+  value: number; more?: boolean;
 }
 
 export default function DashboardPage() {
-  const { user, t, tr, roleName } = useAuth();
+  const { user, t, tr, can, roleName } = useAuth();
   const [figures, setFigures] = useState<Figure[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -30,11 +30,11 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {figures?.map((f) => (
           <Link key={f.href + f.label} href={f.href} className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-            <StatCard label={f.label} value={f.value.toLocaleString("en-US")} icon={<ArrowUpRight className="size-4" />} />
+            <StatCard label={f.label} value={f.value.toLocaleString("en-US") + (f.more ? "+" : "")} icon={<ArrowUpRight className="size-4" />} />
           </Link>
         ))}
       </div>
-      {figures?.length === 0 && <Card className="p-8 text-center text-sm text-muted-foreground khmer-safe">{tr("The screens for your role arrive in a later phase.")}</Card>}
+      {figures?.length === 0 && <Card className="p-8 text-center text-sm text-muted-foreground khmer-safe">{can("rpt") ? <Link href="/reports" className="text-primary underline">{tr("Open the reports to see your figures")}</Link> : tr("Nothing to show for your role yet")}</Card>}
     </div>
   );
 }

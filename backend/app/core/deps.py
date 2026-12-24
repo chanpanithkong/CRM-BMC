@@ -7,7 +7,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import rbac
+from app.core import ratelimit, rbac
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exceptions import forbidden, unauthorized
 from app.core.security import decode_token
@@ -61,6 +62,7 @@ async def get_current_user(
     if row is None:
         raise unauthorized("ERR_TOKEN_EXPIRED", "Your session has ended")
     db.info["user_id"] = user_id
+    await ratelimit.check(f"user:{user_id}", get_settings().USER_RATE_PER_MINUTE)
     return CurrentUser(*row)
 
 

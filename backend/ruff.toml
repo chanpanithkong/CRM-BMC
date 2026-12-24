@@ -1,0 +1,13 @@
+target-version = "py312"
+line-length = 260
+
+[lint]
+select = ["E", "F", "W", "B", "S", "ASYNC"]
+# B008: FastAPI's Depends(). B904: the handler hides the cause from callers on purpose. B905: equal lengths by construction.
+ignore = ["B008", "B904", "B905", "E701", "E702"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S"]
+"app/core/config.py" = ["S105"]  # the development value, refused in production
+"app/services/seed.py" = ["S106"]  # demo workspace only
+"alembic/*" = ["S608", "E402"]

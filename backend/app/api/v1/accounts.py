@@ -17,8 +17,8 @@ from app.core.deps import CurrentUser, require_permission
 from app.core.exceptions import conflict, field_error, forbidden
 from app.models.access import Membership, User
 from app.models.accounts import Account, Channel, Contact, Merge, Site
-from app.services import addresses, audit, contacts as contact_service
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, like, ok
+from app.services import addresses, audit, contacts as contact_service, security_alerts
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, like, linked, ok
 from app.services.files import safe_cell
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import eligible_sellers, names, user_names
@@ -246,7 +246,7 @@ async def export_contacts(
     q: Annotated[str, Query(max_length=255)] = "", user: CurrentUser = Depends(require_permission("acc", "export")), db: AsyncSession = Depends(get_db)
 ):
     """FR-020: names leave exactly as stored. Channel addresses are not included."""
-    ratelimit.check(f"export:{user.id}", get_settings().EXPORT_RATE_PER_MINUTE)
+    await ratelimit.check(f"export:{user.id}", get_settings().EXPORT_RATE_PER_MINUTE)
     stmt = scope_contacts(select(Contact, Account.legal_name).join(Account, Account.id == Contact.account_id), user)
     stmt = stmt.where(Contact.merged_into_id.is_(None), Contact.full_name.ilike(like(q.strip()), escape="\\")).order_by(Contact.full_name, Contact.id)
     buf = io.StringIO(newline="")
@@ -255,6 +255,7 @@ async def export_contacts(
     rows = (await db.execute(stmt)).all()
     out.writerows([str(c.id), safe_cell(c.full_name), c.preferred_language, safe_cell(name)] for c, name in rows)
     await audit.record(db, user, "export", "contacts", user.branch_id, after={"rows": len(rows), "filter": q or None})
+    await security_alerts.exported(db, user.user.full_name, "contacts", len(rows))
     await db.commit()
     return Response(buf.getvalue().encode("utf-8-sig"), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="contacts.csv"'})
 
@@ -328,7 +329,7 @@ async def _channel_names(db, user, rows):
 
 channels = Resource(
     path="channels", model=Channel, module="acc", label="Channel", api="API-ACC-018–022", fields=("contact_id", "medium", "address", "verified"),
-    search=(select(Contact.full_name).where(Contact.id == Channel.contact_id).correlate(Channel).scalar_subquery(),),
+    search=(linked(Channel.contact_id, select(Contact.id), Contact.full_name),),
     filters={"contact_id": Channel.contact_id, "medium": Channel.medium, "verified": Channel.verified}, sorts=("medium",),
     create=ChannelCreate, update=ChannelUpdate, scope=scope_channels, before_create=_new_channel, before_update=_edit_channel, enrich=_channel_names,
 )

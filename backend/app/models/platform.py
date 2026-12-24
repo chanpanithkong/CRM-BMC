@@ -47,6 +47,19 @@ class Notification(Base, UUIDMixin, TenantMixin):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now, nullable=False)
 
 
+class JobFailure(Base, UUIDMixin, TenantMixin):
+    """One row per job that is failing now. It goes away when the job works again (NFR-16)."""
+
+    __tablename__ = "job_failures"
+    __table_args__ = (UniqueConstraint("tenant_id", "job_name", name="uq_job_failures"),)
+
+    job_name: Mapped[str] = mapped_column(String(60), nullable=False)
+    failures: Mapped[int] = mapped_column(Integer, nullable=False)
+    last_error: Mapped[str] = mapped_column(String(255), nullable=False)
+    last_failed_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    next_attempt_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
 class BackgroundJobRun(Base, UUIDMixin, TenantMixin):
     __tablename__ = "background_job_runs"
     __table_args__ = (UniqueConstraint("tenant_id", "job_name", "run_on", name="uq_background_job_runs"),)

@@ -31,6 +31,8 @@ class Branch(Base, MasterMixin):
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # Quotes with a larger discount need an independent approver (BR-QTE-02).
     discount_limit_pct: Mapped[Decimal] = mapped_column(Numeric(18, 4), default=Decimal(5), server_default="5", nullable=False)
+    # A renewal deal is created this many days before an agreement ends (BR-REN-01).
+    renewal_notice_days: Mapped[int] = mapped_column(Integer, default=30, server_default="30", nullable=False)
 
 
 class User(Base, MasterMixin):
@@ -82,6 +84,17 @@ class UserSession(Base, UUIDMixin, TenantMixin):
     revoked_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
     ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     user_agent: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
+
+class RecoveryCode(Base, UUIDMixin, TenantMixin):
+    """A single-use stand-in for the authenticator (SEC-02). Only a keyed hash is kept."""
+
+    __tablename__ = "recovery_codes"
+
+    user_id: Mapped[uuid.UUID] = fk("users.id", nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now, nullable=False)
+    used_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
 
 
 class RefreshToken(Base, UUIDMixin, TenantMixin):

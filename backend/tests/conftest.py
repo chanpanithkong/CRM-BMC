@@ -14,6 +14,7 @@ _tmp = Path(tempfile.mkdtemp(prefix="crm-test-"))
 os.environ.update(
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite+aiosqlite:///{(_tmp / 'test.db').as_posix()}",
     ENVIRONMENT="test", SEED_DEMO_DATA="false", UPLOAD_DIR=str(_tmp / "uploads"), MINIO_ENDPOINT="",
+    MAX_SESSIONS_PER_USER="0", USER_RATE_PER_MINUTE="100000",  # tested on their own
 )
 
 import pytest_asyncio  # noqa: E402
@@ -75,6 +76,11 @@ class Caller:
         r = await self.post(path, json)
         assert r.status_code == status, r.text
         return r.json()["data"]
+
+
+async def refresh(http: AsyncClient, user_id: str, **headers: str) -> Response:
+    """What the browser does: send the readable cookie back as a header."""
+    return await http.post(f"{API}/users/{user_id}/refresh", headers={"X-CSRF-Token": http.cookies.get("crm_csrf", ""), **headers})
 
 
 def new_http() -> AsyncClient:

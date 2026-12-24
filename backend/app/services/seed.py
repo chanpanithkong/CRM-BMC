@@ -9,15 +9,20 @@ from app.core import rbac
 from app.core.crypto import blind_index
 from app.core.security import hash_password
 from app.models.access import Branch, Membership, Tenant, User
+from app.models.analytics import Attribution, Report, SalesTarget, Subscription
 from app.models.accounts import Account, Call, Channel, Contact, Site
 from app.models.base import utc_now
+from app.models.campaigns import Campaign, Recipient, Response, Segment, Template
 from app.models.governance import RateCard, RetentionRule, TaxCode
 from app.models.integration import Connector
 from app.models.privacy import PrivacyRequest, Preference, Proof, Withdrawal
 from app.models.quotes import Product, Quote, QuoteLine
+from app.models.renewals import Agreement, AgreementMilestone, Handoff, Survey
 from app.models.sales import (
     Conversion, Lead, Loss, Meeting, Note, Opportunity, Qualification, Reminder, RoutingRule, Source, Stage, StageEvent, Stakeholder, Task,
 )
+from app.models.support import Queue, Reply, Target
+from app.services import support
 from app.services.addresses import index_form, normalize
 from app.services.numbering import local_today, next_number
 from app.services.outbox import enqueue
@@ -82,6 +87,7 @@ async def seed_demo(db: AsyncSession) -> None:
     ])
     await db.flush()
     await _seed_offer(db, users, deal)
+    await _seed_service(db, users, branches)
     enqueue(db, connector.id, "demo.account.created", "accounts/angkor-learning")
     await db.commit()
 
@@ -186,4 +192,81 @@ async def _seed_offer(db: AsyncSession, users: dict[str, User], deal: Opportunit
             request_type="ACCESS", deadline=local_today() + timedelta(days=30), created_by=steward.id,
         ),
     ])
+    await db.flush()
+
+
+async def _seed_service(db: AsyncSession, users: dict[str, User], branches: dict[str, Branch]) -> None:
+    """After the sale: a campaign that ran and one being prepared, two support cases, an agreement about to end, and reports on all of it."""
+    seller, marketer, agent, analyst = (users[f"{k}@tonle.test"] for k in ("seller", "marketer", "agent", "analyst"))
+    pp, now, today = branches["PP"], utc_now(), local_today()
+
+    async def add(row):
+        db.add(row)
+        await db.flush()
+        return row
+
+    async def number(kind):
+        return await next_number(db, kind, pp)
+
+    contacts = {c.full_name: c for c in (await db.execute(select(Contact))).scalars()}
+    sok, lina = contacts["Sok Dara"], contacts["Lina Sam"]
+    dara = (await db.execute(select(Channel).where(Channel.contact_id == sok.id))).scalar_one()
+
+    # Campaigns
+    everyone = await add(Segment(label="Everyone who agreed", filter_json={"rules": []}, created_by=marketer.id))
+    await add(Segment(label="Phnom Penh customers", filter_json={"rules": [{"field": "province", "op": "eq", "value": "Phnom Penh"}]}, created_by=marketer.id))
+    course = await add(Template(locale="en", subject="New course dates", body="Hello {{full_name}}, new training dates are open for {{account_name}}.", created_by=marketer.id))
+    await add(Template(locale="km", subject="កាលបរិច្ឆេទវគ្គថ្មី", body="សួស្តី {{full_name}} កាលបរិច្ឆេទវគ្គបណ្តុះបណ្តាលថ្មីបានបើកហើយ។", created_by=marketer.id))
+    sent_at = now - timedelta(days=5)
+    done = await add(Campaign(
+        branch_id=pp.id, doc_no=await number("CMP"), doc_date=today - timedelta(days=6), status="COMPLETED", segment_id=everyone.id, template_id=course.id, launch_at=sent_at,
+        budget=Decimal(50), currency_code="USD", locale="en", subject=course.subject, body=course.body, completed_at=sent_at, created_by=marketer.id,
+    ))
+    got = await add(Recipient(campaign_id=done.id, channel_id=dara.id, address_hash=dara.address_hash, delivery_state="DELIVERED", claimed_at=sent_at, sent_at=sent_at, provider_ref="demo"))
+    db.add_all(Response(recipient_id=got.id, event_key=f"demo:{x}", outcome=x) for x in ("DELIVERED", "OPENED"))
+    await add(Campaign(
+        branch_id=pp.id, doc_no=await number("CMP"), doc_date=today, status="DRAFT", segment_id=everyone.id, template_id=course.id, launch_at=now + timedelta(days=7),
+        budget=Decimal(120), currency_code="USD", created_by=marketer.id,
+    ))
+
+    # Support
+    queue = await add(Queue(branch_id=pp.id, label="Training support", owner_id=agent.id))
+    db.add_all(Target(queue_id=queue.id, priority=p, minutes=m) for p, m in (("URGENT", 60), ("HIGH", 240), ("NORMAL", 1440), ("LOW", 2880)))
+    await db.flush()
+    answered = await support.open_case(db, queue, sok.id, "NORMAL", "Where is the course certificate?", announce=False)
+    for text, visibility in (("Your certificate will be ready on Friday.", "PUBLIC"), ("Ask the trainer to sign it first.", "PRIVATE")):
+        db.add(Reply(case_id=answered.id, author_id=agent.id, message=support.seal(answered.text_key, text), visibility=visibility, branch_id=pp.id, created_by=agent.id))  # type: ignore[arg-type]
+    answered.first_reply, answered.response_minutes = now, 0
+    await support.open_case(db, queue, lina.id, "HIGH", "Course link does not open", announce=False)
+
+    # Renewals
+    stage = (await db.execute(select(Stage).where(Stage.label == "Negotiation"))).scalar_one()
+    won = await add(Opportunity(
+        branch_id=pp.id, doc_no=await number("OPP"), doc_date=today - timedelta(days=30), status="WON", account_id=sok.account_id, contact_id=sok.id, owner_id=seller.id,
+        stage_id=stage.id, amount=Decimal(1200), currency_code="USD", probability=80, close_date=today, completed_at=now, notes="Yearly training plan",
+    ))
+    db.add(StageEvent(opportunity_id=won.id, stage_id=stage.id, entered=now, branch_id=pp.id))
+    plan = await add(Agreement(
+        branch_id=pp.id, doc_no=await number("AGR"), doc_date=today, status="ACTIVE", opportunity_id=won.id, starts=today - timedelta(days=320),
+        ends=today + timedelta(days=45), annual_amount=Decimal(1200), currency_code="USD", created_by=seller.id,
+    ))
+    onboarding = await support.open_case(db, queue, sok.id, "NORMAL", f"Onboarding for {plan.doc_no}", announce=False)
+    db.add_all([
+        Handoff(agreement_id=plan.id, agent_id=agent.id, case_id=onboarding.id), Survey(agreement_id=plan.id, rating=4, comment="Good trainers, more practice please"),
+        AgreementMilestone(agreement_id=plan.id, label="Review the training plan", due_on=today + timedelta(days=10), owner_id=seller.id),
+    ])
+
+    # Analytics
+    pipeline = Report(title="Weighted pipeline by seller", metric="WEIGHTED_PIPELINE", filters={"period": "ALL"}, created_by=analyst.id)
+    db.add_all([
+        pipeline, *(Report(title=title, metric=metric, filters={"period": period}, created_by=analyst.id) for title, metric, period in (
+            ("Win rate this year", "WIN_RATE", "THIS_YEAR"), ("Open pipeline by stage", "OPEN_PIPELINE", "ALL"), ("Lead conversion this quarter", "LEAD_CONVERSION", "THIS_QUARTER"),
+            ("Quota attainment this month", "QUOTA_ATTAINMENT", "THIS_MONTH"), ("Campaign delivery", "CAMPAIGN_DELIVERY", "LAST_30_DAYS"),
+            ("Case response time", "CASE_RESPONSE", "LAST_30_DAYS"), ("Agreements ending soon", "RENEWAL_EXPOSURE", "ALL"),
+        )),
+        SalesTarget(branch_id=pp.id, owner_id=seller.id, period=today.replace(day=1), quota=Decimal(3000), currency="USD"),
+        Attribution(opportunity_id=won.id, campaign_id=done.id, weight=60),
+    ])
+    await db.flush()
+    db.add(Subscription(branch_id=pp.id, report_id=pipeline.id, user_id=analyst.id, cadence="WEEKLY", created_by=analyst.id))
     await db.flush()

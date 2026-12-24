@@ -39,6 +39,7 @@ async def profile(db: AsyncSession, user: CurrentUser) -> dict[str, Any]:
         "branches": [
             {"id": str(b.id), "branch_code": b.branch_code, "city": b.city, "role": m.role} for m, b in await auth.open_memberships(db, u.id)
         ],
+        "recovery_codes_left": await auth.recovery_codes_left(db, u.id) if u.mfa_enabled else None,
         "khr_per_usd": str(rate.khr_per_usd.normalize()) if rate else None,
     }
 
@@ -86,7 +87,7 @@ class ChangePassword(Body):
 
 @router.post("/change-password")
 async def change_password(payload: ChangePassword, user: CurrentUser = Depends(authenticated), db: AsyncSession = Depends(get_db)):
-    ratelimit.check(f"password:{user.id}", 10)
+    await ratelimit.check(f"password:{user.id}", 10)
     if not verify_password(payload.current_password, user.user.password_hash):
         raise field_error("current_password", "Current password is incorrect", "INVALID_CREDENTIALS")
     if payload.new_password == payload.current_password:
@@ -109,7 +110,7 @@ class ConfirmEnrollment(Enrollment):
 
 
 async def _enrolling(db: AsyncSession, token: str) -> User:
-    ratelimit.check(f"auth:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE)
+    await ratelimit.check(f"auth:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE)
     try:
         claims = decode_token(token, "mfa_enroll")
     except jwt.InvalidTokenError:
@@ -146,4 +147,31 @@ async def confirm(
     if not memberships:
         raise forbidden("You have no active branch in this workspace", "NO_BRANCH_ACCESS")
     auth.log_event(db, "MFA_ENROLLED", user.id)
-    return ok(auth.deliver(response, await auth.start_session(db, user, memberships[0][0], user_agent)))
+    codes = await auth.new_recovery_codes(db, user.id)
+    return ok({**auth.deliver(response, await auth.start_session(db, user, memberships[0][0], user_agent)), "recovery_codes": codes})
+
+
+# No Idempotency-Key here: a replay would need the codes kept in readable form.
+codes_router = APIRouter(prefix="/auth", tags=["Identity"])
+
+
+class NewCodes(Body):
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+@codes_router.post("/recovery-codes")
+async def renew_recovery_codes(payload: NewCodes, response: Response, user: CurrentUser = Depends(authenticated), db: AsyncSession = Depends(get_db)):
+    """SEC-02: a current authenticator code proves it is the person; shown once."""
+    await ratelimit.check(f"password:{user.id}", 10)
+    if not user.user.mfa_enabled:
+        raise conflict("INVALID_STATE", "Set up an authenticator first")
+    await auth.check_second_factor(db, user.user, payload.code)
+    codes = await auth.new_recovery_codes(db, user.id)
+    auth.log_event(db, "RECOVERY_CODES_RENEWED", user.id)
+    await audit.record(db, user, "new_recovery_codes", "users", user.id)
+    await db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return ok({"recovery_codes": codes})
+
+
+routers = [router, codes_router]

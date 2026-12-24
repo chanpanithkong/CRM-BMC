@@ -1,6 +1,6 @@
 """M06 Quotations."""
 import uuid
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Optional
 
@@ -8,7 +8,7 @@ from sqlalchemy import CheckConstraint, Date, Integer, Numeric, String, UniqueCo
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.base import DocMixin, JSONType, LedgerMixin, MasterMixin, fk
+from app.models.base import DocMixin, JSONType, LedgerMixin, MasterMixin, UTCDateTime, fk
 from app.models.sales import _doc
 
 
@@ -86,3 +86,15 @@ class Acceptance(Base, LedgerMixin):
     quote_id: Mapped[uuid.UUID] = fk("quotes.id", nullable=False)
     signer: Mapped[str] = mapped_column(String(255), nullable=False)
     evidence_ref: Mapped[str] = mapped_column(String(255), nullable=False)
+
+
+class QuoteLink(Base, MasterMixin):
+    """The customer's private link to one issued quote (SEC-30). Only a hash of its token is kept."""
+
+    __tablename__ = "quote_links"
+
+    quote_id: Mapped[uuid.UUID] = fk("quotes.id", nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
+    viewed_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)  # first opened

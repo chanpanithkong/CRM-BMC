@@ -1,11 +1,14 @@
 from datetime import datetime, timezone
 import hashlib
 import hmac
+import logging
 from pathlib import Path
 import httpx
 
 from app.core.config import get_settings
+from app.core.exceptions import AppException
 
+log = logging.getLogger("crm.api")
 BUCKET = "crm-uploads"
 REGION = "us-east-1"
 
@@ -41,57 +44,72 @@ def _s3_headers(method: str, host: str, path: str, payload: bytes, access_key: s
     return headers_map
 
 
-async def store_object(object_key: str, data: bytes, content_type: str) -> str:
-    """Upload bytes to MinIO via AWS SigV4 if configured, falling back to local disk."""
+def _connection() -> tuple[str, str] | None:
     s = get_settings()
-    if s.MINIO_ENDPOINT and s.MINIO_ACCESS_KEY and s.MINIO_SECRET_KEY:
-        scheme = "https" if s.MINIO_ENDPOINT.startswith("https://") else "http"
-        host = s.MINIO_ENDPOINT.replace("http://", "").replace("https://", "").rstrip("/")
+    if not (s.MINIO_ENDPOINT and s.MINIO_ACCESS_KEY and s.MINIO_SECRET_KEY):
+        return None
+    return "https" if s.MINIO_ENDPOINT.startswith("https://") else "http", s.MINIO_ENDPOINT.split("://")[-1].rstrip("/")
+
+
+async def _call(client: httpx.AsyncClient, method: str, path: str, data: bytes = b"", content_type: str = "") -> httpx.Response:
+    s = get_settings()
+    scheme, host = _connection() or ("", "")
+    headers = _s3_headers(method, host, path, data, s.MINIO_ACCESS_KEY, s.MINIO_SECRET_KEY, content_type)
+    return await client.request(method, f"{scheme}://{host}{path}", content=data, headers=headers)
+
+
+def _unavailable(problem: object) -> AppException:
+    log.error("File storage unavailable: %s", problem)
+    return AppException(503, "STORAGE_UNAVAILABLE", "File storage is not available. Nothing was saved; try again in a moment.", "កន្លែងផ្ទុកឯកសារមិនដំណើរការទេ។ គ្មានអ្វីត្រូវបានរក្សាទុកទេ សូមព្យាយាមម្តងទៀតបន្តិចក្រោយមក។")
+
+
+async def store_object(object_key: str, data: bytes, content_type: str) -> str:
+    """Save to the configured object storage, or to UPLOAD_DIR when none is configured.
+
+    A failing object storage is an error: a file quietly kept elsewhere would miss every backup.
+    """
+    if _connection():
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
-                bucket_hdrs = _s3_headers("PUT", host, f"/{BUCKET}", b"", s.MINIO_ACCESS_KEY, s.MINIO_SECRET_KEY)
-                await client.put(f"{scheme}://{host}/{BUCKET}", headers=bucket_hdrs)
-                put_hdrs = _s3_headers("PUT", host, f"/{BUCKET}/{object_key}", data, s.MINIO_ACCESS_KEY, s.MINIO_SECRET_KEY, content_type)
-                resp = await client.put(f"{scheme}://{host}/{BUCKET}/{object_key}", content=data, headers=put_hdrs)
-                if resp.status_code in (200, 201, 204):
-                    return "MINIO"
-        except Exception:
-            pass
-
-    root = Path(s.UPLOAD_DIR)
-    target = root / object_key
+                resp = await _call(client, "PUT", f"/{BUCKET}/{object_key}", data, content_type)
+                if resp.status_code == 404:  # first file ever: the bucket does not exist yet
+                    await _call(client, "PUT", f"/{BUCKET}")
+                    resp = await _call(client, "PUT", f"/{BUCKET}/{object_key}", data, content_type)
+        except httpx.HTTPError as exc:
+            raise _unavailable(type(exc).__name__) from exc
+        if not resp.is_success:
+            raise _unavailable(f"HTTP {resp.status_code}")
+        return "MINIO"
+    target = Path(get_settings().UPLOAD_DIR) / object_key
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
     return "LOCAL"
 
 
 async def load_object(object_key: str, storage_backend: str) -> bytes | None:
-    s = get_settings()
-    if storage_backend == "MINIO" and s.MINIO_ENDPOINT and s.MINIO_ACCESS_KEY and s.MINIO_SECRET_KEY:
-        scheme = "https" if s.MINIO_ENDPOINT.startswith("https://") else "http"
-        host = s.MINIO_ENDPOINT.replace("http://", "").replace("https://", "").rstrip("/")
-        try:
-            async with httpx.AsyncClient(timeout=8.0) as client:
-                hdrs = _s3_headers("GET", host, f"/{BUCKET}/{object_key}", b"", s.MINIO_ACCESS_KEY, s.MINIO_SECRET_KEY)
-                resp = await client.get(f"{scheme}://{host}/{BUCKET}/{object_key}", headers=hdrs)
-                if resp.status_code == 200:
-                    return resp.content
-        except Exception:
-            pass
-
-    path = Path(s.UPLOAD_DIR) / object_key
-    if path.exists():
-        return path.read_bytes()
-    return None
+    """None only when the file does not exist."""
+    if storage_backend != "MINIO":
+        path = Path(get_settings().UPLOAD_DIR) / object_key
+        return path.read_bytes() if path.exists() else None
+    if not _connection():
+        raise _unavailable("not configured")
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await _call(client, "GET", f"/{BUCKET}/{object_key}")
+    except httpx.HTTPError as exc:
+        raise _unavailable(type(exc).__name__) from exc
+    if resp.status_code == 404:
+        return None
+    if not resp.is_success:
+        raise _unavailable(f"HTTP {resp.status_code}")
+    return resp.content
 
 
 async def delete_object(object_key: str, storage_backend: str) -> None:
-    s = get_settings()
-    if storage_backend == "MINIO":
-        scheme = "https" if s.MINIO_ENDPOINT.startswith("https://") else "http"
-        host = s.MINIO_ENDPOINT.replace("http://", "").replace("https://", "").rstrip("/")
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            hdrs = _s3_headers("DELETE", host, f"/{BUCKET}/{object_key}", b"", s.MINIO_ACCESS_KEY, s.MINIO_SECRET_KEY)
-            (await client.delete(f"{scheme}://{host}/{BUCKET}/{object_key}", headers=hdrs)).raise_for_status()
+    if storage_backend != "MINIO":
+        (Path(get_settings().UPLOAD_DIR) / object_key).unlink(missing_ok=True)
         return
-    (Path(s.UPLOAD_DIR) / object_key).unlink(missing_ok=True)
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        resp = await _call(client, "DELETE", f"/{BUCKET}/{object_key}")
+    if resp.status_code != 404:
+        resp.raise_for_status()

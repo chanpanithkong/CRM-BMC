@@ -4,24 +4,28 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any, Literal, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.exc import StaleDataError
 
 from app.api.v1.leads import Currency, Money, Notes, _flush
 from app.api.v1.pipeline import scope_deals, visible_deals
-from app.core import rbac
+from app.core import ratelimit, rbac
+from app.core.config import get_settings
+from app.core.context import client_ip
 from app.core.database import get_db
 from app.core.deps import CurrentUser, require_permission
-from app.core.exceptions import conflict, field_error, forbidden
+from app.core.exceptions import AppException, conflict, field_error, forbidden
 from app.models.access import Branch, Tenant
 from app.models.accounts import Account, Contact, Site
 from app.models.base import utc_now
 from app.models.platform import Notification
 from app.models.quotes import Acceptance, Approval, Product, Quote, QuoteLine
 from app.models.sales import Opportunity
-from app.services import audit, contacts as contact_service, quotes as pricing
+from app.services import audit, contacts as contact_service, quote_links, quotes as pricing
 from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, ok, plain
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
@@ -356,17 +360,10 @@ async def accept(id: uuid.UUID, payload: AcceptRequest, user: CurrentUser = Depe
             raise conflict("INVALID_STATE", "This quote was already accepted with other evidence")
         return ok(await quotes.read_one(db, user, quote))
     expect_version(quote, payload.row_version, None)
-    if quote.status == "EXPIRED" or (quote.status == "ISSUED" and quote.expires < local_today()):
-        raise conflict("QUOTE_EXPIRED", "This quote has expired. Issue a new revision.")
-    if quote.status != "ISSUED":
-        raise conflict("INVALID_STATE", "Only an issued quote can be accepted")
-    current = await pricing.current_revision(db, quote.opportunity_id)
-    if current is None or current.id != quote.id:
-        raise conflict("STALE_REVISION", "A newer revision was issued. Only that one can be accepted.")
-    db.add(Acceptance(quote_id=quote.id, signer=payload.signer, evidence_ref=payload.evidence_ref, branch_id=quote.branch_id))
-    quote.status, quote.completed_at, quote.completed_by = "ACCEPTED", utc_now(), user.id
-    await _flush(db)
-    await audit.record(db, user, "accept", "quotes", quote.id, {"status": "ISSUED"}, {"status": "ACCEPTED", "revision": quote.revision, "evidence_ref": payload.evidence_ref})
+    try:
+        await pricing.accept(db, user, quote, payload.signer, payload.evidence_ref)
+    except (IntegrityError, StaleDataError):
+        raise conflict("STALE_VERSION", "This record was changed by someone else. Reload it and review before saving.")
     return await _done(db, user, quote)
 
 
@@ -417,18 +414,22 @@ async def revise(id: uuid.UUID, payload: ReviseRequest, user: CurrentUser = Depe
 
 @quotes_router.get("/{id}/offer")
 async def offer(id: uuid.UUID, user: CurrentUser = Depends(can_view), db: AsyncSession = Depends(get_db)):  # noqa: A002
-    """The customer's copy, for printing. Nothing internal is in it (FR-060): each field here is chosen, not dumped."""
     quote = await quotes.fetch(db, user, id)
     if quote.status in EDITABLE:
         raise conflict("INVALID_STATE", "Issue the quote before sending it to the customer")
+    return ok(await offer_document(db, quote))
+
+
+async def offer_document(db: AsyncSession, quote: Quote) -> dict[str, Any]:
+    """The customer's copy, printed or opened from their link. Nothing internal is in it (FR-060): each field here is chosen, not dumped."""
     deal = (await db.execute(select(Opportunity).where(Opportunity.id == quote.opportunity_id))).scalar_one()
     contact = await contact_service.resolve(db, (await db.execute(select(Contact).where(Contact.id == deal.contact_id))).scalar_one())
     account = (await db.execute(select(Account).where(Account.id == quote.account_id))).scalar_one()
     site = (await db.execute(select(Site).where(Site.account_id == account.id).order_by(Site.created_at).limit(1))).scalar_one_or_none()
     branch = (await db.execute(select(Branch).where(Branch.id == quote.branch_id))).scalar_one()
-    tenant = (await db.execute(select(Tenant).where(Tenant.id == user.tenant_id))).scalar_one()
+    tenant = (await db.execute(select(Tenant).where(Tenant.id == quote.tenant_id))).scalar_one()
     remarks = await external_notes(db, await contact_service.lineage(db, contact.id))
-    return ok({
+    return {
         **dump(quote, "id", "doc_no", "doc_date", "status", "revision", "expires", "currency_code", "discount_pct", "tax_label", "tax_pct", "subtotal", "net", "tax", "total", "exchange_rate"),
         "khr": _in_riel(quote, quote.exchange_rate), "seller_name": tenant.display_name, "seller_city": branch.city, "account_name": account.legal_name,
         "account_address": f"{site.street}, {site.city}" if site else account.province, "contact_name": contact.full_name, "language": contact.preferred_language,
@@ -436,7 +437,83 @@ async def offer(id: uuid.UUID, user: CurrentUser = Depends(can_view), db: AsyncS
             {**dump(x, "line_no", "label", "quantity", "unit_price"), "amount": plain(x.quantity * Decimal(x.unit_price))} for x in await pricing.lines_of(db, quote.id)
         ],
         "remarks": [n.body for n in remarks],
-    })
+    }
+
+
+# ------------------------------------------------------------------ the customer's own link (SEC-30)
+# No Idempotency-Key here: a replay would need the link kept in readable form.
+links_router = APIRouter(prefix="/quotes", tags=["Quote"])
+
+
+class LinkRequest(Versioned):
+    pass
+
+
+@links_router.post("/{id}/link", status_code=201)
+async def create_link(id: uuid.UUID, payload: LinkRequest, response: Response, user: CurrentUser = Depends(can_act), db: AsyncSession = Depends(get_db)):  # noqa: A002
+    """Shown once. A new link replaces the earlier one."""
+    quote = await _open(db, user, id, payload.row_version)
+    await pricing.require_acceptable(db, quote)
+    token, link = await quote_links.create(db, quote)
+    await audit.record(db, user, "create_link", "quotes", quote.id, after={"link_id": str(link.id), "expires_at": plain(link.expires_at)})
+    await commit(db)
+    response.headers["Cache-Control"] = "no-store"
+    return ok({"url": f"{get_settings().PUBLIC_URL.rstrip('/')}/quote-offer#{token}", "expires_at": plain(link.expires_at)})
+
+
+offers_router = APIRouter(prefix="/quote-offers", tags=["Public"])
+
+
+class OfferRequest(Body):
+    token: Annotated[str, Field(max_length=200)]
+
+
+class OfferAcceptance(OfferRequest):
+    signer: Text255
+    agreed: Literal[True]
+
+
+async def _shown(db: AsyncSession, quote: Quote) -> dict[str, Any]:
+    signed = (await db.execute(select(Acceptance).where(Acceptance.quote_id == quote.id))).scalar_one_or_none()
+    try:
+        await pricing.require_acceptable(db, quote)
+        open_ = (await db.execute(select(Opportunity.id).where(Opportunity.id == quote.opportunity_id, Opportunity.status == "OPEN"))).first() is not None
+    except AppException:
+        open_ = False
+    return {**(await offer_document(db, quote)), "can_accept": open_, "accepted_by": signed.signer if signed else None, "accepted_at": plain(signed.created_at) if signed else None}
+
+
+@offers_router.post("/view")
+async def view_offer(payload: OfferRequest, response: Response, db: AsyncSession = Depends(get_db)):
+    """Public. The token names one issued quote and shows only what its printed copy shows."""
+    await ratelimit.check(f"offer:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE)
+    link = await quote_links.find(db, payload.token)
+    if link.viewed_at is None:
+        link.viewed_at = utc_now()
+        await commit(db)
+    response.headers["Cache-Control"] = "no-store"
+    return ok(await _shown(db, (await db.execute(select(Quote).where(Quote.id == link.quote_id))).scalar_one()))
+
+
+@offers_router.post("/accept")
+async def accept_offer(payload: OfferAcceptance, response: Response, db: AsyncSession = Depends(get_db)):
+    """Public. The audit trail keeps the time and the address it came from."""
+    await ratelimit.check(f"offer:{client_ip()}", get_settings().AUTH_RATE_PER_MINUTE)
+    link = await quote_links.find(db, payload.token)
+    deal_id = select(Quote.opportunity_id).where(Quote.id == link.quote_id).scalar_subquery()
+    deal = (await db.execute(select(Opportunity).where(Opportunity.id == deal_id).with_for_update())).scalar_one()
+    quote = (await db.execute(select(Quote).where(Quote.id == link.quote_id).with_for_update())).scalar_one()
+    if quote.status != "ACCEPTED":  # pressing twice changes nothing
+        if deal.status != "OPEN":
+            raise conflict("INVALID_STATE", "The deal is closed")
+        try:
+            await pricing.accept(db, audit.outsider(db, quote.branch_id, "CUSTOMER"), quote, payload.signer, f"Online link {link.id}")
+        except (IntegrityError, StaleDataError):
+            raise conflict("STALE_VERSION", "This record was changed by someone else. Reload it and review before saving.")
+        db.add(Notification(user_id=deal.owner_id, title="Quote accepted online", message=f"{quote.doc_no}: {payload.signer}", href=f"/quotes?open={quote.id}", topic=f"quote:{quote.id}"))
+        await commit(db)
+    response.headers["Cache-Control"] = "no-store"
+    return ok(await _shown(db, quote))
 
 
 # ------------------------------------------------------------------ quote lines (API-QTE-016 to 019)
@@ -565,5 +642,5 @@ acceptances = Resource(
 )
 
 routers = [
-    build_router(quotes, quotes_router), build_router(products), build_router(quote_lines, lines_router), build_router(approvals), build_router(acceptances),
+    links_router, offers_router, build_router(quotes, quotes_router), build_router(products), build_router(quote_lines, lines_router), build_router(approvals), build_router(acceptances),
 ]

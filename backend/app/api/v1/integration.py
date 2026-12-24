@@ -2,6 +2,7 @@
 import csv
 import io
 import uuid
+from datetime import timedelta
 from typing import Annotated, Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, UploadFile
@@ -18,8 +19,10 @@ from app.core.deps import CurrentUser, require_permission
 from app.core.exceptions import conflict, field_error
 from app.models.base import utc_now
 from app.models.integration import Connector, Import, ImportRow, OutboxEvent, Receipt, StoredFile
-from app.services import audit, imports as import_service
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok
+from app.models.platform import BackgroundJobRun, JobFailure
+from app.models.sales import Source
+from app.services import audit, connectors as exchange, imports as import_service, scan, security_alerts
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, ok, plain
 from app.services.files import safe_cell, save_upload
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names
@@ -37,6 +40,13 @@ async def upload(file: UploadFile, user: CurrentUser = Depends(require_permissio
         raise field_error("file", f"The file is larger than {limit // 1024 // 1024} MB", "FILE_TOO_LARGE")
     if not (file.filename or "").lower().endswith(".csv"):
         raise field_error("file", "Upload a .csv file", "INVALID_FILE")
+    scan.require_text(data)
+    try:
+        await scan.scan(data)
+    except scan.Infected as found:
+        await security_alerts.alert(db, "infected_upload", "Infected file refused", f"{user.user.full_name}: {found}", "/audit-events")
+        await db.commit()
+        raise field_error("file", "The virus scanner found a threat in this file. It was not saved.", "FILE_REJECTED")
     row = await save_upload(db, file.filename or "upload.csv", data)
     await db.commit()
     return ok({"file_key": row.file_key, "digest": row.digest, "file_name": row.file_name, "size_bytes": row.size_bytes})
@@ -188,30 +198,89 @@ import_rows = Resource(
 
 
 # ------------------------------------------------------------------ connectors (API-INT-011 to 015)
-Purpose = Literal["BILLING", "OTHER"]  # won deals are sent to billing connectors (INT-03)
+# Won deals go to BILLING. ENQUIRIES (a website form) and MESSAGES (a message service) report to this app.
+Purpose = Literal["BILLING", "ENQUIRIES", "MESSAGES", "OTHER"]
+Url = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+def _url(value: Optional[str]) -> Optional[str]:
+    if value and (problem := exchange.url_problem(value)):
+        raise ValueError(problem)
+    return value
 
 
 class ConnectorCreate(Body):
     provider: Text255
     secret_ref: Text255
     purpose: Purpose = "OTHER"
+    endpoint_url: Optional[Url] = None
+    source_id: Optional[uuid.UUID] = None
+    _check = field_validator("endpoint_url")(_url)
 
 
 class ConnectorUpdate(Versioned):
     provider: Optional[Text255] = None
     secret_ref: Optional[Text255] = None
     purpose: Optional[Purpose] = None
+    endpoint_url: Optional[Url] = None
+    source_id: Optional[uuid.UUID] = None
+    _check = field_validator("endpoint_url")(_url)
+
+
+async def _check_connector(db: AsyncSession, purpose: str, source_id: Optional[uuid.UUID]) -> None:
+    if purpose == "ENQUIRIES" and source_id is None:
+        raise field_error("source_id", "Choose the lead source these enquiries belong to")
+    if source_id and (await db.execute(select(Source.id).where(Source.id == source_id))).scalar_one_or_none() is None:
+        raise field_error("source_id", "Source not found", "INVALID_REFERENCE")
+
+
+async def _new_connector(db, user, values):
+    await _check_connector(db, values["purpose"], values.get("source_id"))
+
+
+async def _edit_connector(db, user, row, changes):
+    await _check_connector(db, changes.get("purpose", row.purpose), changes.get("source_id", row.source_id))
 
 
 async def _mask_secret(db, user, rows) -> list[dict[str, Any]]:
-    return [{"secret_ref": MASK} for _ in rows]  # FR-128
+    labels = await names(db, Source.id, Source.label, {r.source_id for r in rows})
+    base = f"{get_settings().PUBLIC_URL.rstrip('/')}{get_settings().API_V1_PREFIX}"
+    return [
+        {
+            "secret_ref": MASK, "has_signing_secret": r.signing_secret is not None, "source_label": labels.get(r.source_id),  # FR-128
+            "incoming_url": f"{base}/{'enquiries' if r.purpose == 'ENQUIRIES' else 'callbacks'}/{exchange.key_of(r)}",
+        }
+        for r in rows
+    ]
 
 
 connectors = Resource(
-    path="connectors", model=Connector, module="int", label="Connector", api="API-INT-011–015", fields=("provider", "secret_ref", "purpose"),
+    path="connectors", model=Connector, module="int", label="Connector", api="API-INT-011–015", fields=("provider", "secret_ref", "purpose", "endpoint_url", "source_id"),
     search=(Connector.provider,), filters={"provider": Connector.provider}, sorts=("provider",), create=ConnectorCreate, update=ConnectorUpdate,
-    enrich=_mask_secret,
+    enrich=_mask_secret, before_create=_new_connector, before_update=_edit_connector,
 )
+# No Idempotency-Key here: a replay would need the secret kept in readable form.
+secrets_router = APIRouter(prefix="/connectors", tags=["Connector"])
+
+
+class ConnectorAction(Versioned):
+    pass
+
+
+@secrets_router.post("/{id}/new-secret")
+async def new_signing_secret(
+    id: uuid.UUID, payload: ConnectorAction, response: Response, user: CurrentUser = Depends(require_permission("int", "manage")), db: AsyncSession = Depends(get_db)  # noqa: A002
+):
+    """INT-05: shown once. The previous secret stops working at once."""
+    row = await connectors.fetch(db, user, id, lock=True)
+    expect_version(row, payload.row_version, None)
+    replaced = row.signing_secret is not None
+    row.signing_secret = exchange.new_secret()
+    await db.flush()
+    await audit.record(db, user, "new_secret", "connectors", row.id, {"signing_key_set": replaced}, {"signing_key_set": True})
+    await commit(db)
+    response.headers["Cache-Control"] = "no-store"
+    return ok({**(await connectors.read_one(db, user, row)), "signing_secret": row.signing_secret})
 
 
 # ------------------------------------------------------------------ outbox and receipts (API-INT-016 to 020)
@@ -221,7 +290,16 @@ async def _providers(db, user, rows):
 
 
 async def _outbox_extra(db, user, rows):
-    return [{**p, "state": "DELIVERED" if r.delivered_at else "PENDING"} for p, r in zip(await _providers(db, user, rows), rows)]
+    """INT-03: a delivered event is confirmed once billing reports back with its key."""
+    wanted = (Receipt.connector_id.in_({r.connector_id for r in rows}), Receipt.event_key.in_({r.event_key for r in rows}))
+    seen = {(c, k): at for c, k, at in (await db.execute(select(Receipt.connector_id, Receipt.event_key, Receipt.received).where(*wanted))).all()}
+    connected = {i for i in (await db.execute(select(Connector.id).where(exchange.connected()))).scalars()}
+    out = []
+    for p, r in zip(await _providers(db, user, rows), rows):
+        at = seen.get((r.connector_id, r.event_key))
+        state = "CONFIRMED" if at else "DELIVERED" if r.delivered_at else "PENDING"
+        out.append({**p, "state": state, "confirmed_at": plain(at), "not_connected": r.delivered_at is None and r.connector_id not in connected})
+    return out
 
 
 outbox = Resource(
@@ -229,11 +307,42 @@ outbox = Resource(
     fields=("connector_id", "event_key", "payload_ref", "attempts", "next_attempt_at", "delivered_at", "last_error"),
     search=(OutboxEvent.event_key,), filters={"connector_id": OutboxEvent.connector_id}, sorts=("event_key", "next_attempt_at"), enrich=_outbox_extra,
 )
+outbox_router = APIRouter(prefix="/outbox", tags=["Outbox event"], route_class=IdempotentRoute)
+
+
+@outbox_router.post("/{id}/retry")
+async def retry_event(id: uuid.UUID, payload: ConnectorAction, user: CurrentUser = Depends(require_permission("int", "manage")), db: AsyncSession = Depends(get_db)):  # noqa: A002
+    """Do not wait for the next attempt time, for example after correcting the address."""
+    row = await outbox.fetch(db, user, id, lock=True)
+    expect_version(row, payload.row_version, None)
+    if row.delivered_at:
+        raise conflict("INVALID_STATE", "This event was already delivered")
+    row.next_attempt_at = utc_now()
+    await db.flush()
+    await audit.record(db, user, "retry", "outbox", row.id, after={"event_key": row.event_key, "attempts": row.attempts})
+    await commit(db)
+    return ok(await outbox.read_one(db, user, row))
+
+
+jobs_router = APIRouter(prefix="/jobs", tags=["Background work"])
+
+
+@jobs_router.get("")
+async def background_work(user: CurrentUser = Depends(require_permission("int", "manage")), db: AsyncSession = Depends(get_db)):
+    """NFR-16: what is failing now, and the daily jobs of the last week."""
+    failing = (await db.execute(select(JobFailure).order_by(JobFailure.job_name))).scalars()
+    recent = select(BackgroundJobRun).where(BackgroundJobRun.run_on > local_today() - timedelta(days=7)).order_by(BackgroundJobRun.ran_at.desc(), BackgroundJobRun.job_name)
+    return ok({
+        "failing": [dump(f, "id", "job_name", "failures", "last_error", "last_failed_at", "next_attempt_at") for f in failing],
+        "runs": [dump(r, "id", "job_name", "run_on", "status", "summary", "ran_at") for r in (await db.execute(recent)).scalars()],
+    })
+
+
 receipts = Resource(
     path="receipts", model=Receipt, module="int", label="Receipt", api="API-INT-019–020", versioned=False, fields=("connector_id", "event_key", "received"),
     search=(Receipt.event_key,), filters={"connector_id": Receipt.connector_id}, sorts=("event_key", "received"), enrich=_providers,
 )
 
 routers = [
-    files_router, build_router(imports, imports_router), build_router(import_rows), build_router(connectors), build_router(outbox), build_router(receipts),
+    files_router, build_router(imports, imports_router), build_router(import_rows), secrets_router, build_router(connectors), build_router(outbox, outbox_router), build_router(receipts), jobs_router,
 ]

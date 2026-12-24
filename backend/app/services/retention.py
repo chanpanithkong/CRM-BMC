@@ -11,6 +11,7 @@ from app.models.governance import Export, RetentionRule
 from app.models.integration import Import, StoredFile
 from app.models.platform import Notification
 from app.models.sales import Opportunity, Task
+from app.models.support import Case
 from app.services.contacts import ACTIVITY_LEDGERS
 from app.services.privacy import erase_contact
 from app.services.storage_service import delete_object
@@ -27,7 +28,9 @@ def _dormant(cutoff: datetime) -> Select:
     stmt = select(Contact).where(Contact.merged_into_id.is_(None), Contact.redacted_at.is_(None), Contact.updated_at < cutoff)
     for model in ACTIVITY_LEDGERS:
         stmt = stmt.where(Contact.id.not_in(busy(model, model.created_at >= cutoff)))
-    return stmt.where(Contact.id.not_in(busy(Task, Task.status == "OPEN")), Contact.id.not_in(busy(Opportunity)))
+    return stmt.where(
+        Contact.id.not_in(busy(Task, Task.status == "OPEN")), Contact.id.not_in(busy(Case, Case.status != "CLOSED")), Contact.id.not_in(busy(Opportunity))
+    )
 
 
 def expired(category: str, days: int) -> Select:

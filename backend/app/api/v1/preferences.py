@@ -21,7 +21,7 @@ from app.models.accounts import Channel, Contact, Hold
 from app.models.base import utc_now
 from app.models.privacy import Preference, PrivacyRequest, Proof, Withdrawal
 from app.services import audit, consent, contacts as contact_service, privacy
-from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, dump, expect_version, ok
+from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, dump, expect_version, linked, ok
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 from app.services.notify import notify_role
@@ -56,7 +56,7 @@ async def _channel(db: AsyncSession, user: CurrentUser, channel_id: uuid.UUID) -
 
 def _name_of(column):
     """The contact's name, so lists can be searched by it."""
-    return select(Contact.full_name).where(Contact.id == column).correlate(column.class_).scalar_subquery()
+    return linked(column, select(Contact.id), Contact.full_name)
 
 
 # ------------------------------------------------------------------ preferences (API-CNS-001 to 007)
@@ -116,7 +116,7 @@ async def _preference_detail(db, user, row, data):
 preferences = Resource(
     path="preferences", model=Preference, module="cns", label="Preference", api="API-CNS-001–007",
     fields=("channel_id", "purpose", "decision", "effective", "erasure"),
-    search=(select(Contact.full_name).join(Channel, Channel.contact_id == Contact.id).where(Channel.id == Preference.channel_id).correlate(Preference).scalar_subquery(),),
+    search=(linked(Preference.channel_id, select(Channel.id).join(Contact, Contact.id == Channel.contact_id), Contact.full_name),),
     filters={"channel_id": Preference.channel_id, "purpose": Preference.purpose, "decision": Preference.decision, "erasure": Preference.erasure},
     sorts=("purpose", "decision", "effective"), create=PreferenceCreate, update=PreferenceUpdate, scope=scope_preferences,
     before_create=_new_preference, before_update=_edit_preference, enrich=_preference_names, detail=_preference_detail,
@@ -422,7 +422,7 @@ async def complete(id: uuid.UUID, payload: CompleteRequest, user: CurrentUser = 
 @requests_router.get("/{id}/download")
 async def download(id: uuid.UUID, user: CurrentUser = Depends(can_manage), db: AsyncSession = Depends(get_db)):  # noqa: A002
     """The person's data, put together on request and never stored. No file exists before verification (FR-084)."""
-    ratelimit.check(f"export:{user.id}", get_settings().EXPORT_RATE_PER_MINUTE)
+    await ratelimit.check(f"export:{user.id}", get_settings().EXPORT_RATE_PER_MINUTE)
     row = await privacy_requests.fetch(db, user, id)
     if not _downloadable(row):
         raise conflict("INVALID_STATE", "The file is available for a verified access request, until 7 days after completion")

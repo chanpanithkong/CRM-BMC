@@ -7,6 +7,8 @@ import {
   ArrowRightLeft, BellRing, CalendarClock, CircleX, ClipboardCheck, Handshake, History, ListTodo, Megaphone, Milestone, Phone, Route, StickyNote,
   UserPlus, UsersRound,
   BadgeCheck, FileSignature, FileText, Gavel, ListOrdered, Package, ReceiptText, ShieldQuestion, ToggleRight, Undo2,
+  AlarmClock, ArrowLeftRight, Camera, Cog, ChartColumn, ChartPie, FileCheck, Filter, Flag, Goal, Layers, LayoutTemplate, LifeBuoy, MailCheck, MailPlus,
+  MessagesSquare, MousePointerClick, RefreshCw, Rocket, Siren, Star,
 } from "lucide-react";
 
 export interface NavItem {
@@ -14,6 +16,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   module: string;
+  /** Needed in place of "view". */
+  action?: string;
 }
 
 export interface NavGroup {
@@ -90,7 +94,50 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/privacy-requests", label: "Privacy requests", icon: ShieldQuestion, module: "cns" },
     ],
   },
-  // __MODULE_NAV_GROUPS__  (later phases: one group per SRS module)
+  {
+    key: "mkt",
+    label: "Campaigns",
+    items: [
+      { href: "/campaigns", label: "Campaigns", icon: Rocket, module: "mkt" },
+      { href: "/segments", label: "Segments", icon: Filter, module: "mkt" },
+      { href: "/templates", label: "Templates", icon: LayoutTemplate, module: "mkt" },
+      { href: "/recipients", label: "Recipients", icon: MailCheck, module: "mkt" },
+      { href: "/responses", label: "Responses", icon: MousePointerClick, module: "mkt" },
+    ],
+  },
+  {
+    key: "sup",
+    label: "Support",
+    items: [
+      { href: "/cases", label: "Cases", icon: LifeBuoy, module: "sup" },
+      { href: "/queues", label: "Queues", icon: Layers, module: "sup" },
+      { href: "/targets", label: "Response targets", icon: AlarmClock, module: "sup" },
+      { href: "/replies", label: "Replies", icon: MessagesSquare, module: "sup" },
+      { href: "/escalations", label: "Escalations", icon: Siren, module: "sup" },
+    ],
+  },
+  {
+    key: "ren",
+    label: "Renewals",
+    items: [
+      { href: "/agreements", label: "Agreements", icon: FileCheck, module: "ren" },
+      { href: "/milestones", label: "Milestones", icon: Flag, module: "ren" },
+      { href: "/renewals", label: "Renewals", icon: RefreshCw, module: "ren" },
+      { href: "/surveys", label: "Surveys", icon: Star, module: "ren" },
+      { href: "/handoffs", label: "Handoffs", icon: ArrowLeftRight, module: "ren" },
+    ],
+  },
+  {
+    key: "rpt",
+    label: "Analytics",
+    items: [
+      { href: "/reports", label: "Reports", icon: ChartColumn, module: "rpt" },
+      { href: "/subscriptions", label: "Subscriptions", icon: MailPlus, module: "rpt" },
+      { href: "/snapshots", label: "Snapshots", icon: Camera, module: "rpt" },
+      { href: "/targets-sales", label: "Sales targets", icon: Goal, module: "rpt" },
+      { href: "/attributions", label: "Campaign credit", icon: ChartPie, module: "rpt" },
+    ],
+  },
   {
     key: "iam",
     label: "Access",
@@ -111,6 +158,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/connectors", label: "Connectors", icon: Plug, module: "int" },
       { href: "/outbox", label: "Outbox", icon: Send, module: "int" },
       { href: "/receipts", label: "Receipts", icon: Inbox, module: "int" },
+      { href: "/jobs", label: "Background work", icon: Cog, module: "int", action: "manage" },
     ],
   },
   {
@@ -133,6 +181,10 @@ export const QUICK_ACTIONS: { href: string; label: string; module: string }[] = 
   { href: "/quotes?create=1", label: "New quote", module: "qte" },
   { href: "/preferences?create=1", label: "New preference", module: "cns" },
   { href: "/privacy-requests?create=1", label: "New privacy request", module: "cns" },
+  { href: "/cases?create=1", label: "New case", module: "sup" },
+  { href: "/campaigns?create=1", label: "New campaign", module: "mkt" },
+  { href: "/agreements?create=1", label: "New agreement", module: "ren" },
+  { href: "/reports?create=1", label: "New report", module: "rpt" },
   { href: "/tasks?create=1", label: "New task", module: "act" },
   { href: "/calls?create=1", label: "New call", module: "act" },
   { href: "/contacts?create=1", label: "New contact", module: "acc" },
@@ -148,6 +200,9 @@ export const SEARCH_PREFIX_ROUTES: { prefix: string; href: string; module: strin
   { prefix: "OPP-", href: "/opportunities", module: "opp" },
   { prefix: "QTE-", href: "/quotes", module: "qte" },
   { prefix: "PRQ-", href: "/privacy-requests", module: "cns" },
+  { prefix: "CMP-", href: "/campaigns", module: "mkt" },
+  { prefix: "CAS-", href: "/cases", module: "sup" },
+  { prefix: "AGR-", href: "/agreements", module: "ren" },
   { prefix: "TSK-", href: "/tasks", module: "act" },
   { prefix: "IMP-", href: "/imports", module: "int" },
 ];

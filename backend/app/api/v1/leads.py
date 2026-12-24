@@ -118,7 +118,7 @@ async def choose(source_id: uuid.UUID, user: CurrentUser = Depends(require_permi
     if rule is None:
         return ok(None)
     owner = await routing.suggest_owner(db, rule.branch_id)
-    return ok({**(await rules.read_one(db, user, rule)), "owner_id": str(owner.id), "owner_name": owner.full_name})
+    return ok({**(await rules.read_one(db, user, rule)), "owner_id": str(owner.id), "owner_name": owner.full_name})  # type: ignore[union-attr]
 
 
 # ------------------------------------------------------------------ leads (API-LEA-001 to 008)
@@ -338,7 +338,7 @@ async def convert(id: uuid.UUID, payload: ConvertRequest, user: CurrentUser = De
         raise conflict("INVALID_STATE", "Qualify the lead before converting it")
     if payload.contact_id:
         contact = await require_contact(db, user, payload.contact_id)
-    elif (contact := await _matching_contact(db, user, lead)) is None:
+    elif (contact := await _matching_contact(db, user, lead)) is None:  # type: ignore[assignment]
         raise field_error("contact_id", "No verified contact has this address. Choose the contact.", "CONTACT_REQUIRED")
     if payload.account_id not in (None, contact.account_id):
         raise field_error("account_id", "The contact belongs to another account", "INVALID_REFERENCE")

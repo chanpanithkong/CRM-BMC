@@ -11,15 +11,41 @@ x-api: &api
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     TRUST_PROXY_HEADERS: "true"
     SEED_DEMO_DATA: "false"
+    # Address used in the links that let people stop promotional messages
+    PUBLIC_URL: ${PUBLIC_ORIGIN:-http://localhost:8090}
+    MESSAGE_TRANSPORT: ${MESSAGE_TRANSPORT:-off}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:-}
+    SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
     MINIO_ENDPOINT: minio:9000
+    FIELD_KEYS: ${FIELD_KEYS:-}
+    REDIS_URL: redis://redis:6379/0
+    CLAMAV_HOST: ${CLAMAV_HOST-clamav}
+    MAX_SESSIONS_PER_USER: ${MAX_SESSIONS_PER_USER:-5}
+    CONNECTOR_PRIVATE_HOSTS: ${CONNECTOR_PRIVATE_HOSTS:-[]}
     MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-crm_minio}
     MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set in .env}
     TZ: Asia/Phnom_Penh
 
+x-log: &log
+  driver: json-file
+  options: { max-size: 50m, max-file: "10" }
+
 services:
   postgres:
-    image: postgres:16-alpine
+    logging: *log
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
+    # Every finished change log is kept for the backup service, at the latest every 10 minutes (NFR-13).
+    entrypoint: ["/bin/sh", "-c", "tr -d '\\r' < /archive.sh > /usr/local/bin/archive.sh && chmod 755 /usr/local/bin/archive.sh && chown postgres /wal && exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: >-
+      postgres -c hba_file=/etc/postgresql/pg_hba.conf -c archive_mode=on -c archive_timeout=600
+      -c "archive_command=/usr/local/bin/archive.sh %p %f" -c log_min_duration_statement=500 -c max_connections=200
+      -c shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB} -c random_page_cost=1.1
+    shm_size: 512m # parallel queries over large tables need more than the 64 MB Docker gives
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-crm}
       POSTGRES_USER: crm_owner
@@ -28,7 +54,10 @@ services:
       TZ: Asia/Phnom_Penh
     volumes:
       - pg_data:/var/lib/postgresql/data
+      - wal_archive:/wal
       - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+      - ./docker/postgres-archive.sh:/archive.sh:ro
+      - ./docker/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U crm_owner -d ${POSTGRES_DB:-crm}"]
       interval: 5s
@@ -36,17 +65,47 @@ services:
       retries: 10
 
   minio:
-    image: bitnamilegacy/minio:latest
+    logging: *log
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
     restart: unless-stopped
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-crm_minio}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set in .env}
     volumes:
       - minio_data:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # Request limits shared by the API processes. Nothing in it needs to survive a restart.
+  redis:
+    logging: *log
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy volatile-ttl
+    user: redis
+    read_only: true
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # Checks every upload. The first start downloads virus definitions for some minutes; uploads are refused until then.
+  # Needs about 1.5 GB of memory. To run without it, set CLAMAV_HOST= (empty) in .env and stop this service.
+  clamav:
+    logging: *log
+    image: clamav/clamav:1.4@sha256:e52e6f2993b54546561fc1f574e5ceba98c05f1b09fc74471f54297cabb3f89b
+    restart: unless-stopped
+    volumes:
+      - clamav_data:/var/lib/clamav
 
   # Runs as the schema owner. Also used for operator commands:
   #   docker compose run --rm migrate python -m app.cli create-tenant ...
   migrate:
+    logging: *log
     <<: *api
     command: alembic upgrade head
     environment:
@@ -58,65 +117,153 @@ services:
         condition: service_healthy
 
   backend:
+    logging: *log
     <<: *api
     restart: unless-stopped
-    # One worker: the rate limiter counts in process memory.
-    command: gunicorn app.main:app -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8000 --no-control-socket
+    # --keep-alive: longer than the 60 s nginx keeps a connection, or nginx answers 502 when it reuses one the API just closed
+    command: gunicorn app.main:app -k uvicorn.workers.UvicornWorker -w ${API_WORKERS:-2} -b 0.0.0.0:8000 --no-control-socket --worker-tmp-dir /dev/shm --keep-alive 75
+    environment:
+      <<: *api-env
+      PROMETHEUS_MULTIPROC_DIR: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; [u.urlopen('http://127.0.0.1:8000/health/' + p, timeout=4) for p in ('live', 'ready')]"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 30s
     depends_on:
       migrate:
         condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
-  pg_backup:
-    image: postgres:16-alpine
+  # Encrypted copies for the holder of the private key. Needs ./backup-keys/backup.pub.asc: see docs/RUNBOOK.md, Backups.
+  backup:
+    logging: *log
+    build: ./docker/backup
     restart: unless-stopped
-    environment:
+    environment: &backup-env
       PGHOST: postgres
       PGDATABASE: ${POSTGRES_DB:-crm}
       PGUSER: crm_owner
       PGPASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      # Another place for the copies, in rclone form, for example offsite:my-bucket/crm
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      RCLONE_CONFIG_OFFSITE_TYPE: ${BACKUP_REMOTE_TYPE:-s3}
+      RCLONE_CONFIG_OFFSITE_PROVIDER: ${BACKUP_REMOTE_PROVIDER:-Other}
+      RCLONE_CONFIG_OFFSITE_ENDPOINT: ${BACKUP_REMOTE_ENDPOINT:-}
+      RCLONE_CONFIG_OFFSITE_REGION: ${BACKUP_REMOTE_REGION:-}
+      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${BACKUP_REMOTE_KEY:-}
+      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_REMOTE_SECRET:-}
       TZ: Asia/Phnom_Penh
     volumes:
-      - pg_backups:/backups
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        # A dump gets its final name only once complete; dumps older than 14 days are dropped.
-        while true; do
-          if pg_dump -Fc -f /backups/unfinished.part; then
-            mv /backups/unfinished.part "/backups/crm_$$(date +%Y%m%d_%H%M%S).dump"
-            find /backups -name "crm_*.dump" -mtime +14 -delete
-          else
-            echo "BACKUP FAILED" >&2
-          fi
-          sleep 86400
-        done
+      - ./backup-keys:/keys:ro
+      - ${BACKUP_DIR:-backups}:/backups
+      - wal_archive:/wal
+      - minio_data:/files:ro
+      - backup_state:/state
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    healthcheck:
+      test: ["CMD", "/opt/backup/healthy.sh"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 30m
     depends_on:
       migrate:
         condition: service_completed_successfully
 
+  # docker compose run --rm backup-key        makes the key pair in ./backup-keys, once
+  backup-key:
+    logging: *log
+    build: ./docker/backup
+    profiles: [tools]
+    command: /opt/backup/make-key.sh
+    network_mode: none
+    volumes:
+      - ./backup-keys:/keys
+
+  # docker compose run --rm restore ...       explains itself; needs ./backup-keys/backup.private.asc for the moment
+  restore:
+    logging: *log
+    build: ./docker/backup
+    profiles: [tools]
+    entrypoint: ["/opt/backup/restore.sh"]
+    command: []
+    environment: *backup-env
+    volumes:
+      - ./backup-keys:/keys:ro
+      - ./backup-keys:/private:ro
+      - ${BACKUP_DIR:-backups}:/backups
+      - minio_data:/files
+
   frontend:
+    logging: *log
     build: ./frontend
     restart: unless-stopped
     environment:
       BACKEND_INTERNAL_URL: http://backend:8000
       TZ: Asia/Phnom_Penh
+      KEEP_ALIVE_TIMEOUT: "75000" # as --keep-alive of the API
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+      - /app/.next/cache:mode=1777
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 20s
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   # The only published port. Use nginx/nginx.tls.conf with real certificates before going live.
   nginx:
-    image: nginx:1.27-alpine
+    logging: *log
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     restart: unless-stopped
     ports:
       - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8090}:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
     depends_on:
-      - frontend
-      - backend
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+  # Optional: docker compose --profile monitoring up -d   then open http://localhost:9090
+  prometheus:
+    logging: *log
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    profiles: [monitoring]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring:/etc/prometheus:ro
+      - prometheus_data:/prometheus
 
 volumes:
   pg_data:
+  wal_archive:
   minio_data:
-  pg_backups:
+  backups:
+  backup_state:
+  clamav_data:
+  prometheus_data:

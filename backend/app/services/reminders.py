@@ -6,9 +6,6 @@ from typing import Iterable, Sequence
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import AsyncSessionLocal
-from app.core.tenancy import set_tenant
-from app.models.access import Tenant
 from app.models.base import utc_now
 from app.models.platform import Notification
 from app.models.sales import Note, Reminder, Task
@@ -54,20 +51,11 @@ async def dispatch(db: AsyncSession, limit: int = 200) -> int:
             update(Reminder).where(Reminder.id == r.id, Reminder.state == "PENDING", Reminder.fire_at <= now)
             .values(state="SENT", sent_at=now, updated_at=now, row_version=Reminder.row_version + 1)
         )
-        if (await db.execute(claim, execution_options={"synchronize_session": False})).rowcount:
+        if (await db.execute(claim, execution_options={"synchronize_session": False})).rowcount:  # type: ignore[attr-defined]
             db.add(Notification(user_id=r.recipient_id, title="Task reminder", message=f"{r.doc_no}: {r.subject}", href=f"/tasks?open={r.task_id}", topic=f"reminder:{r.id}"))
             sent += 1
         await db.commit()  # one short transaction per message
     return sent
-
-
-async def dispatch_all() -> None:
-    async with AsyncSessionLocal() as db:
-        tenants = (await db.execute(select(Tenant.id).where(Tenant.active))).scalars().all()
-    for tenant_id in tenants:
-        async with AsyncSessionLocal() as db:
-            await set_tenant(db, tenant_id)
-            await dispatch(db)
 
 
 async def external_notes(db: AsyncSession, contact_ids: Iterable[uuid.UUID]) -> Sequence[Note]:

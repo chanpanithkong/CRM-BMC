@@ -10,14 +10,14 @@ from app.core.deps import CurrentUser
 from app.core.exceptions import conflict, field_error
 from app.models.accounts import Account, Call, Channel, Contact, Merge
 from app.models.sales import Meeting, Note, Task
+from app.models.support import Case
 from app.services import audit
 from app.services.notify import notify_role
 
 BULK = {"synchronize_session": False}
 
-# Activity stays attached to the contact it happened with and is read through the merge
-# (see lineage). Later phases add their activity tables here.
-ACTIVITY_LEDGERS: list[Any] = [Call, Meeting, Note, Task]
+# Activity stays attached to the contact it happened with and is read through the merge (see lineage).
+ACTIVITY_LEDGERS: list[Any] = [Call, Meeting, Note, Task, Case]
 
 
 async def resolve(db: AsyncSession, contact: Contact) -> Contact:

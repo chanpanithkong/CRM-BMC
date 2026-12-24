@@ -19,6 +19,7 @@ export interface UserProfile {
   preferred_lang: Lang;
   must_change_password: boolean;
   mfa_enabled: boolean;
+  recovery_codes_left: number | null;
   tenant: { id: string; slug: string; display_name: string };
   branch_id: string;
   role: string;
@@ -35,6 +36,7 @@ interface SignInResult {
   enrollment_token?: string;
   access_token?: string;
   user_id?: string;
+  recovery_codes?: string[];
 }
 
 export interface Credentials {
@@ -42,6 +44,7 @@ export interface Credentials {
   login_email: string;
   password: string;
   totp_code?: string;
+  recovery_code?: string;
 }
 
 interface AuthContextValue {
@@ -57,10 +60,14 @@ interface AuthContextValue {
   can: (module: string, action?: string) => boolean;
   /** Resolves with the next step when a second factor is needed, or null once signed in. */
   login: (c: Credentials) => Promise<SignInResult | null>;
-  confirmEnrollment: (token: string, code: string) => Promise<void>;
+  /** Resolves with the recovery codes to show, and what to call once the person has kept them. */
+  confirmEnrollment: (token: string, code: string) => Promise<{ codes: string[]; enter: () => Promise<void> }>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
+
+/** Pages that open without signing in. */
+export const PUBLIC_PAGES = ["/login", "/unsubscribe", "/quote-offer"];
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -109,6 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loading) return;
+    if (pathname !== "/login" && PUBLIC_PAGES.includes(pathname)) return;
     if (!user && pathname !== "/login") router.replace("/login");
     else if (user && pathname === "/login") router.replace("/");
     else if (user?.must_change_password && pathname !== "/account") router.replace("/account");
@@ -142,7 +150,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const confirmEnrollment = async (token: string, code: string) => {
-    await enter(await post<SignInResult>("/auth/mfa/confirm", { enrollment_token: token, code }));
+    const r = await post<SignInResult>("/auth/mfa/confirm", { enrollment_token: token, code });
+    return { codes: r.recovery_codes ?? [], enter: () => enter(r) };
   };
 
   const switchBranch = async (id: string) => {

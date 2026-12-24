@@ -53,8 +53,11 @@ class Connector(Base, MasterMixin):
     __tablename__ = "connectors"
 
     provider: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
-    purpose: Mapped[str] = mapped_column(String(20), default="OTHER", server_default="OTHER", nullable=False)  # BILLING receives won deals (INT-03)
+    purpose: Mapped[str] = mapped_column(String(20), default="OTHER", server_default="OTHER", nullable=False)  # BILLING receives won deals (INT-03); ENQUIRIES and MESSAGES report to us
     secret_ref: Mapped[str] = mapped_column(EncryptedString, nullable=False)
+    endpoint_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)  # where events are sent
+    signing_secret: Mapped[Optional[str]] = mapped_column(EncryptedString, nullable=True)  # signs both directions (INT-05)
+    source_id: Mapped[Optional[uuid.UUID]] = fk("sources.id", nullable=True)  # the source of leads that arrive here (INT-01)
 
 
 class OutboxEvent(Base, MasterMixin):

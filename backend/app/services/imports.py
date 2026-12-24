@@ -84,7 +84,9 @@ async def check_rows(db: AsyncSession, imp: Import, rows: list[dict[str, str]]) 
         accounts[name] = count
     sellers = {u.login_email for u in (await db.execute(eligible_sellers())).scalars()}
 
-    out, file_keys, file_hashes = [], set(), set()
+    out: list = []
+    file_keys: set = set()
+    file_hashes: set = set()
     for no, raw in enumerate(rows, start=1):
         c = Checked(no, values={k: (raw.get(imp.mapping.get(k, k)) or "").strip() for k in COLUMNS})
         c.code = _check(c, raw, known_keys, known_hashes, accounts, sellers, file_keys, file_hashes)

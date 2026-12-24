@@ -6,7 +6,10 @@ import { LINE_FIELDS } from "@/components/quote-work";
 import { RecordLink, ResourcePage } from "@/components/resource-page";
 import { formatMoney } from "@/lib/api";
 
-const money = (key: string) => (r: Record<string, string>) => <span className="whitespace-nowrap tabular-nums">{formatMoney(r[key], r.currency_code)}</span>;
+const money = (key: string) =>
+  function Money(r: Record<string, string>) {
+    return <span className="whitespace-nowrap tabular-nums">{formatMoney(r[key], r.currency_code)}</span>;
+  };
 
 export default function QuoteLinesPage() {
   return (

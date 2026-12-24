@@ -17,19 +17,40 @@ def _key(purpose: str) -> bytes:
     return hashlib.sha256(f"{purpose}:{get_settings().DATA_ENCRYPTION_KEY}".encode()).digest()
 
 
+def _field_keys() -> dict[str, bytes]:
+    """Every key that can read fields, by the mark their values start with. The first one writes (SEC-16)."""
+    given = [k.strip() for k in get_settings().FIELD_KEYS.split(",") if k.strip()]
+    keys = {"k" + hashlib.sha256(f"id:{k}".encode()).hexdigest()[:8]: hashlib.sha256(f"field:{k}".encode()).digest() for k in given}
+    return {**keys, "v1": _key("field")}
+
+
+def newest_mark() -> str:
+    return next(iter(_field_keys())) + ":"
+
+
 def encrypt(value: str) -> str:
+    mark, key = next(iter(_field_keys().items()))
     nonce = secrets.token_bytes(12)
-    return "v1:" + base64.b64encode(nonce + AESGCM(_key("field")).encrypt(nonce, value.encode(), None)).decode()
+    return f"{mark}:" + base64.b64encode(nonce + AESGCM(key).encrypt(nonce, value.encode(), None)).decode()
 
 
 def decrypt(value: str) -> str:
-    raw = base64.b64decode(value.removeprefix("v1:"))
-    return AESGCM(_key("field")).decrypt(raw[:12], raw[12:], None).decode()
+    mark, _, text = value.partition(":")
+    key = _field_keys().get(mark)
+    if key is None:
+        raise RuntimeError(f"FIELD_KEYS lacks the key marked {mark}")
+    raw = base64.b64decode(text)
+    return AESGCM(key).decrypt(raw[:12], raw[12:], None).decode()
 
 
 def blind_index(value: str) -> str:
     """Keyed hash: supports equality search on encrypted data without revealing it."""
     return hmac.new(_key("index"), value.encode(), hashlib.sha256).hexdigest()
+
+
+def signature(purpose: str, raw: bytes) -> bytes:
+    """128 bits proving that this server made `raw` for this purpose."""
+    return hmac.new(_key(purpose), raw, hashlib.sha256).digest()[:16]
 
 
 class EncryptedString(TypeDecorator):
