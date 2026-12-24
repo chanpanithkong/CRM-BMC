@@ -78,6 +78,13 @@ jobs:
       - run: docker build -t crm-backend backend && docker build -t crm-backup docker/backup
       - name: Known vulnerabilities in the image
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --severity CRITICAL --ignore-unfixed --exit-code 1 crm-backend
+      - name: A brand-new install starts
+        run: |  # without the virus scanner, which downloads for minutes
+          for v in $(grep -oE '\$\{[A-Z_]+:\?' docker-compose.yml | tr -d '${:?' | sort -u); do export "$v=$(openssl rand -hex 32)"; done
+          export CLAMAV_HOST=
+          docker compose --env-file .env.example up -d nginx backup || { docker compose --env-file .env.example logs --tail 40; exit 1; }
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8090/health/live http://localhost:8090/login -o /dev/null
+          docker compose --env-file .env.example down -v
       - name: Software bill of materials
         run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs --format cyclonedx --output /src/sbom.cdx.json /src
       - uses: actions/upload-artifact@v4

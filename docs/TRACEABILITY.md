@@ -229,7 +229,7 @@ Update this file as each requirement is implemented. `O` (optional) requirements
 - **Subscriptions** deliver a snapshot and a notification inside the app, not an email attachment.
 
 ## Security, integration and operations
-Added after phase 5. Tests are in `test_exchange.py` and `test_operations.py` unless named.
+Added after phase 5. Tests are in `test_exchange.py`, `test_operations.py` and `test_platform_operations.py` unless named.
 
 | Area | Built | Requirements |
 |---|---|---|
@@ -237,17 +237,21 @@ Added after phase 5. Tests are in `test_exchange.py` and `test_operations.py` un
 | Billing hand-off | One signed event per won deal, retried, confirmed by event number; card data refused | INT-03, SEC-31 |
 | Provider callbacks | Signature and time checked before a receipt is recorded | INT-05 |
 | Customer accepts online | Random link that expires, limited per address, time and address logged | SEC-30 |
-| Sign-in | Ten recovery codes, session limit, second check on refresh | SEC-02, 04, 12 |
+| Sign-in | Ten recovery codes, session limit, second check on refresh; the signing key can be replaced without signing anyone out | SEC-02, 03, 04, 12 |
 | Browser | Content policy with one-time codes, no framing, no server names | SEC-13, 14 |
 | Files | ClamAV scan before use; refused while the scanner is down | SEC-22 |
-| Alerts to administrators | Repeated failed sign-ins, role changes, authenticator resets, large exports, broken audit chain | SEC-23, 24 |
+| Alerts to administrators | Repeated failed sign-ins, role changes, authenticator resets, large exports, broken audit chain, a stopped write into another workspace | SEC-23, 24 |
 | Field keys | Can be replaced without stopping (`python -m app.cli reencrypt`) | SEC-16 |
 | Limits | Shared between API processes through Redis | SEC-19 |
 | Jobs | Three tries with growing waits, then an alert; shown on the Jobs page | NFR-16 |
 | Backups | Encrypted daily copy, continuous log copy, 35 daily and 12 monthly, automatic restore test | NFR-12, 13, 40, 41, SEC-18 |
+| Logs | API: 90 days as daily files, then one year encrypted with the backups. Other services: the last 500 MB only | SEC-29 (partly) |
+| Maintenance notice | `python -m app.cli announce-maintenance`, at least 72 hours ahead unless marked urgent | NFR-11 |
+| Keyboard shortcuts | List under Ctrl + / and in the account menu | NFR-25 |
+| Threat analysis | [Draft](THREAT_MODEL.md), to be reviewed by a person | SEC-26 (partly) |
 | Monitoring | JSON logs with request number, Prometheus figures and alert rules, health checks | NFR-38, 39, 45 |
 | Containers | Pinned versions, normal users, read-only where possible | NFR-42, SEC-28 |
-| Build checks (CI) | Tests on SQLite and PostgreSQL, ruff, mypy, ESLint, Vitest, vulnerability and secret scans | NFR-20, SEC-25, 26 |
+| Build checks (CI) | Tests on SQLite and PostgreSQL, ruff, mypy, ESLint, Vitest, vulnerability and secret scans, module boundaries, saved API description, start of a brand-new install | NFR-19, 20, 22, SEC-25, 26 |
 
 ## Speed
 Lists stop counting at 10,000 and show "10,000+"; older records are reached with a search or filter.
@@ -279,4 +283,5 @@ Automatic WCAG 2.2 AA checks (axe) of every page of eight roles found no problem
 - A real mail provider and a real billing system: neither is chosen (OD-06). The connectors were tested against a test receiver.
 - Support deadlines in business hours; they count elapsed time.
 - Safari, Firefox and real phones; the full 30-minute load run on server hardware.
+- An automatic scan (OWASP ZAP) of a test server before release (SEC-26), and time-limited access for operators (SEC-33): there is no operator screen.
 - Penetration test, native Khmer review, user acceptance and legal advice need people outside development.
