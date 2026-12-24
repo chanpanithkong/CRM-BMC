@@ -7,6 +7,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, G
 BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 5, 10, 30, 120)
 REQUESTS = Histogram("crm_request_seconds", "Time to answer, by route", ("method", "route", "status"), buckets=BUCKETS)
 JOB_FAILURES = Counter("crm_job_failures_total", "Background job failures", ("job",))
+CROSSINGS = Counter("crm_workspace_crossings_total", "Writes stopped because they reached into another workspace")
 QUEUE = Gauge("crm_queue_depth", "Work waiting in all workspaces", ("queue",), multiprocess_mode="mostrecent")
 POOL = Gauge("crm_db_connections_in_use", "Database connections in use", multiprocess_mode="livesum")
 

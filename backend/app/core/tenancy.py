@@ -21,6 +21,10 @@ class TenantContextError(RuntimeError):
     pass
 
 
+class TenantCrossingError(TenantContextError):
+    """Code tried to write a row of another workspace."""
+
+
 class LedgerImmutableError(RuntimeError):
     """Raised when code tries to change or delete an append-only row."""
 
@@ -79,7 +83,7 @@ def install(session_cls: type[Session]) -> None:
                 if obj.tenant_id is None:
                     obj.tenant_id = tid
                 elif obj.tenant_id != tid:
-                    raise TenantContextError("Row belongs to another tenant")
+                    raise TenantCrossingError("Row belongs to another tenant")
             if getattr(obj, "created_by", False) is None:
                 obj.created_by = session.info.get("user_id")
         for obj in session.dirty:

@@ -28,10 +28,17 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
       - run: mypy app
+      - run: lint-imports  # module boundaries (NFR-19)
+      - run: python -m app.cli openapi > openapi.json
+      - uses: actions/upload-artifact@v4  # the API description of this build (NFR-22)
+        with: { name: openapi, path: backend/openapi.json }
       - name: Money is never a float
         run: "! grep -rnE '(sa\\.|\\b)(Float|REAL|DOUBLE)\\b' app/models alembic/versions"
       - name: Tests on SQLite, with coverage
-        run: pytest -q --cov=app --cov-report=term --cov-fail-under=85
+        run: |
+          for f in tests/test_*.py; do COVERAGE_FILE=.coverage.$(basename $f .py) pytest -q --cov=app --cov-report= $f; done
+          coverage combine -q
+          coverage report --fail-under=85
       - name: Tests on PostgreSQL
         run: |
           MIGRATION_DATABASE_URL=$OWNER alembic upgrade head

@@ -9,8 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._sales import assignees, choices, own_documents, require_assignee, require_contact, through_merge
-from app.api.v1.accounts import _require_account
-from app.api.v1.leads import Currency, Money, Notes, _flush
+from app.api.v1.accounts import require_account
 from app.core.database import get_db
 from app.core.deps import CurrentUser, require_permission
 from app.core.exceptions import conflict, field_error
@@ -18,7 +17,7 @@ from app.models.accounts import Account, Contact
 from app.models.base import utc_now
 from app.models.sales import Loss, Opportunity, Source, Stage, StageEvent, Stakeholder
 from app.services import audit, pipeline
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok, plain
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok, plain, Currency, Money, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 from app.services.numbering import local_today, next_number
@@ -88,7 +87,7 @@ async def _account_contact(db, user, account_id, contact_id) -> uuid.UUID:
 
 
 async def _new_deal(db, user, values):
-    await _require_account(db, user, values["account_id"])
+    await require_account(db, user, values["account_id"])
     values["contact_id"] = await _account_contact(db, user, values["account_id"], values["contact_id"])
     await require_assignee(db, assignees(user), values["owner_id"])
     await _stage(db, values["stage_id"])
@@ -194,7 +193,7 @@ async def win(id: uuid.UUID, payload: WinRequest, user: CurrentUser = Depends(ca
         raise conflict("INVALID_STATE", "A deal is won only with an accepted current quote for the same account")
     deal.status, deal.completed_at, deal.completed_by = "WON", utc_now(), user.id
     sent = await pipeline.hand_off(db, deal, quote)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "win", "opportunities", deal.id, {"status": "OPEN"}, {"status": "WON", "quote_id": str(quote.id), "handoffs": sent})
     await commit(db)
     return ok(await opportunities.read_one(db, user, deal))
@@ -202,7 +201,7 @@ async def win(id: uuid.UUID, payload: WinRequest, user: CurrentUser = Depends(ca
 
 async def _close_lost(db: AsyncSession, user: CurrentUser, deal: Opportunity, reason: str) -> None:
     deal.status, deal.completed_at, deal.completed_by = "LOST", utc_now(), user.id
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "lose", "opportunities", deal.id, {"status": "OPEN"}, {"status": "LOST"}, reason)
 
 

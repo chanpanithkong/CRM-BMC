@@ -9,8 +9,7 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.accounts import _visible_contacts, scope_channels
-from app.api.v1.leads import Notes, _flush
+from app.api.v1.accounts import visible_contacts, scope_channels
 from app.core import ratelimit, rbac
 from app.core.config import get_settings
 from app.core.crypto import mask_address
@@ -21,7 +20,7 @@ from app.models.accounts import Channel, Contact, Hold
 from app.models.base import utc_now
 from app.models.privacy import Preference, PrivacyRequest, Proof, Withdrawal
 from app.services import audit, consent, contacts as contact_service, privacy
-from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, dump, expect_version, linked, ok
+from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, dump, expect_version, linked, ok, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 from app.services.notify import notify_role
@@ -42,7 +41,7 @@ def in_preference(column):
 
 
 def of_contact(column):
-    return lambda stmt, user: stmt.where(column.in_(_visible_contacts(user)))
+    return lambda stmt, user: stmt.where(column.in_(visible_contacts(user)))
 
 
 async def _channel(db: AsyncSession, user: CurrentUser, channel_id: uuid.UUID) -> Channel:
@@ -143,7 +142,7 @@ async def withdraw(id: uuid.UUID, payload: WithdrawRequest, user: CurrentUser = 
     before = dump(row, "decision", "effective")
     db.add(Withdrawal(preference_id=row.id, received=received, origin=payload.origin, branch_id=user.branch_id))
     row.decision, row.effective = "WITHDRAWN", received
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "withdraw", "preferences", row.id, before, dump(row, *before), payload.origin)
     await commit(db)
     return ok(await preferences.read_one(db, user, row))
@@ -177,7 +176,7 @@ async def redact(id: uuid.UUID, payload: RedactRequest, user: CurrentUser = Depe
     outcome = await privacy.redact_channel(db, channel)
     if outcome == "DEFERRED":
         await _deferred(db, request)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "redact", "preferences", row.id, after={"outcome": outcome, "request": request.doc_no}, reason=payload.reason)
     await commit(db)
     return ok({**(await preferences.read_one(db, user, row)), "outcome": outcome})
@@ -243,7 +242,7 @@ class HoldUpdate(Versioned):
 
 async def _person(db: AsyncSession, user: CurrentUser, contact_id: uuid.UUID) -> Contact:
     """The surviving contact, locked against a simultaneous erasure or merge."""
-    stmt = select(Contact).where(Contact.id == contact_id, Contact.id.in_(_visible_contacts(user)))
+    stmt = select(Contact).where(Contact.id == contact_id, Contact.id.in_(visible_contacts(user)))
     contact = (await db.execute(stmt)).scalar_one_or_none()
     if contact is None:
         raise field_error("contact_id", "Contact not found in your scope", "INVALID_REFERENCE")
@@ -306,7 +305,7 @@ async def release(id: uuid.UUID, payload: ReleaseRequest, user: CurrentUser = De
     if row.released_at:
         raise conflict("INVALID_STATE", "This hold was already released")
     row.released_at = utc_now()
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "release", "holds", row.id, {"released_at": None}, dump(row, "released_at"), payload.reason)
     await commit(db)
     return ok(await holds.read_one(db, user, row))
@@ -386,7 +385,7 @@ async def verify(id: uuid.UUID, payload: VerifyRequest, user: CurrentUser = Depe
     if row.status != "OPEN":
         raise conflict("INVALID_STATE", "This request was already verified")
     row.status, row.identity_check, row.approved_at, row.approved_by = "VERIFIED", payload.identity_check, utc_now(), user.id
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "verify", "privacy_requests", row.id, {"status": "OPEN"}, {"status": "VERIFIED"}, payload.identity_check)
     await commit(db)
     return ok(await privacy_requests.read_one(db, user, row))
@@ -413,7 +412,7 @@ async def complete(id: uuid.UUID, payload: CompleteRequest, user: CurrentUser = 
         row.status, row.completed_at, row.completed_by, row.deferred_at = "COMPLETED", utc_now(), user.id, None
         if row.request_type == "ERASURE":
             row.notes = None
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "complete", "privacy_requests", row.id, {"status": "VERIFIED"}, {"status": row.status, "outcome": outcome})
     await commit(db)
     return ok({**(await privacy_requests.read_one(db, user, row)), "outcome": outcome})

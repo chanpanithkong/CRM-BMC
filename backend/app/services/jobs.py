@@ -13,6 +13,7 @@ from app.core.database import AsyncSessionLocal
 from app.core.tenancy import set_tenant
 from app.models.base import utc_now
 from app.models.platform import JobFailure
+from app.services import security_alerts
 from app.services.notify import notify_role
 
 log = logging.getLogger("crm.jobs")
@@ -30,6 +31,7 @@ async def failed(tenant_id: uuid.UUID, name: str, error: Exception) -> None:
     """Runs in its own session: the failed job's work is rolled back, this record is not."""
     log.error("Job %s failed", name, exc_info=error)
     metrics.JOB_FAILURES.labels(name).inc()
+    await security_alerts.crossing(str(tenant_id), error)
     async with AsyncSessionLocal() as db:
         await set_tenant(db, tenant_id)
         row = (await db.execute(select(JobFailure).where(JobFailure.job_name == name).with_for_update())).scalar_one_or_none()

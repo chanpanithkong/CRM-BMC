@@ -7,7 +7,6 @@ from pydantic import Field, field_validator, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.leads import Currency, Money, Notes, _flush
 from app.core import ratelimit
 from app.core.crypto import mask_address
 from app.core.database import get_db
@@ -20,7 +19,7 @@ from app.models.base import utc_now
 from app.models.campaigns import DELIVERY_STATES, Campaign, Recipient, Response, Segment, Template
 from app.models.privacy import Preference, Withdrawal
 from app.services import audit, campaigns as service, messaging
-from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, dump, expect_version, linked, ok
+from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, dump, expect_version, linked, ok, Currency, Money, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names
 from app.services.numbering import local_today, next_number
@@ -233,7 +232,7 @@ async def schedule(id: uuid.UUID, payload: ScheduleRequest, user: CurrentUser = 
     db.add_all(Recipient(campaign_id=row.id, channel_id=c, address_hash=h) for c, h in chosen)
     row.locale, row.subject, row.body = template.locale, template.subject, template.body
     row.status, row.submitted_at, row.submitted_by = "SCHEDULED", utc_now(), user.id
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "schedule", "campaigns", row.id, {"status": "DRAFT"}, {"status": "SCHEDULED", **counts})
     await commit(db)
     return ok({**(await campaigns.read_one(db, user, row)), "audience": counts})
@@ -353,7 +352,7 @@ async def stop_promotions(payload: StopRequest, request: Request, db: AsyncSessi
     branch_id = (await db.execute(last)).scalar_one_or_none()
     db.add(Withdrawal(preference_id=row.id, received=now, origin="Link in a message", branch_id=branch_id))
     row.decision, row.effective = "WITHDRAWN", now
-    await _flush(db)
+    await flush(db)
     await audit.record(db, audit.system(db, branch_id), "withdraw", "preferences", row.id, before, dump(row, *before), "Link in a message")
     await commit(db)
     return ok(done)

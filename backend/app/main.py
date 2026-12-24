@@ -21,6 +21,7 @@ from app.core.config import get_settings
 from app.core.context import RequestContext, correlation_id, request_context
 from app.core.database import AsyncSessionLocal, Base, engine
 from app.core.exceptions import AppException
+from app.services import security_alerts
 from app.services.housekeeping import run_daily_jobs
 from app.services.seed import seed_demo
 from app.services.worker import run_frequent_jobs
@@ -89,8 +90,9 @@ async def request_scope(request: Request, call_next):
     started = time.perf_counter()
     try:
         response = await call_next(request)
-    except Exception:  # noqa: BLE001  details go to the log under the request id, never to the client
+    except Exception as exc:  # noqa: BLE001  details go to the log under the request id, never to the client
         log.exception("Unhandled error %s", request_id)
+        await security_alerts.crossing(request_context.get().facts.get("tenant_id"), exc)
         response = _error(500, "INTERNAL_ERROR", "Something went wrong. Quote the request ID when you contact support.", "មានបញ្ហាកើតឡើង។ សូមផ្តល់លេខសំណើនៅពេលទាក់ទងផ្នែកគាំទ្រ។")
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"

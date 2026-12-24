@@ -9,12 +9,12 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Any, Awaitable, Callable, Optional, Sequence
+from typing import Annotated, Any, Awaitable, Callable, Literal, Optional, Sequence
 
 from fastapi import APIRouter, Depends, Header, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import Boolean, Select, Uuid, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,6 +39,9 @@ class Versioned(Body):
 
 
 Text255 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+Notes = Annotated[str, Field(max_length=2000)]
+Money = Annotated[Decimal, Field(ge=0, max_digits=18, decimal_places=4)]
+Currency = Literal["USD", "KHR"]
 
 
 def _aware(v: datetime) -> datetime:
@@ -143,6 +146,13 @@ async def commit(db: AsyncSession, duplicate: tuple[str, str] = ("DUPLICATE_RECO
     except (IntegrityError, StaleDataError) as exc:
         await db.rollback()
         raise translate(exc, duplicate)
+
+
+async def flush(db: AsyncSession) -> None:
+    try:
+        await db.flush()
+    except (IntegrityError, StaleDataError):
+        raise conflict("STALE_VERSION", "This record was changed by someone else. Reload it and review before saving.")
 
 
 def translate(exc: Exception, duplicate: tuple[str, str]) -> Exception:

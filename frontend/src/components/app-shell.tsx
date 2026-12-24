@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Coins,
   UserCheck,
+  Keyboard,
 } from "lucide-react";
 import { NAV_GROUPS, QUICK_ACTIONS, SEARCH_PREFIX_ROUTES, SEARCH_ROUTES } from "@/lib/nav";
 import { PUBLIC_PAGES, type BranchOption, useAuth } from "@/components/auth-provider";
@@ -37,6 +38,16 @@ const ACCENTS: Record<string, string> = {
   rose: "oklch(0.52 0.17 12)",
   slate: "oklch(0.42 0.04 255)",
 };
+
+const SHORTCUTS = [
+  { keys: "Ctrl + K", label: "Search or open a page" },
+  { keys: "Ctrl + S", label: "Save the open form" },
+  { keys: "Esc", label: "Close a window or menu" },
+  { keys: "Tab", label: "Next field or button (with Shift: the previous one)" },
+  { keys: "↑ ↓", label: "Move in a list of search results" },
+  { keys: "Enter", label: "Choose or confirm" },
+  { keys: "Ctrl + /", label: "Show this list" },
+];
 
 const TEXT_SIZES = [
   { id: "sm", label: "Small" },
@@ -484,6 +495,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [closedSections, setClosedSections] = useState<Record<string, boolean>>({});
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [quickOpen, setQuickOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -509,6 +521,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCmdOpen((v) => !v);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        setKeysOpen((v) => !v);
       }
     };
     window.addEventListener("keydown", handler);
@@ -856,6 +871,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </Link>
                       <button
                         type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          setKeysOpen(true);
+                        }}
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent"
+                      >
+                        <Keyboard className="size-4 text-primary" />
+                        <span>{tr("Keyboard shortcuts")}</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={logout}
                         className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger-soft"
                       >
@@ -875,6 +901,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+
+      <Modal open={keysOpen} onClose={() => setKeysOpen(false)} title="Keyboard shortcuts" maxWidth="max-w-lg">
+        <dl className="divide-y divide-border text-sm">
+          {SHORTCUTS.map((s) => (
+            <div key={s.keys} className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="khmer-safe">{tr(s.label)}</dt>
+              <dd className="shrink-0">
+                <kbd className="rounded-md border border-border bg-muted px-2 py-1 font-mono text-xs text-foreground">{s.keys}</kbd>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Modal>
 
       {/* Ctrl+K Command Palette */}
       <Modal open={cmdOpen} onClose={() => setCmdOpen(false)} title={tr("Global Search & Quick Navigation")} maxWidth="max-w-lg">

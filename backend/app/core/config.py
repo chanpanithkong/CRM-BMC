@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     ]
 
     UPLOAD_DIR: str = "./uploads"
+    LOG_DIR: str = ""  # also keep the log as one file per day here, for the retention of SEC-29
     MAX_IMPORT_BYTES: int = 10 * 1024 * 1024
     MAX_IMPORT_ROWS: int = 10_000
     MINIO_ENDPOINT: str = ""

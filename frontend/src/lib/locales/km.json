@@ -1346,5 +1346,16 @@
   "Opened": "បានបើក",
   "Clicked": "បានចុច",
   "Use the search or a filter to reach older records": "សូមប្រើការស្វែងរក ឬតម្រង ដើម្បីទៅដល់កំណត់ត្រាចាស់ៗ",
-  "Account menu": "ម៉ឺនុយគណនី"
+  "Account menu": "ម៉ឺនុយគណនី",
+  "Keyboard shortcuts": "ផ្លូវកាត់ក្តារចុច",
+  "Search or open a page": "ស្វែងរក ឬបើកទំព័រ",
+  "Save the open form": "រក្សាទុកទម្រង់ដែលកំពុងបើក",
+  "Close a window or menu": "បិទផ្ទាំង ឬម៉ឺនុយ",
+  "Next field or button (with Shift: the previous one)": "ប្រអប់ ឬប៊ូតុងបន្ទាប់ (ជាមួយ Shift៖ ត្រឡប់ទៅមុន)",
+  "Move in a list of search results": "ផ្លាស់ទីក្នុងបញ្ជីលទ្ធផលស្វែងរក",
+  "Choose or confirm": "ជ្រើសរើស ឬបញ្ជាក់",
+  "Show this list": "បង្ហាញបញ្ជីនេះ",
+  "Planned maintenance": "ការថែទាំប្រព័ន្ធតាមផែនការ",
+  "Urgent maintenance": "ការថែទាំប្រព័ន្ធបន្ទាន់",
+  "Access to another workspace was stopped": "ការចូលប្រើកន្លែងធ្វើការផ្សេងត្រូវបានបញ្ឈប់"
 }

@@ -119,8 +119,8 @@ async def database(cleanup):
     """Every test file starts from the demo data alone. PostgreSQL is migrated by Alembic before the run: one database per file."""
     if not IS_POSTGRES:
         await engine.dispose()
-        for old in _tmp.glob("test.db*"):
-            old.unlink()
+        for name in ("test.db", "test.db-wal", "test.db-shm"):
+            (_tmp / name).unlink(missing_ok=True)
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
     async with OwnerSession() as db:

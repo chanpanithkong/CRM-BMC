@@ -67,14 +67,23 @@ docker compose up -d
 - `docker compose --profile monitoring up -d` adds Prometheus on http://localhost:9090 with alerts for errors over 2%, slow answers and piled-up work (`monitoring/alerts.yml`). To receive them by email or chat, add an Alertmanager.
 - Every error shows a request number. Find it with `docker compose logs backend | Select-String <number>`. Logs hold no names, addresses or search texts.
 
+- Logs of the API are kept as one file per day for 90 days, then encrypted for one more year in the backups under `logs/`. The other services keep their last 500 MB. To search the older days:
+```powershell
+docker compose exec backend sh -c "grep -h <request number> logs/*.jsonl"
+```
+
 ## Virus scanner
 `clamav` needs about 1.5 GB of memory and some minutes at its first start. Uploads are refused while it cannot answer. To run without it, set `CLAMAV_HOST=` in `.env` and stop the service.
 
 ## Updating
+Tell people at least 72 hours ahead when the system will stop. Everyone gets a notification in the app; a second notice replaces the first. The time is Phnom Penh time. For work that cannot wait, add `--urgent`.
+```powershell
+docker compose run --rm migrate python -m app.cli announce-maintenance --start "2026-12-30 22:00" --minutes 60
+```
 Take a look at `docker compose logs backup` first: there must be a backup from today. Then `docker compose up --build -d`. Database changes run before the new version starts.
 
 ## Changing secrets
 - `POSTGRES_PASSWORD`: also run `ALTER ROLE crm_owner PASSWORD '...'`, because the variable only counts for a new database.
-- `JWT_SECRET_KEY`: everyone signs in again.
+- `JWT_SECRET_KEY`: replace it every 90 days. Copy the current value to `JWT_PREVIOUS_SECRET_KEY`, put a new random value in `JWT_SECRET_KEY`, and run `docker compose up -d backend`. Nobody is signed out. After an hour, empty `JWT_PREVIOUS_SECRET_KEY` and run the command again. If the key leaked, leave the previous one empty from the start.
 - The key of encrypted fields: put a new random value first in `FIELD_KEYS` (comma-separated), run `docker compose up -d`, then `docker compose run --rm migrate python -m app.cli reencrypt`. Keep older keys as long as you keep backups made with them.
 - `DATA_ENCRYPTION_KEY` itself never changes: it also finds addresses without reading them, and that index cannot be rebuilt.

@@ -13,6 +13,9 @@ groups:
       - alert: SlowWrites
         expr: histogram_quantile(0.95, sum by (le) (rate(crm_request_seconds_bucket{method=~"POST|PATCH"}[5m]))) > 1
         for: 10m
+      - alert: WorkspaceCrossingStopped
+        expr: increase(crm_workspace_crossings_total[15m]) > 0
+        labels: { severity: critical }
       - alert: BackgroundWorkFailing
         expr: crm_queue_depth{queue="failing_jobs"} > 0
         for: 15m

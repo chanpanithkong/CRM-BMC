@@ -125,6 +125,9 @@ services:
     environment:
       <<: *api-env
       PROMETHEUS_MULTIPROC_DIR: /tmp
+      LOG_DIR: /app/logs # one file per day; the backup service archives them after 90 days (SEC-29)
+    volumes:
+      - api_logs:/app/logs
     read_only: true
     tmpfs:
       - /tmp:mode=1777
@@ -167,6 +170,7 @@ services:
       - ${BACKUP_DIR:-backups}:/backups
       - wal_archive:/wal
       - minio_data:/files:ro
+      - api_logs:/logs
       - backup_state:/state
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
@@ -265,5 +269,6 @@ volumes:
   minio_data:
   backups:
   backup_state:
+  api_logs:
   clamav_data:
   prometheus_data:

@@ -8,7 +8,6 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._sales import assignees, by_contact, choices, own_documents, require_assignee, require_contact, through_merge
-from app.api.v1.leads import Notes, _flush
 from app.core import rbac
 from app.core.database import get_db
 from app.core.deps import CurrentUser, require_permission
@@ -18,7 +17,7 @@ from app.models.accounts import Call, Contact
 from app.models.base import utc_now
 from app.models.sales import Meeting, Note, Reminder, Task
 from app.services import audit, reminders as reminder_service
-from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, expect_version, ok, plain
+from app.services.crud import Body, Resource, Text255, UtcDatetime, Versioned, build_router, commit, expect_version, ok, plain, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 from app.services.numbering import local_today, next_number
@@ -127,7 +126,7 @@ async def complete(id: uuid.UUID, payload: CompleteRequest, user: CurrentUser = 
     task = await _open_task(db, user, id, payload.row_version)
     task.status, task.completed_at, task.completed_by = "COMPLETED", utc_now(), user.id
     cancelled = await reminder_service.cancel(db, task.id)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "complete", "tasks", task.id, {"status": "OPEN"}, {"status": "COMPLETED", "reminders_cancelled": cancelled})
     await commit(db)
     return ok(await tasks.read_one(db, user, task))
@@ -143,7 +142,7 @@ async def reschedule(id: uuid.UUID, payload: RescheduleRequest, user: CurrentUse
     task = await _open_task(db, user, id, payload.row_version)
     before = task.due
     task.due = payload.due
-    await _flush(db)
+    await flush(db)
     moved = await reminder_service.shift(db, task.id, payload.due - before)
     await audit.record(db, user, "reschedule", "tasks", task.id, {"due": plain(before)}, {"due": plain(payload.due), "reminders_moved": moved})
     await commit(db)

@@ -9,7 +9,7 @@ from pydantic import Field, StringConstraints, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.leads import _address, _flush
+from app.api.v1.leads import clean_address
 from app.core import ratelimit, rbac
 from app.core.config import get_settings
 from app.core.context import client_ip
@@ -25,7 +25,7 @@ from app.models.support import CaseMessage
 from app.services import audit, routing
 from app.services.campaigns import record_response
 from app.services.connectors import authenticate
-from app.services.crud import Body, Text255, commit, ok
+from app.services.crud import Body, Text255, commit, ok, flush
 from app.services.notify import notify_role
 from app.services.numbering import local_today, next_number
 from app.services.outbox import record_receipt
@@ -91,7 +91,7 @@ async def receive_enquiry(key: str, request: Request, db: AsyncSession = Depends
         await db.commit()
         raise conflict("NO_ROUTE" if open_ else "INACTIVE_SOURCE", why)
     values = {"prospect_name": data.name, "channel_address": data.address, "country": data.country}
-    _address(values)
+    clean_address(values)
     actor = audit.system(db, rule.branch_id)
     same = select(Lead).where(Lead.address_hash == values["address_hash"], Lead.status.in_(("NEW", "QUALIFIED"))).order_by(Lead.created_at).limit(1).with_for_update()
     lead = (await db.execute(same)).scalar_one_or_none() if values["address_hash"] else None
@@ -106,12 +106,12 @@ async def receive_enquiry(key: str, request: Request, db: AsyncSession = Depends
             doc_no=await next_number(db, "LEA", branch), doc_date=local_today(),
         )
         db.add(lead)
-        await _flush(db)
+        await flush(db)
         await audit.record(db, actor, "create", "leads", lead.id, after={"doc_no": lead.doc_no, "source_id": str(source.id), "connector_id": str(connector.id)})
     else:  # the same person asks again: the seller who has them hears about it
         before = lead.notes
         lead.notes = f"{data.message or 'Asked again'}\n---\n{before or ''}"[:2000]
-        await _flush(db)
+        await flush(db)
         await audit.record(db, actor, "repeat_enquiry", "leads", lead.id, {"notes": before}, {"notes": lead.notes})
     db.add(Notification(user_id=lead.owner_id, title="Customer asked again" if repeated else "New website enquiry", message=f"{lead.doc_no}: {lead.prospect_name}", href=f"/leads?open={lead.id}"))
     await commit(db)
@@ -149,7 +149,7 @@ async def _billing(db: AsyncSession, connector: Connector, data: Report) -> bool
         return False
     if event.delivered_at is None:  # its answer to our request was lost
         event.delivered_at, event.last_error = utc_now(), None
-        await _flush(db)
+        await flush(db)
     return True
 
 
@@ -170,7 +170,7 @@ async def _message(db: AsyncSession, connector: Connector, data: Report) -> bool
             reply.delivery_state = "BOUNCED"
         elif reply.delivery_state in ("SENT", "SENDING", "FAILED"):
             reply.delivery_state = "DELIVERED"
-        await _flush(db)
+        await flush(db)
     return True
 
 

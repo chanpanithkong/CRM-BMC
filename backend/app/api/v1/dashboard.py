@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.accounts import _visible_contacts, scope_channels, visible_accounts
+from app.api.v1.accounts import visible_contacts, scope_channels, visible_accounts
 from app.api.v1.activities import scope_tasks
 from app.api.v1.campaigns import scope_campaigns
 from app.api.v1.leads import scope_leads
@@ -37,7 +37,7 @@ async def summary(user: CurrentUser = Depends(authenticated), db: AsyncSession =
     if user.can("acc", "view"):
         cards += [
             ("Accounts", "/accounts", visible_accounts(user)),
-            ("Active contacts", "/contacts", _visible_contacts(user).where(Contact.merged_into_id.is_(None))),
+            ("Active contacts", "/contacts", visible_contacts(user).where(Contact.merged_into_id.is_(None))),
             ("Pending channels", "/channels?filter=verified:false", scope_channels(select(Channel.id).where(~Channel.verified), user)),
         ]
     if user.can("lea", "view"):

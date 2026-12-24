@@ -8,7 +8,6 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._sales import choices, require_contact, through_merge
-from app.api.v1.leads import Notes, _flush
 from app.core import rbac
 from app.core.database import get_db
 from app.core.deps import CurrentUser, require_permission
@@ -19,7 +18,7 @@ from app.models.base import utc_now
 from app.models.renewals import Handoff
 from app.models.support import Case, CaseMessage, Escalation, Queue, Reply, Target
 from app.services import audit, messaging, support as service
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, linked, ok
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, linked, ok, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 
@@ -77,7 +76,7 @@ async def _queue_changed(db, user, row, changes):
     for case in (await db.execute(stmt)).scalars().all():
         case.assignee_id = row.owner_id
         await service.tell_assignee(db, case)
-    await _flush(db)
+    await flush(db)
 
 
 async def _queue_names(db, user, rows):
@@ -232,7 +231,7 @@ async def create_case(payload: CaseCreate, user: CurrentUser = Depends(can_creat
     contact = await require_contact(db, user, payload.contact_id)
     queue = await _queue(db, user, payload.queue_id)
     case = await service.open_case(db, queue, contact.id, payload.priority, payload.subject, payload.notes)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "create", "cases", case.id, after=dump(case, *cases.fields))
     await commit(db)
     return ok(await cases.read_one(db, user, case))
@@ -259,7 +258,7 @@ async def escalate(id: uuid.UUID, payload: EscalateRequest, user: CurrentUser = 
     if case.due_at > utc_now():
         raise conflict("TOO_EARLY", "The response deadline has not passed yet")
     made = await service.escalate(db, case.id)
-    await _flush(db)
+    await flush(db)
     if made:
         await audit.record(db, user, "escalate", "cases", case.id, after={"new_levels": made})
     return await _done(db, user, case)
@@ -281,7 +280,7 @@ async def resolve(id: uuid.UUID, payload: ResolveRequest, user: CurrentUser = De
     case.status, case.resolution_code, case.times_resolved = "RESOLVED", payload.resolution_code, case.times_resolved + 1
     case.completed_at, case.completed_by = utc_now(), user.id
     service.queue_message(db, case, "RESOLVED", f"resolved:{case.id}:{case.times_resolved}")
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "resolve", "cases", case.id, {"status": "OPEN"}, {"status": "RESOLVED", "resolution_code": case.resolution_code})
     return await _done(db, user, case)
 
@@ -298,7 +297,7 @@ async def close(id: uuid.UUID, payload: CloseRequest, user: CurrentUser = Depend
     if case.status != "RESOLVED":
         raise conflict("INVALID_STATE", "Resolve the case before closing it")
     case.status = "CLOSED"
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "close", "cases", case.id, {"status": "RESOLVED"}, {"status": "CLOSED"})
     return await _done(db, user, case)
 
@@ -318,7 +317,7 @@ async def reopen(id: uuid.UUID, payload: ReopenRequest, user: CurrentUser = Depe
     before = {"status": "RESOLVED", "resolution_code": case.resolution_code}
     case.status, case.resolution_code, case.completed_at, case.completed_by = "OPEN", None, None, None
     case.assignee_id = await service.available_owner(db, queue)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "reopen", "cases", case.id, before, {"status": "OPEN"}, payload.reason)
     return await _done(db, user, case)
 
@@ -339,7 +338,7 @@ async def acknowledge(id: uuid.UUID, payload: AcknowledgeRequest, user: CurrentU
     if user.role != rbac.AGENT or case.assignee_id != user.id:
         raise forbidden("Only the assigned support agent can acknowledge the onboarding", "NOT_ASSIGNED")
     handoff.agent_id, handoff.acknowledged, handoff.acknowledged_at = user.id, True, utc_now()
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "acknowledge", "handoffs", handoff.id, {"acknowledged": False}, {"acknowledged": True})
     return await _done(db, user, case)
 
@@ -392,14 +391,14 @@ async def create_reply(payload: ReplyCreate, user: CurrentUser = Depends(can_cre
     now, public = utc_now(), payload.visibility == "PUBLIC"
     reply = Reply(case_id=case.id, author_id=user.id, message=service.seal(case.text_key, payload.message), visibility=payload.visibility, branch_id=case.branch_id, created_at=now)
     db.add(reply)
-    await _flush(db)
+    await flush(db)
     if public:
         if case.first_reply is None:
             case.first_reply, case.response_minutes = now, int((now - case.created_at).total_seconds() // 60)
         if case.assignee_id is None and user.role == rbac.AGENT:
             case.assignee_id = user.id  # whoever answers an unassigned case takes it
         service.queue_message(db, case, "REPLY", f"reply:{reply.id}", reply.id)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "reply", "cases", case.id, after={"visibility": payload.visibility, "reply_id": str(reply.id)})
     await commit(db)
     return ok(await replies.read_one(db, user, reply))

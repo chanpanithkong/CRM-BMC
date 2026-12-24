@@ -51,19 +51,19 @@ def scope_contacts(stmt, user):
     return stmt.where(Contact.account_id.in_(visible_accounts(user))) if _narrowed(user) else stmt
 
 
-def _visible_contacts(user):
+def visible_contacts(user):
     return scope_contacts(select(Contact.id), user)
 
 
 def scope_channels(stmt, user):
-    return stmt.where(Channel.contact_id.in_(_visible_contacts(user))) if _narrowed(user) else stmt
+    return stmt.where(Channel.contact_id.in_(visible_contacts(user))) if _narrowed(user) else stmt
 
 
 def scope_merges(stmt, user):
-    return stmt.where(Merge.survivor_id.in_(_visible_contacts(user))) if _narrowed(user) else stmt
+    return stmt.where(Merge.survivor_id.in_(visible_contacts(user))) if _narrowed(user) else stmt
 
 
-async def _require_account(db: AsyncSession, user: CurrentUser, account_id: uuid.UUID) -> None:
+async def require_account(db: AsyncSession, user: CurrentUser, account_id: uuid.UUID) -> None:
     if (await db.execute(visible_accounts(user).where(Account.id == account_id))).scalar_one_or_none() is None:
         raise field_error("account_id", "Account not found in your scope", "INVALID_REFERENCE")
 
@@ -160,7 +160,7 @@ async def match_contacts(
     candidates, checked = await contact_service.match(db, account)
     if _narrowed(user) and candidates:
         # Do not reveal contacts of accounts outside the caller's scope; the steward sees them all.
-        visible = set((await db.execute(_visible_contacts(user).where(Contact.id.in_([uuid.UUID(c["candidate_id"]) for c in candidates])))).scalars())
+        visible = set((await db.execute(visible_contacts(user).where(Contact.id.in_([uuid.UUID(c["candidate_id"]) for c in candidates])))).scalars())
         for c in candidates:
             if uuid.UUID(c["candidate_id"]) not in visible:
                 c.update(candidate_id=None, candidate_name=None, candidate_account_id=None)
@@ -181,7 +181,7 @@ class SiteUpdate(Versioned):
 
 
 async def _check_account(db, user, values):
-    await _require_account(db, user, values["account_id"])
+    await require_account(db, user, values["account_id"])
 
 
 async def _parent_names(db, user, rows):
@@ -217,7 +217,7 @@ async def _edit_contact(db, user, row, changes):
     if row.redacted_at is not None:
         raise conflict("INVALID_STATE", "This contact was erased")
     if "account_id" in changes:
-        await _require_account(db, user, changes["account_id"])
+        await require_account(db, user, changes["account_id"])
 
 
 async def _contact_detail(db, user, row, data):

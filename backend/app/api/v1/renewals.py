@@ -9,7 +9,6 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._sales import assignees, choices, require_assignee
-from app.api.v1.leads import Money, Notes, _flush
 from app.api.v1.pipeline import visible_deals
 from app.core import rbac
 from app.core.database import get_db
@@ -21,7 +20,7 @@ from app.models.renewals import Agreement, AgreementMilestone, Handoff, Renewal,
 from app.models.sales import Opportunity
 from app.models.support import Case, Queue
 from app.services import audit, renewals as service, support
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, linked, ok
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, linked, ok, Money, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 from app.services.numbering import local_today, next_number
@@ -179,7 +178,7 @@ async def activate(id: uuid.UUID, payload: ActivateRequest, user: CurrentUser = 
     case = await support.open_case(db, queue, contact_id, "NORMAL", f"Onboarding for {row.doc_no}", announce=False)
     row.status, row.approved_at, row.approved_by = "ACTIVE", utc_now(), user.id
     db.add(Handoff(agreement_id=row.id, agent_id=agent_id, case_id=case.id))
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "activate", "agreements", row.id, {"status": "DRAFT"}, {"status": "ACTIVE", "case_id": str(case.id), "agent_id": str(agent_id)})
     await commit(db)
     return ok(await agreements.read_one(db, user, row))

@@ -14,7 +14,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._sales import assignees, choices, require_assignee
 from app.api.v1.campaigns import visible_campaigns
-from app.api.v1.leads import Currency, _flush
 from app.api.v1.pipeline import visible_deals
 from app.core import ratelimit, rbac
 from app.core.config import get_settings
@@ -27,7 +26,7 @@ from app.models.base import utc_now
 from app.models.campaigns import Campaign
 from app.models.sales import Opportunity
 from app.services import audit, reports as service
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, like, ok, plain
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, like, ok, plain, Currency, flush
 from app.services.files import safe_cell
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import eligible_sellers, names, user_names
@@ -148,7 +147,7 @@ async def snapshot(id: uuid.UUID, payload: SnapshotRequest, user: CurrentUser = 
     result = await service.run(db, user, report, as_of)
     row = Snapshot(report_id=report.id, as_of=as_of, totals=result, branch_id=user.branch_id, created_by=user.id)
     db.add(row)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "snapshot", "reports", report.id, after={"snapshot_id": str(row.id), "as_of": as_of.isoformat()})
     await commit(db)
     return ok({**(await reports.read_one(db, user, report)), "snapshot_id": str(row.id), "result": result})

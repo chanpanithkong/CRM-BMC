@@ -11,7 +11,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.exc import StaleDataError
 
-from app.api.v1.leads import Currency, Money, Notes, _flush
 from app.api.v1.pipeline import scope_deals, visible_deals
 from app.core import ratelimit, rbac
 from app.core.config import get_settings
@@ -26,7 +25,7 @@ from app.models.platform import Notification
 from app.models.quotes import Acceptance, Approval, Product, Quote, QuoteLine
 from app.models.sales import Opportunity
 from app.services import audit, contacts as contact_service, quote_links, quotes as pricing
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, ok, plain
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, dump, expect_version, ok, plain, Currency, Money, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import names, user_names
 from app.services.numbering import local_today, next_number
@@ -263,7 +262,7 @@ async def calculate(id: uuid.UUID, payload: CalculateRequest, user: CurrentUser 
     if await pricing.reprice(db, quote):
         if quote.status == "APPROVED":  # the approved figures no longer hold
             quote.status, quote.approved_at, quote.approved_by = "DRAFT", None, None
-        await _flush(db)
+        await flush(db)
         await audit.record(db, user, "calculate", "quotes", quote.id, before, dump(quote, *before))
     return await _done(db, user, quote)
 
@@ -307,7 +306,7 @@ async def approve(
         Notification(user_id=uuid.UUID(a), title=title, message=f"{quote.doc_no}" + (f": {payload.reason}" if payload.reason else ""), href=f"/quotes?open={quote.id}", topic=f"quote:{quote.id}")
         for a in quote.authors
     )
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "approve" if payload.decision == "APPROVED" else "reject", "quotes", quote.id, {"status": "DRAFT"}, {"status": quote.status, "total": plain(quote.total)}, payload.reason)
     return await _done(db, user, quote)
 
@@ -335,7 +334,7 @@ async def issue(id: uuid.UUID, payload: IssueRequest, user: CurrentUser = Depend
     rate = await freeze_rate(db)  # FR-140
     quote.status, quote.submitted_at, quote.submitted_by, quote.exchange_rate = "ISSUED", utc_now(), user.id, rate.khr_per_usd
     quote.doc_date = local_today()
-    await _flush(db)
+    await flush(db)
     if before == "DRAFT":  # draft → approved → issued (Appendix H), both steps on record
         await audit.record(db, user, "approve", "quotes", quote.id, {"status": "DRAFT"}, {"status": "APPROVED"}, "Within the discount limit")
     await audit.record(db, user, "issue", "quotes", quote.id, {"status": "APPROVED"}, {"status": "ISSUED", "total": plain(quote.total), "exchange_rate": plain(rate.khr_per_usd)})
@@ -378,7 +377,7 @@ async def decline(id: uuid.UUID, payload: DeclineRequest, user: CurrentUser = De
     if quote.status != "ISSUED":
         raise conflict("INVALID_STATE", "Only an issued quote can be declined")
     quote.status, quote.cancelled_at, quote.cancelled_by, quote.cancel_reason = "DECLINED", utc_now(), user.id, payload.reason
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "decline", "quotes", quote.id, {"status": "ISSUED"}, {"status": "DECLINED"}, payload.reason)
     return await _done(db, user, quote)
 
@@ -398,16 +397,16 @@ async def revise(id: uuid.UUID, payload: ReviseRequest, user: CurrentUser = Depe
         tax_label=old.tax_label, tax_pct=old.tax_pct, notes=old.notes, authors=[*(a for a in old.authors if a != str(user.id)), str(user.id)],
     )
     db.add(new)
-    await _flush(db)
+    await flush(db)
     lines = await pricing.lines_of(db, old.id)
     listed = await names(db, Product.id, Product.unit_price, {x.product_id for x in lines})
     db.add_all(
         QuoteLine(parent_id=new.id, line_no=n, product_id=x.product_id, label=x.label, quantity=x.quantity, unit_price=x.unit_price, list_price=listed[x.product_id])
         for n, x in enumerate(lines, start=1)
     )
-    await _flush(db)
+    await flush(db)
     await pricing.reprice(db, new)
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "create", "quotes", new.id, after={**dump(new, *quotes.fields), "revised_from": old.doc_no})
     return await _done(db, user, new)
 
@@ -541,9 +540,9 @@ async def _editable_quote(db: AsyncSession, user: CurrentUser, quote_id: uuid.UU
 
 
 async def _reprice(db: AsyncSession, quote: Quote) -> None:
-    await _flush(db)
+    await flush(db)
     await pricing.reprice(db, quote)
-    await _flush(db)
+    await flush(db)
 
 
 async def _line_names(db, user, rows):

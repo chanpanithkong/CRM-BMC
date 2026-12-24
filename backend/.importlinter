@@ -1,0 +1,32 @@
+; Module boundaries (NFR-19), checked in CI with: lint-imports
+[importlinter]
+root_package = app
+
+[importlinter:contract:layers]
+name = Routers use services, services use models, never the other way
+type = layers
+layers =
+    app.cli
+    app.main
+    app.api
+    app.services
+    app.models
+
+[importlinter:contract:core]
+name = The core knows no router
+type = forbidden
+source_modules = app.core
+forbidden_modules = app.api
+
+[importlinter:contract:modules]
+name = Business modules depend on each other in one direction only
+type = layers
+containers = app.api.v1
+exhaustive = true
+layers =
+    dashboard | analytics | callbacks
+    quotes | renewals | support | campaigns | activities | preferences
+    leads | pipeline
+    _sales
+    accounts
+    access | auth | governance | integration | notifications

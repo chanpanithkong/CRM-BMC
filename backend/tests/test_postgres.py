@@ -5,6 +5,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app.core.database import Base, engine
 from app.models.base import LedgerMixin
+from app.services.security_alerts import is_crossing
 from tests.conftest import IS_POSTGRES, SLUG, owner_engine
 
 pytestmark = pytest.mark.skipif(not IS_POSTGRES, reason="needs TEST_DATABASE_URL")
@@ -48,8 +49,9 @@ async def test_row_for_another_tenant_is_refused():
     async with engine.connect() as c:
         other = await enter(c, "mekong")
         await enter(c, SLUG)
-        with pytest.raises(DBAPIError, match="row-level security"):
+        with pytest.raises(DBAPIError, match="row-level security") as stopped:
             await c.execute(text("INSERT INTO audit_heads (id, tenant_id, seq, last_hash) VALUES (gen_random_uuid(), :t, 0, '')"), {"t": other})
+        assert is_crossing(stopped.value)
 
 
 async def test_setting_does_not_outlive_its_transaction():

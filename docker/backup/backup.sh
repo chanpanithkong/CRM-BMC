@@ -16,6 +16,15 @@ ship_wal() {
   done
 }
 
+# API logs: 90 days as files, then one year in the archive (SEC-29).
+archive_logs() {
+  for f in $(find /logs -name 'api-*.jsonl' -mtime +89 | sort); do
+    name="logs/$(basename "$f").gz.gpg"
+    gzip -c "$f" | encrypt "/backups/$name" && offsite "$name" && rm "$f" || return 1
+  done
+  find /backups/logs -type f -mtime +366 -delete
+}
+
 daily() {
   day=$1 stamp=$(date +%Y%m%d_%H%M%S)
   clean; rm -rf /work/out; mkdir -p /work/out
@@ -51,7 +60,7 @@ daily() {
 
 [ -s "$PUBLIC_KEY" ] || { log "BACKUP STOPPED: no public key at $PUBLIC_KEY. See docs/RUNBOOK.md, Backups."; sleep 60; exit 1; }
 chown postgres /wal  # the database writes here, this service takes away
-mkdir -p /backups/daily /backups/monthly /backups/base /backups/wal
+mkdir -p /backups/daily /backups/monthly /backups/base /backups/wal /backups/logs
 trap 'clean; exit 0' TERM INT
 wait_until=0
 while true; do
@@ -59,6 +68,7 @@ while true; do
   today=$(date +%F)
   if [ "$(cat /state/last_day 2>/dev/null)" != "$today" ] && [ "$(date +%s)" -ge "$wait_until" ]; then
     daily "$today" || { log "BACKUP FAILED: trying again in 15 minutes"; clean; wait_until=$(($(date +%s) + 900)); }
+    archive_logs || log "WARNING: old logs not archived; trying again with the next backup"
   fi
   sleep "${BACKUP_POLL_SECONDS:-60}" & wait $!
 done

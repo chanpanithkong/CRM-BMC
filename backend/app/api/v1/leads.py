@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.api.v1._sales import assignees, choices, own_documents, require_assignee, require_contact, visible_people
-from app.api.v1.accounts import _require_account
+from app.api.v1.accounts import require_account
 from app.core.crypto import blind_index, mask_address
 from app.core.database import get_db
 from app.core.deps import CurrentUser, require_permission
@@ -22,14 +22,11 @@ from app.models.accounts import Account, Channel, Contact
 from app.models.base import utc_now
 from app.models.sales import Conversion, Lead, Opportunity, Qualification, RoutingRule, Source, Stage
 from app.services import addresses, audit, contacts as contact_service, routing
-from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok, plain
+from app.services.crud import Body, Resource, Text255, Versioned, build_router, commit, expect_version, ok, plain, Currency, Money, Notes, flush
 from app.services.idempotency import IdempotentRoute
 from app.services.lookup import eligible_sellers, names, user_names
 from app.services.numbering import local_today, next_number
 
-Notes = Annotated[str, Field(max_length=2000)]
-Money = Annotated[Decimal, Field(ge=0, max_digits=18, decimal_places=4)]
-Currency = Literal["USD", "KHR"]
 scope_leads = own_documents(Lead)
 IN_PROGRESS = ("NEW", "QUALIFIED")
 
@@ -141,7 +138,7 @@ class LeadUpdate(Versioned):
     notes: Optional[Notes] = None
 
 
-def _address(values: dict[str, Any]) -> None:
+def clean_address(values: dict[str, Any]) -> None:
     """Capture keeps whatever the prospect left; only a recognised address makes the lead reachable (BR-LEA-02)."""
     country = values.pop("country", None)
     if "channel_address" not in values:
@@ -159,7 +156,7 @@ def _address(values: dict[str, Any]) -> None:
 async def _new_lead(db, user, values):
     await _open_source(db, values["source_id"])
     await require_assignee(db, assignees(user, any_branch=True), values["owner_id"])
-    _address(values)
+    clean_address(values)
     branch = await routing.branch_for(db, values["source_id"], values["owner_id"], user.branch_id)
     values.update(branch_id=branch.id, doc_no=await next_number(db, "LEA", branch), doc_date=local_today(), status="NEW")
 
@@ -170,7 +167,7 @@ async def _edit_lead(db, user, row, changes):
     if changes.get("owner_id", row.owner_id) != row.owner_id:
         await require_assignee(db, assignees(user, any_branch=True), changes["owner_id"])
         changes["branch_id"] = (await routing.branch_for(db, row.source_id, changes["owner_id"], user.branch_id)).id
-    _address(changes)
+    clean_address(changes)
     if row.status == "QUALIFIED" and "medium" in changes and changes["medium"] is None:
         raise field_error("channel_address", "A qualified lead needs a reachable email, phone or Telegram address")
 
@@ -275,17 +272,10 @@ async def qualify(id: uuid.UUID, payload: QualifyRequest, user: CurrentUser = De
             setattr(record, name, value)
     lead.status, lead.approved_at, lead.approved_by = "QUALIFIED", utc_now(), user.id
     after = {"status": "QUALIFIED", "need": record.need, "budget": plain(record.budget), "currency": record.currency}
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "qualify", "leads", lead.id, {"status": "NEW"}, after)
     await commit(db)
     return ok(await leads.read_one(db, user, lead))
-
-
-async def _flush(db: AsyncSession) -> None:
-    try:
-        await db.flush()
-    except (IntegrityError, StaleDataError):
-        raise conflict("STALE_VERSION", "This record was changed by someone else. Reload it and review before saving.")
 
 
 class DisqualifyRequest(Versioned):
@@ -300,7 +290,7 @@ async def disqualify(id: uuid.UUID, payload: DisqualifyRequest, user: CurrentUse
     if lead.status != "NEW":
         raise conflict("INVALID_STATE", "Only a new lead can be disqualified")
     lead.status, lead.cancel_reason, lead.cancelled_at, lead.cancelled_by = "DISQUALIFIED", payload.reason, utc_now(), user.id
-    await _flush(db)
+    await flush(db)
     await audit.record(db, user, "disqualify", "leads", lead.id, {"status": "NEW"}, {"status": "DISQUALIFIED"}, payload.reason)
     await commit(db)
     return ok(await leads.read_one(db, user, lead))
@@ -342,7 +332,7 @@ async def convert(id: uuid.UUID, payload: ConvertRequest, user: CurrentUser = De
         raise field_error("contact_id", "No verified contact has this address. Choose the contact.", "CONTACT_REQUIRED")
     if payload.account_id not in (None, contact.account_id):
         raise field_error("account_id", "The contact belongs to another account", "INVALID_REFERENCE")
-    await _require_account(db, user, contact.account_id)
+    await require_account(db, user, contact.account_id)
     stage = (await db.execute(select(Stage).where(Stage.id == payload.stage_id))).scalar_one_or_none()
     if stage is None:
         raise field_error("stage_id", "Stage not found in this workspace", "INVALID_REFERENCE")
