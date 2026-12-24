@@ -1,0 +1,4 @@
+[run]
+# async SQLAlchemy runs database calls in greenlets; without this, the lines after them are not counted
+concurrency = greenlet,thread
+source = app
